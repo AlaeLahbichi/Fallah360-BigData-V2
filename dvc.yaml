@@ -1,0 +1,42 @@
+# Pipeline de données. `dvc repro` ne relance que les étapes dont une entrée a changé.
+# Les données brutes (data/raw/*) sont versionnées à part avec `make ingest` (dvc add).
+stages:
+  parse:
+    cmd: python -m src.parse.build
+    deps:
+      - src/parse
+      - data/raw/datagov
+    params:
+      - parse
+    outs:
+      - data/interim/pluie.parquet
+      - data/interim/debit.parquet
+      - data/interim/controle_totaux.csv
+
+  cible:
+    cmd: python -m src.features.cible
+    deps:
+      - src/features/cible.py
+      - data/interim/pluie.parquet
+    params:
+      - m1
+    outs:
+      - data/processed/saisons.csv
+      - data/processed/terciles.csv
+      - orange/donnees/saisons_train.tab
+      - orange/donnees/saisons_validation_test.tab
+
+  reference:
+    cmd: python -m src.evaluate.reference --sans-mlflow
+    deps:
+      - src/evaluate/reference.py
+      - src/features/cible.py
+      - data/interim/pluie.parquet
+      - data/processed/saisons.csv
+    params:
+      - m1
+    outs:
+      - reports/metrics/m1_reference_predictions.csv
+    metrics:
+      - reports/metrics/m1_reference.json:
+          cache: false

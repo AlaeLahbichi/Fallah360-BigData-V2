@@ -1,0 +1,6 @@
+outs:
+- md5: d5807cba4a44c58efe48b602fa2c0fa9.dir
+  size: 17271
+  nfiles: 1
+  hash: md5
+  path: sentinel2_ndvi

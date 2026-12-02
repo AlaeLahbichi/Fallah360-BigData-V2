@@ -1,0 +1,35 @@
+{
+  "resultats": {
+    "cumul_normale/validation": {
+      "rappel_seche": 0.6667,
+      "precision_seche": 0.5263,
+      "f1_macro": 0.3582,
+      "n": 40.0
+    },
+    "cumul_normale/test": {
+      "rappel_seche": 0.64,
+      "precision_seche": 0.8,
+      "f1_macro": 0.352,
+      "n": 40.0
+    },
+    "toujours_normale/validation": {
+      "rappel_seche": 0.0,
+      "precision_seche": 0.0,
+      "f1_macro": 0.2564,
+      "n": 40.0
+    },
+    "toujours_normale/test": {
+      "rappel_seche": 0.0,
+      "precision_seche": 0.0,
+      "f1_macro": 0.1818,
+      "n": 40.0
+    }
+  },
+  "rappel_seche_test_par_date": {
+    "01-01": 1.0,
+    "02-01": 0.8,
+    "03-01": 0.4,
+    "11-01": 0.4,
+    "12-01": 0.6
+  }
+}

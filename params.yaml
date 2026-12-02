@@ -1,0 +1,98 @@
+# Tous les réglages du projet au même endroit. DVC relance les étapes concernées quand une valeur change.
+
+zone:
+  nom: Souss-Massa
+
+# Saison hydrologique : du 1er septembre au 31 août
+saison:
+  mois_debut: 9
+
+# Sources (remplies en phase 1)
+sources:
+  datagov_api: https://data.gov.ma/data/api/3/action
+  nasa_power_api: https://power.larc.nasa.gov/api/temporal/daily/point
+
+datagov:
+  dossier: data/raw/datagov
+  # Jeux suivis (identifiants CKAN). Ajouter une ligne suffit pour suivre un nouveau jeu.
+  jeux:
+    # Pluie journalière (Souss-Massa)
+    - pluie-journaliere-du-barrage-y-b-tachfine-1967-2024
+    - pluie-journaliere-de-la-station-abhsmd-ex-drh-agadir-1986-2024
+    - pluie-journaliere-de-la-station-talaint-2007-2024
+    - pluie-journaliere-de-la-station-ait-melloul-2011-2024
+    # Débits moyens journaliers (Souss-Massa)
+    - debit-moyen-journalier-de-la-station-ait-melloul-1970-2024
+    - debit-moyen-journalier-de-la-station-talaint-1993-2024
+    # Barrages
+    - liste-des-barrages-dans-le-bassin-hydraulique-de-souss-massa
+    - situation-journaliere-des-barrages-dans-le-bassin-du-tensift
+    # Agriculture et indicateurs nationaux
+    - production-vegetale-2010-2022
+    - indicateurs-sectoriels-2012-2022
+    - indicateurs-sectoriels-agriculture-et-peche-2010-2020
+    - indicateurs-sectoriels-energie-et-eau-2010-2020
+  formats: [XLSX, XLS, CSV]
+
+parse:
+  dossier_sortie: data/interim
+  series:
+    pluie:
+      colonne: pluie_mm
+      agregat_mensuel: somme
+      stations:
+        ybt: pluie-journaliere-du-barrage-y-b-tachfine-1967-2024
+        agadir: pluie-journaliere-de-la-station-abhsmd-ex-drh-agadir-1986-2024
+        talaint: pluie-journaliere-de-la-station-talaint-2007-2024
+        ait_melloul: pluie-journaliere-de-la-station-ait-melloul-2011-2024
+    debit:
+      colonne: debit_m3s
+      agregat_mensuel: moyenne
+      stations:
+        ait_melloul: debit-moyen-journalier-de-la-station-ait-melloul-1970-2024
+        talaint: debit-moyen-journalier-de-la-station-talaint-1993-2024
+
+nasa_power:
+  dossier: data/raw/nasa_power
+  # Période figée pour que le pipeline soit reproductible (à avancer à chaque nouveau cycle)
+  debut: "19810101"
+  fin: "20250831"
+  # Entrées de l'évapotranspiration FAO-56 + pluie satellite
+  parametres: [PRECTOTCORR, T2M, T2M_MAX, T2M_MIN, RH2M, WS2M, ALLSKY_SFC_SW_DWN]
+  # Coordonnées converties depuis le Lambert Sud Maroc (EPSG:26192) des fichiers data.gov.ma.
+  # Agadir : coordonnées approximatives de la ville (le fichier de la station n'en donne pas) ;
+  # suffisant car la grille NASA POWER fait environ 0,5° × 0,625°.
+  stations:
+    ybt:         {lat: 29.8026, lon: -9.4464}
+    agadir:      {lat: 30.42,   lon: -9.58}
+    talaint:     {lat: 29.5214, lon: -9.6942}
+    ait_melloul: {lat: 30.3602, lon: -9.4906}
+
+m1:
+  # Une saison compte si moins de 5 % de ses jours manquent
+  seuil_manquant: 0.05
+  # Terciles (sèche / normale / humide) calculés seulement sur les saisons d'entraînement : pas de fuite
+  min_saisons_reference: 8
+  # Découpage dans le temps (année de début de saison)
+  split:
+    fin_train: 2015
+    fin_validation: 2019
+    fin_test: 2023
+  # Dates où l'agriculteur décide (mois-jour) : la prévision est faite à chacune
+  dates_decision: ["11-01", "12-01", "01-01", "02-01", "03-01"]
+  # Critère de succès (jalon J1)
+  objectif:
+    rappel_seche_min: 0.75
+    precision_seche_min: 0.50
+
+sentinel2:
+  dossier: data/raw/sentinel2_ndvi
+  # Sentinel-2 L2A disponible à partir de 2017 ; même fin que NASA POWER pour la reproductibilité
+  debut: "2017-09-01"
+  fin: "2025-09-01"
+  resolution_deg: 0.0005        # environ 50 m : suffisant pour une moyenne de zone, et peu coûteux
+  # Zones agricoles du Souss-Massa (rectangles lon_min, lat_min, lon_max, lat_max), approximatifs, à affiner
+  zones:
+    souss_aval:  [-9.35, 30.30, -9.05, 30.45]    # plaine du Souss, Ouled Teima, près d'Aït Melloul
+    chtouka:     [-9.50, 30.05, -9.25, 30.25]    # Chtouka (Biougra), maraîchage irrigué
+    taroudant:   [-8.95, 30.40, -8.70, 30.52]    # Souss amont, agrumes et céréales

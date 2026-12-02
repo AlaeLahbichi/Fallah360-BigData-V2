@@ -1,0 +1,35 @@
+# Dépendances directes. La version figée est dans requirements.txt (pip-compile).
+# Données
+pandas
+numpy
+openpyxl
+pyarrow
+requests
+pyyaml
+pyproj
+# Versionnement et suivi
+dvc[s3]
+mlflow
+boto3
+# Modélisation (AutoML et modèles explicables)
+scikit-learn
+flaml[automl]
+h2o
+interpret
+mapie
+# Explicabilité et équité
+shap
+lime
+fairlearn
+# Orchestration
+prefect
+# API
+fastapi
+uvicorn[standard]
+pydantic
+pyjwt
+httpx
+# Qualité
+pytest
+ruff
+locust

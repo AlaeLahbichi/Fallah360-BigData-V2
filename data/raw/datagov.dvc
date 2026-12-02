@@ -1,0 +1,6 @@
+outs:
+- md5: 24a32d385bcd2c6f95122b53026dc830.dir
+  size: 6611681
+  nfiles: 231
+  hash: md5
+  path: datagov

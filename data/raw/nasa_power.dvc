@@ -1,0 +1,6 @@
+outs:
+- md5: 98046253ae6cda218bf22cd42dac46fc.dir
+  size: 3748897
+  nfiles: 4
+  hash: md5
+  path: nasa_power

@@ -1,0 +1,142 @@
+schema: '2.0'
+stages:
+  parse:
+    cmd: python -m src.parse.build
+    deps:
+    - path: data/raw/datagov
+      hash: md5
+      md5: 24a32d385bcd2c6f95122b53026dc830.dir
+      size: 6611681
+      nfiles: 231
+    - path: src/parse
+      hash: md5
+      md5: 58efb48c8ec92fa2290c24b523f86999.dir
+      size: 24669
+      nfiles: 6
+    params:
+      params.yaml:
+        parse:
+          dossier_sortie: data/interim
+          series:
+            pluie:
+              colonne: pluie_mm
+              agregat_mensuel: somme
+              stations:
+                ybt: pluie-journaliere-du-barrage-y-b-tachfine-1967-2024
+                agadir: 
+                  pluie-journaliere-de-la-station-abhsmd-ex-drh-agadir-1986-2024
+                talaint: pluie-journaliere-de-la-station-talaint-2007-2024
+                ait_melloul: 
+                  pluie-journaliere-de-la-station-ait-melloul-2011-2024
+            debit:
+              colonne: debit_m3s
+              agregat_mensuel: moyenne
+              stations:
+                ait_melloul: 
+                  debit-moyen-journalier-de-la-station-ait-melloul-1970-2024
+                talaint: debit-moyen-journalier-de-la-station-talaint-1993-2024
+    outs:
+    - path: data/interim/controle_totaux.csv
+      hash: md5
+      md5: 8a2c992367dc323f6fc8211724bdd9d8
+      size: 68723
+    - path: data/interim/debit.parquet
+      hash: md5
+      md5: 5e172d1d60cbee9320011d182e64ed95
+      size: 214292
+    - path: data/interim/pluie.parquet
+      hash: md5
+      md5: 889972a8814fde8228f07f4f8a67c43e
+      size: 254765
+  cible:
+    cmd: python -m src.features.cible
+    deps:
+    - path: data/interim/pluie.parquet
+      hash: md5
+      md5: 889972a8814fde8228f07f4f8a67c43e
+      size: 254765
+    - path: src/features/cible.py
+      hash: md5
+      md5: 6a3cc7c5fb53c3b46930cfdd58c47171
+      size: 5265
+    params:
+      params.yaml:
+        m1:
+          seuil_manquant: 0.05
+          min_saisons_reference: 8
+          split:
+            fin_train: 2015
+            fin_validation: 2019
+            fin_test: 2023
+          dates_decision:
+          - 11-01
+          - 12-01
+          - 01-01
+          - 02-01
+          - 03-01
+          objectif:
+            rappel_seche_min: 0.75
+            precision_seche_min: 0.5
+    outs:
+    - path: data/processed/saisons.csv
+      hash: md5
+      md5: 44e40c139c8a3233f1669684754d4ab9
+      size: 4820
+    - path: data/processed/terciles.csv
+      hash: md5
+      md5: f60658169e283086e39c2685e888f50b
+      size: 144
+    - path: orange/donnees/saisons_train.tab
+      hash: md5
+      md5: 9df6334cf0c48794b420b123ab22e70f
+      size: 5935
+    - path: orange/donnees/saisons_validation_test.tab
+      hash: md5
+      md5: be825d20fdedbf7120be14b09dea9c02
+      size: 1572
+  reference:
+    cmd: python -m src.evaluate.reference --sans-mlflow
+    deps:
+    - path: data/interim/pluie.parquet
+      hash: md5
+      md5: 889972a8814fde8228f07f4f8a67c43e
+      size: 254765
+    - path: data/processed/saisons.csv
+      hash: md5
+      md5: 44e40c139c8a3233f1669684754d4ab9
+      size: 4820
+    - path: src/evaluate/reference.py
+      hash: md5
+      md5: d4565849acc1e77fcbe3b94cc34637d1
+      size: 5391
+    - path: src/features/cible.py
+      hash: md5
+      md5: 6a3cc7c5fb53c3b46930cfdd58c47171
+      size: 5265
+    params:
+      params.yaml:
+        m1:
+          seuil_manquant: 0.05
+          min_saisons_reference: 8
+          split:
+            fin_train: 2015
+            fin_validation: 2019
+            fin_test: 2023
+          dates_decision:
+          - 11-01
+          - 12-01
+          - 01-01
+          - 02-01
+          - 03-01
+          objectif:
+            rappel_seche_min: 0.75
+            precision_seche_min: 0.5
+    outs:
+    - path: reports/metrics/m1_reference.json
+      hash: md5
+      md5: 526e933d81736cbe16c383634226b24c
+      size: 711
+    - path: reports/metrics/m1_reference_predictions.csv
+      hash: md5
+      md5: 7d3d168c78d49d2e5557f62d2cc8997d
+      size: 22397

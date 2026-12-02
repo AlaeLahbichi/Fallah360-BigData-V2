@@ -1,0 +1,59 @@
+# Services de base du projet : base de données, stockage objet, serveur MLflow.
+# Lancer : docker compose up -d     Arrêter : docker compose down
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    # Pas de port exposé : seul MLflow (dans Docker) s'y connecte. Évite le conflit avec un PostgreSQL local.
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+
+  # Les images officielles MinIO ne sont plus publiées librement : on utilise
+  # pgsty/minio, une version communautaire maintenue du même serveur.
+  minio:
+    image: pgsty/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [miniodata:/data]
+
+  # Crée les buckets une fois au démarrage, puis s'arrête.
+  minio-init:
+    image: pgsty/mc:latest
+    depends_on: [minio]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+    volumes: ["./docker/minio-init.sh:/minio-init.sh:ro"]
+    entrypoint: ["/bin/sh", "/minio-init.sh"]
+
+  mlflow:
+    build: {context: ., dockerfile: docker/mlflow.Dockerfile}
+    depends_on:
+      postgres: {condition: service_healthy}
+      minio-init: {condition: service_completed_successfully}
+    environment:
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+    command:
+      - mlflow
+      - server
+      - --host=0.0.0.0
+      - --port=5000
+      - --backend-store-uri=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      - --artifacts-destination=s3://mlflow-artifacts
+      - --serve-artifacts
+    ports: ["5000:5000"]
+
+volumes:
+  pgdata:
+  miniodata:

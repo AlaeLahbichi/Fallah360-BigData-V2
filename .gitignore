@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Secrets : ne jamais commiter
+.env
+
+# Données : suivies par DVC, pas par Git. DVC écrit lui-même les .gitignore de data/
+# pour chaque sortie ; seuls les petits fichiers .dvc et dvc.lock vont dans Git.
+
+# MLflow / H2O en local
+mlruns/
+mlartifacts/
+h2o_logs/
+
+# Outils
+graphify-out/
+.DS_Store
+.idea/
+.vscode/
+node_modules/
