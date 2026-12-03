@@ -1,3 +1,8 @@
 /saisons.csv
 /terciles.csv
 /orange_saisons_mois.csv
+/m1_features.parquet
+/m2_features.parquet
+/m3_features.parquet
+/m4_features.parquet
+/m4_simulation.parquet

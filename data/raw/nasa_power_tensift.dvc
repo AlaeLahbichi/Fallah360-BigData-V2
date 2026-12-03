@@ -1,0 +1,6 @@
+outs:
+- md5: 0f6be24e216515845967fb9889408c43.dir
+  size: 4770539
+  nfiles: 5
+  hash: md5
+  path: nasa_power_tensift

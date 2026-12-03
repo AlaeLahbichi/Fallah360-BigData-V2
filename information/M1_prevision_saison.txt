@@ -1,0 +1,143 @@
+================================================================================
+  M1 · PRÉVISION DU TYPE DE SAISON DES PLUIES
+  Fellah360 · HydroTwin (Souss-Massa)
+================================================================================
+
+
+1. RÔLE DE M1
+--------------------------------------------------------------------------------
+M1 répond à une seule question, posée pendant la saison :
+
+  « Avec la pluie tombée jusqu'à aujourd'hui, la saison (septembre → août)
+    va-t-elle finir SÈCHE, NORMALE ou HUMIDE ? »
+
+C'est l'alerte précoce sécheresse de HydroTwin. Elle est donnée à 5 dates de
+décision : 1er novembre, 1er décembre, 1er janvier, 1er février, 1er mars.
+Plus la date est tardive, plus l'information est complète.
+
+Elle permet d'adapter les choix avant qu'il soit trop tard : surfaces à semer,
+cultures moins gourmandes en eau, restrictions d'irrigation, réserves des barrages.
+
+Priorité : ne pas rater une saison sèche.
+  - rappel « sèche »    ≥ 0,75  (détecter au moins 3 saisons sèches sur 4)
+  - précision « sèche » ≥ 0,50  (au moins une alerte sur deux est justifiée)
+
+
+2. LA CIBLE (TARGET) : « classe »
+--------------------------------------------------------------------------------
+Trois classes, calculées pour chaque station à partir du cumul de pluie de la
+saison complète (1er septembre → 31 août) :
+
+  Classe     Règle                          Agadir          Youssef Ben Tachfine
+  --------   ----------------------------   -------------   --------------------
+  seche      cumul ≤ tercile bas (33 %)     ≤ 138 mm        ≤ 99 mm
+  normale    entre les deux terciles        138 – 279 mm    99 – 184 mm
+  humide     cumul ≥ tercile haut (67 %)    ≥ 279 mm        ≥ 184 mm
+
+  - Terciles calculés sur les seules saisons d'entraînement (28 saisons pour
+    Agadir, 42 pour Youssef Ben Tachfine) : pas de fuite d'information.
+  - Seules les saisons complètes (au plus 5 % de jours manquants) sont classées.
+  - Stations retenues : Agadir et Youssef Ben Tachfine. Aït Melloul (4 saisons)
+    et Talaint (0 saison) n'ont pas assez d'historique.
+
+
+3. UNE LIGNE DE DONNÉES
+--------------------------------------------------------------------------------
+1 ligne = 1 station × 1 saison × 1 date de décision
+Exemple : « Agadir, saison 2021-22, au 1er janvier ».
+
+  Jeu            Saisons        Lignes   Usage
+  ------------   ------------   ------   ------------------------------------
+  Entraînement   jusqu'à 2015   350      apprendre
+  Validation     2016 – 2019    40       choisir le modèle (@champion)
+  Test           2020 – 2023    40       rendre compte seulement
+
+Règle anti-triche : seuls les jours AVANT la date de décision sont utilisés, et
+les « normales » de comparaison viennent des saisons d'entraînement uniquement.
+
+
+4. LES 15 FEATURES
+--------------------------------------------------------------------------------
+Toutes portent sur la période du 1er septembre à la veille de la date de décision.
+
+Contexte
+  station              agadir ou ybt (catégorielle)
+  mois_saison          mois écoulés depuis septembre (2 au 1er nov. … 6 au 1er mars)
+
+Pluie mesurée à la station
+  cumul_mm             pluie cumulée depuis le 1er septembre
+  ratio_normale        cumul ÷ cumul moyen à la même date (1 = normal, 0,5 = moitié moins)
+  pluie_recente_mm     pluie des 30 derniers jours
+  nb_jours_pluie       nombre de jours avec au moins 1 mm
+  ecart_jours_pluie    jours de pluie − nombre normal à cette date
+  max_jour_mm          plus forte pluie en une journée
+  jours_depuis_pluie   jours depuis la dernière pluie (≥ 1 mm)
+
+Satellite et climat (NASA POWER)
+  cumul_nasa_mm        pluie estimée par satellite
+  ratio_nasa_normale   idem, rapportée à sa normale
+  et0_mm               évapotranspiration FAO-56 cumulée : la « soif » de l'air
+  bilan_mm             cumul_mm − et0_mm : déficit ou excédent d'eau
+  t2m_moy              température moyenne (°C)
+  rh2m_moy             humidité relative moyenne (%)
+
+
+5. LES OUTILS
+--------------------------------------------------------------------------------
+FLAML (Microsoft)
+  Bibliothèque Python d'AutoML « économe » : on lui donne un budget de temps,
+  elle essaie plusieurs algorithmes et réglages en commençant par les moins
+  coûteux, et garde la meilleure combinaison. Rapide et léger.
+
+H2O AutoML
+  Plateforme d'apprentissage automatique (serveur Java) qui entraîne
+  automatiquement une série de modèles, les classe dans un tableau
+  (leaderboard), puis les combine en modèles « empilés » (stacked ensembles).
+  Plus lourd, souvent très performant.
+
+EBM (Explainable Boosting Machine, InterpretML)
+  Modèle de boosting « boîte transparente » : il apprend une courbe par facteur
+  (plus quelques interactions entre deux facteurs) et additionne ces courbes.
+  Presque aussi précis que les boîtes noires, mais chaque prévision s'explique
+  exactement.
+
+Orange
+  Logiciel de data mining visuel : on construit le traitement en reliant des
+  blocs (widgets) à la souris, sans écrire de code. Sert ici à explorer les
+  données et à comparer visuellement les mêmes familles d'algorithmes.
+
+
+6. LES ALGORITHMES UTILISÉS
+--------------------------------------------------------------------------------
+Références (la base à battre)
+  - cumul_normale     règle simple qui compare le cumul aux terciles de la même date
+  - toujours_normale  répond toujours « normale » (plancher)
+
+FLAML (5 exécutions : 60 s, 300 s, 900 s, LightGBM seul, sans NASA)
+  LightGBM, forêt aléatoire, Extra Trees, XGBoost, XGBoost à faible profondeur,
+  régression logistique L1, SGD
+
+H2O AutoML (5 exécutions : 60 s, 300 s, 900 s, sans empilement, 10 modèles)
+  GBM, XGBoost, forêt aléatoire (DRF), Extra Trees (XRT), GLM (régression
+  logistique), réseau de neurones (Deep Learning), modèles empilés
+
+EBM (3 exécutions : 0, 5 ou 10 interactions)
+
+Orange (6 algorithmes, workflow orange/orange_M1/m1_tous_algorithmes.ows)
+  Gradient Boosting, régression logistique L1, régression logistique L2,
+  forêt aléatoire, Extra Trees, XGBoost
+
+Tous les essais sont enregistrés dans MLflow. Le meilleur modèle de chaque
+outil devient une version de « m1_saison » ; celui qui bat la référence sur la
+validation devient @champion.
+
+
+7. CE QUE M1 RENVOIE
+--------------------------------------------------------------------------------
+  classe     : "seche"
+  p_seche    : 0.71
+  p_normale  : 0.22
+  p_humide   : 0.07
+
+La classe prévue et la probabilité de chaque classe. L'application l'affiche
+par exemple ainsi : « 71 % de risque de saison sèche au 1er janvier ».

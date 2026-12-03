@@ -71,11 +71,11 @@ COLONNES_ORANGE = (
 )
 
 
-def ecrire_tab(df: pd.DataFrame, chemin: Path) -> None:
-    noms = [c for c, _, _ in COLONNES_ORANGE]
+def ecrire_tab(df: pd.DataFrame, chemin: Path, colonnes=COLONNES_ORANGE) -> None:
+    noms = [c for c, _, _ in colonnes]
     with chemin.open("w", encoding="utf-8") as f:
         for i in range(3):
-            f.write("\t".join(col[i] for col in COLONNES_ORANGE) + "\n")
+            f.write("\t".join(col[i] for col in colonnes) + "\n")
         df[noms].round(1).to_csv(f, sep="\t", header=False, index=False, na_rep="?")
 
 

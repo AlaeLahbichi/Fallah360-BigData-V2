@@ -1,0 +1,189 @@
+================================================================================
+  M3 · RENDEMENT : ÉCART À LA MOYENNE PAR CULTURE
+  Fellah360 · HydroTwin (Souss-Massa)
+================================================================================
+
+
+1. RÔLE DE M3
+--------------------------------------------------------------------------------
+M3 répond, fin mai, à la question :
+
+  « Cette saison, le rendement de cette culture sera-t-il au-dessus ou
+    au-dessous de sa moyenne habituelle ? De combien ? »
+
+Il sert à anticiper une mauvaise ou une bonne récolte : revenus des
+agriculteurs, besoins de stockage, prix, priorités d'irrigation.
+
+M3 donne deux réponses :
+  - l'écart de rendement prévu, en points de % par rapport à la moyenne ;
+  - une fourchette (10 %–90 %) autour de cet écart.
+
+Le critère principal est la MAE (erreur absolue moyenne, en points de %) :
+« en moyenne, la prévision se trompe de X points ». La base à battre est la
+moyenne historique, qui prévoit toujours un écart de 0.
+
+
+2. LA CIBLE (TARGET)
+--------------------------------------------------------------------------------
+  ecart_rendement_pct = 100 × (rendement de la saison
+                               / rendement moyen de la culture − 1)
+
+  - La moyenne est calculée sur les saisons d'ENTRAÎNEMENT seulement
+    (2010/11 – 2017/18) : aucune information du futur.
+  - Écrêtée à ±100 : une saison à +250 % (petite culture, chiffres
+    irréguliers) compte comme +100, pour ne pas écraser l'apprentissage.
+  - Exemple : blé à 1,2 t/ha pour une moyenne de 1,6 t/ha → −25.
+
+
+3. UNE LIGNE DE DONNÉES
+--------------------------------------------------------------------------------
+1 ligne = 1 culture × 1 saison agricole (septembre → août).
+Exemple : « Orge, saison 2018/19 ».
+
+Source : production végétale de data.gov.ma, à l'échelle du Maroc entier
+(la source n'a pas de découpage régional). 100 cultures ont les 12 saisons
+complètes (2010/11 → 2021/22) ; les autres sont écartées.
+
+  Jeu            Saisons              Lignes   Usage
+  ------------   ------------------   ------   ---------------------------
+  Entraînement   2010/11 – 2017/18    800      apprendre (+ CV par saison)
+  Validation     2018/19 – 2019/20    200      choisir le modèle
+  Test           2020/21 – 2021/22    200      rendre compte seulement
+
+Validation croisée : 8 plis, chacun laisse une saison entière de côté (une
+culture ne peut pas « se voir » la même année à l'entraînement et au contrôle).
+
+
+4. LES 14 FEATURES (toutes connues fin mai)
+--------------------------------------------------------------------------------
+Culture
+  filiere              Céréales, Agrumes, Maraîchage… (catégorielle)
+  type_culture         pluviale ou irriguee, selon la filière (catégorielle)
+  ecart_surface_pct    surface de la saison vs surface moyenne (en %)
+  ecart_n_1            écart de rendement de la saison précédente
+
+Pluie de la saison (septembre → mai)
+  pluie_agadir_saison  pluviomètre d'Agadir
+  pluie_ybt_saison     pluviomètre de Youssef Ben Tachfine
+  pluie_nasa_automne   pluie satellite (NASA POWER, 4 points du Souss-Massa),
+  pluie_nasa_hiver       par trimestre
+  pluie_nasa_printemps
+  pluie_nationale_mm   pluie moyenne nationale (indicateurs MEF) ;
+                       seulement depuis 2015 (vide pour 42 % des lignes)
+
+Chaleur et bilan hydrique (NASA POWER)
+  et0_saison           évapotranspiration de référence cumulée
+  bilan_saison         pluie − ET0 : saison humide ou sèche ?
+  t2m_printemps        température moyenne de mars à mai
+  t2m_max_printemps    température maximale moyenne de mars à mai
+
+
+5. LES OUTILS
+--------------------------------------------------------------------------------
+Les mêmes que pour M1 et M2 :
+  FLAML (AutoML économe), H2O AutoML (serveur Java, leaderboard et modèles
+  empilés), EBM (boosting transparent), Orange (workflow visuel).
+M3 est une RÉGRESSION : chaque outil minimise la MAE.
+
+
+6. LES ALGORITHMES UTILISÉS
+--------------------------------------------------------------------------------
+Références (la base à battre)
+  - moyenne historique   écart prévu = 0 (« une saison normale »)
+  - persistance          écart prévu = écart de la saison précédente
+
+FLAML (5 exécutions : 60 s, 300 s, 900 s, LightGBM seul, sans NASA)
+H2O AutoML (5 exécutions : 60 s, 300 s, 900 s, sans empilement, 10 modèles)
+EBM (3 exécutions : 0, 5 ou 10 interactions)
+Orange (6 algorithmes, workflow orange/orange_M3/m3_tous_algorithmes.ows)
+  Gradient Boosting, régression linéaire L1 (Lasso), régression linéaire L2
+  (Ridge), forêt aléatoire, Extra Trees, XGBoost
+
+Fourchette : une même méthode pour tous les modèles (« conformal » simple).
+On prend les quantiles 10 % et 90 % des erreurs sur la validation et on les
+ajoute à la prévision : l'intervalle doit contenir environ 80 % des saisons.
+
+
+7. RÉSULTATS (cycle 1)
+--------------------------------------------------------------------------------
+MAE en points de % (plus bas = mieux ; moyenne historique = base à battre)
+
+  Exécution               Meilleur algo     Validation   Test    Test        Test
+                                                                 pluviales   irriguées
+  ---------------------   ---------------   ----------   -----   ---------   ---------
+  flaml-lgbm-300          LightGBM          22,46        28,82   35,2        26,3
+  h2o-300                 empilé            22,54        27,66   35,1        24,8
+  flaml-sans_nasa-300     forêt aléatoire   22,54        29,33   35,5        26,9
+  orange-meilleur         Lasso             22,64        27,44   39,2        22,9
+  h2o-sans_empiles-300    GLM               22,72        28,18   36,6        24,9
+  h2o-10_modeles-300      GLM               22,72        28,18   36,6        24,9
+  h2o-900                 empilé            22,76        27,32   34,4        24,6
+  ebm-0_interactions      EBM               22,88        28,25   37,6        24,6
+  flaml-60                XGBoost (prof.)   23,00        28,82   37,2        25,6
+  reference-moyenne       règle             23,18        28,71   37,7        25,2
+  flaml-300               XGBoost (prof.)   23,18        28,89   36,9        25,8
+  flaml-900               XGBoost (prof.)   23,18        28,89   36,9        25,8
+  h2o-60                  empilé            23,18        28,63   37,6        25,1
+  ebm-5_interactions      EBM               23,37        29,33   38,8        25,6
+  ebm-10_interactions     EBM               23,95        29,55   39,0        25,9
+  reference-persistance   règle             25,01        26,68   44,4        19,8
+
+Ce qu'on retient
+  - Le gain sur la moyenne historique est FAIBLE : au mieux 0,7 point en
+    validation (22,5 contre 23,2) et 1,4 point en test (H2O 900 s, Orange).
+    R² proche de 0 : les modèles expliquent très peu de la variation.
+  - Pourquoi : 8 saisons seulement pour apprendre, des rendements NATIONAUX
+    mais un climat mesuré dans le Souss-Massa, et 70 cultures irriguées sur
+    100, peu sensibles à la pluie.
+  - Le signal existe pour les cultures pluviales : environ −30 % les saisons
+    sèches (2015, 2019, 2021). C'est là que les modèles gagnent le plus
+    (35 contre 38 au test).
+  - Pour les cultures irriguées, la persistance fait mieux (19,8) que tous les
+    modèles : leur rendement suit surtout la saison précédente.
+  - Le champion (flaml-lgbm-300) ne bat PAS la moyenne historique au test
+    (28,82 contre 28,71) ; H2O 300 s (challenger) et Orange la battent.
+  - La fourchette 10 %–90 % couvre 72 à 76 % des saisons au test (cible 80 %),
+    pour une largeur d'environ 75 points : elle est honnête mais très large.
+
+
+8. REGISTRE MLFLOW « m3_rendement »
+--------------------------------------------------------------------------------
+  Version   Outil        Exécution               Alias
+  -------   ----------   ---------------------   ------------
+  v1        FLAML        flaml-lgbm-300          @champion
+  v2        H2O          h2o-300                 @challenger
+  v3        EBM          ebm-0_interactions
+  v4        référence    reference-moyenne       (repli)
+
+Le modèle Orange est comparé dans MLflow mais pas inscrit : c'est un fichier
+Orange (.pkcls), pas un modèle MLflow.
+Le champion est choisi sur la validation seulement. Le résultat du test est
+une étiquette : bat_reference_test = « non » pour v1, « oui » pour v2 et v3.
+
+Piste pour le cycle suivant : combiner la persistance (irriguées) et un
+modèle climatique (pluviales), ou ajouter des données régionales.
+
+
+9. CE QUE M3 RENVOIE
+--------------------------------------------------------------------------------
+  ecart_rendement_pct : -22.5
+  ecart_bas           : -61.0
+  ecart_haut          :  14.0
+
+(valeurs d'exemple) L'application l'affiche par exemple ainsi :
+« Orge, saison 2024/25 : rendement attendu environ 22 % sous la moyenne
+(entre −61 % et +14 %). »
+
+
+10. OÙ VOIR LES ENTRAÎNEMENTS
+--------------------------------------------------------------------------------
+  MLflow     http://localhost:5000 → expérience « m3_rendement »
+             (observé contre prévu, erreur par filière en artefacts) ;
+             modèle « m3_rendement » dans l'onglet Models
+  H2O Flow   http://localhost:54321
+             getLeaderboard "m3-h2o-300"   (le classement d'une exécution)
+             getFrameData "m3_classement_global_validation"
+  Orange     orange/orange_M3/m3_tous_algorithmes.ows (les 6 algorithmes)
+
+Commandes : make phase4-m3         (Orange + entraînement + registre)
+            make h2o-flow MODELE=m3

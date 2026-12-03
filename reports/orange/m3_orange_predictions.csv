@@ -1,0 +1,401 @@
+produit,saison,jeu,ecart_rendement_pct,prevu
+"Abricotier",2018,validation,12.00,2.620
+"Ail",2018,validation,-20.70,0.462
+"Amandier",2018,validation,-17.70,-0.707
+"Arachide",2018,validation,8.60,1.920
+"Artichaut",2018,validation,-5.00,0.569
+"Aubergine",2018,validation,13.10,0.619
+"Autres agrumes",2018,validation,50.00,-6.501
+"Autres cultures maraichères",2018,validation,-41.90,7.916
+"Autres légumineuses",2018,validation,-14.40,4.043
+"Autres plantations fruitières",2018,validation,16.30,5.521
+"Avocatier",2018,validation,-1.00,-3.637
+"Avoine",2018,validation,-37.50,15.117
+"Avoine vert",2018,validation,0.80,-4.430
+"Bananier",2018,validation,5.60,0.478
+"Bersim",2018,validation,-6.60,1.056
+"Betterave potager",2018,validation,-14.60,-1.536
+"Betterave à sucre",2018,validation,2.70,1.280
+"Blé dur",2018,validation,-11.50,6.861
+"Blé tendre",2018,validation,-20.10,6.672
+"Canne à sucre",2018,validation,-7.00,5.624
+"Carotte",2018,validation,-9.20,1.616
+"Caroubier",2018,validation,-10.40,-10.441
+"Cerisier",2018,validation,19.80,-4.161
+"Choux fleur",2018,validation,-18.60,-0.078
+"Choux pomme",2018,validation,5.00,4.533
+"Citron",2018,validation,1.30,-0.931
+"Cognassier",2018,validation,-2.90,4.224
+"Concombre",2018,validation,20.60,1.826
+"Coriandre récoltée",2018,validation,2.20,-2.076
+"Courge courgette",2018,validation,-10.40,1.076
+"Câprier",2018,validation,-14.60,-0.862
+"Figuier",2018,validation,16.90,0.227
+"Fraisier",2018,validation,14.40,1.288
+"Framboise",2018,validation,5.10,-4.844
+"Fève",2018,validation,-23.30,8.694
+"Fève verte",2018,validation,-22.80,4.880
+"Grenadier",2018,validation,-21.60,-3.749
+"Haricot vert",2018,validation,-22.80,0.401
+"Henné",2018,validation,31.90,6.320
+"Lentille",2018,validation,25.50,2.994
+"Lupin",2018,validation,38.60,4.362
+"Luzerne",2018,validation,26.20,-1.202
+"Mais",2018,validation,-24.00,6.280
+"Mais fourrager",2018,validation,5.30,2.279
+"Melon",2018,validation,-8.80,4.188
+"Menthe",2018,validation,-9.20,4.185
+"Myrtille",2018,validation,-4.60,-17.939
+"Mélange fourrager",2018,validation,20.70,3.217
+"Navet",2018,validation,10.60,1.588
+"Niora",2018,validation,31.50,-8.433
+"Noyer",2018,validation,-28.60,-1.236
+"Néflier",2018,validation,-31.50,-6.509
+"Oignon",2018,validation,11.10,1.431
+"Oignon vert",2018,validation,2.20,-2.369
+"Olivier",2018,validation,30.20,1.187
+"Orange_Autres",2018,validation,2.90,-1.356
+"Orange_Maroc late",2018,validation,17.90,1.136
+"Orange_Navel",2018,validation,12.80,0.584
+"Orange_Navel lane late",2018,validation,53.60,0.469
+"Orange_Navel late",2018,validation,80.40,2.639
+"Orange_Navelina",2018,validation,100.00,5.869
+"Orange_Salustiana",2018,validation,6.40,-0.766
+"Orange_Washignton sanguine",2018,validation,19.90,0.110
+"Orge",2018,validation,-8.60,11.082
+"Orge fourrager",2018,validation,-17.80,-0.614
+"Orobe",2018,validation,49.60,8.950
+"Pacanier",2018,validation,19.40,4.429
+"Palmier dattier",2018,validation,-11.50,0.857
+"Pamplemousse",2018,validation,70.00,-4.189
+"Pastèque",2018,validation,-2.70,0.200
+"Patate douce",2018,validation,-4.40,6.221
+"Petit Pois vert",2018,validation,-13.20,0.425
+"Petit fruit_Autres",2018,validation,42.50,0.791
+"Petit fruit_Clémentine",2018,validation,24.10,1.037
+"Petit fruit_Fortune",2018,validation,53.10,-3.261
+"Petit fruit_Nador cott",2018,validation,-24.60,0.834
+"Petit fruit_Nour",2018,validation,31.50,1.550
+"Petit fruit_Nova",2018,validation,46.10,1.681
+"Petit fruit_Nules",2018,validation,47.70,2.110
+"Petit fruit_Ortanique",2018,validation,-4.90,-2.962
+"Petit pois",2018,validation,-34.70,4.879
+"Piment poivron",2018,validation,23.20,2.665
+"Pistachier",2018,validation,25.80,8.468
+"Poirier",2018,validation,-19.70,-2.359
+"Pois chiche",2018,validation,41.60,-4.744
+"Pois fourrager",2018,validation,-28.20,-1.989
+"Pomme de terre",2018,validation,3.00,1.008
+"Pommier",2018,validation,16.50,0.192
+"Prunier",2018,validation,14.60,7.241
+"Pêcher-nectarine",2018,validation,-7.00,-4.064
+"Raisin de cuve",2018,validation,28.90,6.298
+"Raisin de table",2018,validation,34.70,4.915
+"Riz",2018,validation,8.80,-0.724
+"Safran",2018,validation,-6.10,-2.347
+"Sorgho",2018,validation,-14.30,2.474
+"Sésame",2018,validation,13.50,5.299
+"Tomate",2018,validation,11.80,3.059
+"Tournesol",2018,validation,4.30,6.628
+"Triticale",2018,validation,-41.70,-9.795
+"Vesce avoine",2018,validation,1.00,16.229
+"Abricotier",2019,validation,-0.80,3.236
+"Ail",2019,validation,-45.30,-10.891
+"Amandier",2019,validation,-1.40,-4.228
+"Arachide",2019,validation,9.90,2.400
+"Artichaut",2019,validation,-2.00,1.053
+"Aubergine",2019,validation,-1.40,0.218
+"Autres agrumes",2019,validation,-22.30,4.248
+"Autres cultures maraichères",2019,validation,-4.40,-0.411
+"Autres légumineuses",2019,validation,-18.00,-2.240
+"Autres plantations fruitières",2019,validation,25.70,8.595
+"Avocatier",2019,validation,-4.70,-10.248
+"Avoine",2019,validation,-64.40,1.865
+"Avoine vert",2019,validation,-31.10,-5.354
+"Bananier",2019,validation,-0.10,0.244
+"Bersim",2019,validation,-9.60,-0.348
+"Betterave potager",2019,validation,-57.20,-15.669
+"Betterave à sucre",2019,validation,0.30,-0.344
+"Blé dur",2019,validation,-57.00,-1.028
+"Blé tendre",2019,validation,-51.90,-0.655
+"Canne à sucre",2019,validation,36.50,-1.201
+"Carotte",2019,validation,-50.60,-7.139
+"Caroubier",2019,validation,-37.20,-17.731
+"Cerisier",2019,validation,-36.80,-0.600
+"Choux fleur",2019,validation,-7.70,-1.773
+"Choux pomme",2019,validation,-2.60,0.157
+"Citron",2019,validation,-25.20,-0.733
+"Cognassier",2019,validation,46.40,1.368
+"Concombre",2019,validation,-12.00,2.556
+"Coriandre récoltée",2019,validation,1.40,-1.457
+"Courge courgette",2019,validation,-18.70,0.327
+"Câprier",2019,validation,-31.40,-3.099
+"Figuier",2019,validation,9.60,1.311
+"Fraisier",2019,validation,19.90,2.287
+"Framboise",2019,validation,47.40,-4.522
+"Fève",2019,validation,-39.50,1.357
+"Fève verte",2019,validation,-38.60,-4.084
+"Grenadier",2019,validation,-2.60,-5.428
+"Haricot vert",2019,validation,-27.00,-2.191
+"Henné",2019,validation,-13.40,3.940
+"Lentille",2019,validation,-69.70,4.052
+"Lupin",2019,validation,13.10,4.554
+"Luzerne",2019,validation,9.20,1.998
+"Mais",2019,validation,-50.10,2.844
+"Mais fourrager",2019,validation,-3.50,-4.067
+"Melon",2019,validation,-4.80,1.459
+"Menthe",2019,validation,-41.40,1.808
+"Myrtille",2019,validation,35.10,-11.299
+"Mélange fourrager",2019,validation,-31.70,6.536
+"Navet",2019,validation,2.30,0.358
+"Niora",2019,validation,29.80,4.164
+"Noyer",2019,validation,-4.50,-3.020
+"Néflier",2019,validation,-1.10,-5.972
+"Oignon",2019,validation,-4.20,1.548
+"Oignon vert",2019,validation,-39.20,-25.724
+"Olivier",2019,validation,-6.20,2.796
+"Orange_Autres",2019,validation,-10.80,-0.359
+"Orange_Maroc late",2019,validation,-23.30,1.808
+"Orange_Navel",2019,validation,-20.90,0.953
+"Orange_Navel lane late",2019,validation,-11.80,3.425
+"Orange_Navel late",2019,validation,17.30,6.765
+"Orange_Navelina",2019,validation,100.00,9.780
+"Orange_Salustiana",2019,validation,-49.60,0.805
+"Orange_Washignton sanguine",2019,validation,-21.80,1.487
+"Orge",2019,validation,-64.30,1.194
+"Orge fourrager",2019,validation,-37.00,-3.595
+"Orobe",2019,validation,51.50,13.429
+"Pacanier",2019,validation,22.10,3.871
+"Palmier dattier",2019,validation,21.20,-1.297
+"Pamplemousse",2019,validation,44.10,0.379
+"Pastèque",2019,validation,1.30,-0.349
+"Patate douce",2019,validation,-59.70,0.468
+"Petit Pois vert",2019,validation,10.50,1.452
+"Petit fruit_Autres",2019,validation,5.10,3.554
+"Petit fruit_Clémentine",2019,validation,-26.70,3.067
+"Petit fruit_Fortune",2019,validation,-71.90,-1.263
+"Petit fruit_Nador cott",2019,validation,24.90,-8.132
+"Petit fruit_Nour",2019,validation,-40.40,3.424
+"Petit fruit_Nova",2019,validation,-14.00,2.875
+"Petit fruit_Nules",2019,validation,-28.20,4.949
+"Petit fruit_Ortanique",2019,validation,-34.60,-1.290
+"Petit pois",2019,validation,-50.60,-3.181
+"Piment poivron",2019,validation,-12.20,4.292
+"Pistachier",2019,validation,-17.40,4.692
+"Poirier",2019,validation,-19.00,-2.753
+"Pois chiche",2019,validation,42.80,7.277
+"Pois fourrager",2019,validation,-31.00,-7.934
+"Pomme de terre",2019,validation,-2.50,1.449
+"Pommier",2019,validation,7.50,0.977
+"Prunier",2019,validation,5.80,1.195
+"Pêcher-nectarine",2019,validation,-10.40,-8.130
+"Raisin de cuve",2019,validation,68.50,6.590
+"Raisin de table",2019,validation,11.50,5.016
+"Riz",2019,validation,-89.20,2.326
+"Safran",2019,validation,-11.80,-3.896
+"Sorgho",2019,validation,0.50,0.116
+"Sésame",2019,validation,-19.50,3.271
+"Tomate",2019,validation,16.70,2.646
+"Tournesol",2019,validation,-4.80,3.643
+"Triticale",2019,validation,-52.90,-25.347
+"Vesce avoine",2019,validation,-55.10,6.979
+"Abricotier",2020,test,-15.80,9.781
+"Ail",2020,test,-22.30,0.797
+"Amandier",2020,test,18.70,4.956
+"Arachide",2020,test,14.50,10.828
+"Artichaut",2020,test,-0.40,10.308
+"Aubergine",2020,test,11.10,4.437
+"Autres agrumes",2020,test,57.50,3.908
+"Autres cultures maraichères",2020,test,-17.30,14.141
+"Autres légumineuses",2020,test,57.50,11.949
+"Autres plantations fruitières",2020,test,87.00,18.622
+"Avocatier",2020,test,-18.60,-10.458
+"Avoine",2020,test,-65.50,5.969
+"Avoine vert",2020,test,-30.20,0.558
+"Bananier",2020,test,-2.00,7.487
+"Bersim",2020,test,8.30,8.170
+"Betterave potager",2020,test,-13.70,2.363
+"Betterave à sucre",2020,test,-9.40,9.665
+"Blé dur",2020,test,35.50,1.809
+"Blé tendre",2020,test,35.60,3.568
+"Canne à sucre",2020,test,31.20,13.732
+"Carotte",2020,test,-9.60,3.878
+"Caroubier",2020,test,-46.60,-17.306
+"Cerisier",2020,test,-14.80,1.566
+"Choux fleur",2020,test,-1.20,7.934
+"Choux pomme",2020,test,7.00,4.023
+"Citron",2020,test,-17.00,3.388
+"Cognassier",2020,test,48.70,15.457
+"Concombre",2020,test,12.20,6.698
+"Coriandre récoltée",2020,test,-5.60,8.761
+"Courge courgette",2020,test,8.10,2.019
+"Câprier",2020,test,-31.00,2.936
+"Figuier",2020,test,7.30,8.199
+"Fraisier",2020,test,18.50,12.229
+"Framboise",2020,test,26.50,4.201
+"Fève",2020,test,66.00,7.604
+"Fève verte",2020,test,-31.00,6.197
+"Grenadier",2020,test,-4.10,3.994
+"Haricot vert",2020,test,-19.40,4.732
+"Henné",2020,test,-45.90,-10.029
+"Lentille",2020,test,35.80,0.968
+"Lupin",2020,test,3.80,11.440
+"Luzerne",2020,test,22.40,7.789
+"Mais",2020,test,-37.00,6.472
+"Mais fourrager",2020,test,13.00,5.901
+"Melon",2020,test,6.60,10.174
+"Menthe",2020,test,-31.10,8.830
+"Myrtille",2020,test,15.90,-8.175
+"Mélange fourrager",2020,test,16.30,7.573
+"Navet",2020,test,5.60,7.662
+"Niora",2020,test,40.20,13.618
+"Noyer",2020,test,100.00,7.825
+"Néflier",2020,test,-5.70,4.855
+"Oignon",2020,test,10.80,8.829
+"Oignon vert",2020,test,-37.60,-24.692
+"Olivier",2020,test,0.10,5.749
+"Orange_Autres",2020,test,1.70,5.642
+"Orange_Maroc late",2020,test,3.60,4.852
+"Orange_Navel",2020,test,-10.70,4.960
+"Orange_Navel lane late",2020,test,-7.20,3.828
+"Orange_Navel late",2020,test,100.00,7.216
+"Orange_Navelina",2020,test,100.00,17.696
+"Orange_Salustiana",2020,test,-37.60,2.146
+"Orange_Washignton sanguine",2020,test,15.90,4.589
+"Orge",2020,test,54.30,2.857
+"Orge fourrager",2020,test,-54.10,0.986
+"Orobe",2020,test,54.30,22.560
+"Pacanier",2020,test,27.80,12.449
+"Palmier dattier",2020,test,23.50,10.021
+"Pamplemousse",2020,test,99.00,5.385
+"Pastèque",2020,test,7.90,6.578
+"Patate douce",2020,test,-28.00,4.953
+"Petit Pois vert",2020,test,-9.20,10.944
+"Petit fruit_Autres",2020,test,64.50,6.720
+"Petit fruit_Clémentine",2020,test,18.50,5.630
+"Petit fruit_Fortune",2020,test,-17.50,-0.579
+"Petit fruit_Nador cott",2020,test,30.60,5.173
+"Petit fruit_Nour",2020,test,-16.20,3.273
+"Petit fruit_Nova",2020,test,22.50,4.126
+"Petit fruit_Nules",2020,test,-39.40,4.356
+"Petit fruit_Ortanique",2020,test,-10.40,3.545
+"Petit pois",2020,test,27.40,3.446
+"Piment poivron",2020,test,8.70,6.531
+"Pistachier",2020,test,-32.90,8.634
+"Poirier",2020,test,3.90,4.205
+"Pois chiche",2020,test,76.10,13.935
+"Pois fourrager",2020,test,31.20,4.606
+"Pomme de terre",2020,test,4.20,9.675
+"Pommier",2020,test,21.20,7.741
+"Prunier",2020,test,50.60,9.461
+"Pêcher-nectarine",2020,test,-6.50,-0.858
+"Raisin de cuve",2020,test,-21.30,18.986
+"Raisin de table",2020,test,47.10,10.356
+"Riz",2020,test,-9.50,-3.545
+"Safran",2020,test,-7.20,1.665
+"Sorgho",2020,test,100.00,9.390
+"Sésame",2020,test,-28.90,6.781
+"Tomate",2020,test,16.50,11.684
+"Tournesol",2020,test,18.80,11.404
+"Triticale",2020,test,-13.90,-18.784
+"Vesce avoine",2020,test,-13.20,8.491
+"Abricotier",2021,test,-17.30,11.029
+"Ail",2021,test,-15.70,-3.987
+"Amandier",2021,test,19.20,8.782
+"Arachide",2021,test,11.10,15.197
+"Artichaut",2021,test,-0.60,4.795
+"Aubergine",2021,test,-9.50,8.844
+"Autres agrumes",2021,test,74.60,14.901
+"Autres cultures maraichères",2021,test,43.80,15.847
+"Autres légumineuses",2021,test,53.20,24.060
+"Autres plantations fruitières",2021,test,11.20,28.772
+"Avocatier",2021,test,-5.60,-10.988
+"Avoine",2021,test,-72.40,9.135
+"Avoine vert",2021,test,-53.40,2.029
+"Bananier",2021,test,1.50,9.659
+"Bersim",2021,test,-10.40,12.699
+"Betterave potager",2021,test,-12.90,-2.716
+"Betterave à sucre",2021,test,-22.20,11.744
+"Blé dur",2021,test,-47.40,15.785
+"Blé tendre",2021,test,-40.60,16.719
+"Canne à sucre",2021,test,24.30,15.232
+"Carotte",2021,test,9.50,11.663
+"Caroubier",2021,test,-46.90,-13.002
+"Cerisier",2021,test,-19.60,3.262
+"Choux fleur",2021,test,12.80,10.932
+"Choux pomme",2021,test,-7.00,6.343
+"Citron",2021,test,-5.60,5.742
+"Cognassier",2021,test,43.00,17.961
+"Concombre",2021,test,19.20,11.458
+"Coriandre récoltée",2021,test,64.00,12.183
+"Courge courgette",2021,test,-2.70,7.227
+"Câprier",2021,test,-71.80,4.947
+"Figuier",2021,test,-21.00,9.549
+"Fraisier",2021,test,13.90,14.237
+"Framboise",2021,test,11.40,1.476
+"Fève",2021,test,-38.60,22.926
+"Fève verte",2021,test,-26.20,9.704
+"Grenadier",2021,test,-6.40,5.462
+"Haricot vert",2021,test,10.30,6.047
+"Henné",2021,test,-27.80,5.961
+"Lentille",2021,test,-64.30,15.685
+"Lupin",2021,test,0.70,10.796
+"Luzerne",2021,test,0.30,16.033
+"Mais",2021,test,-63.00,8.381
+"Mais fourrager",2021,test,14.40,10.366
+"Melon",2021,test,3.70,14.082
+"Menthe",2021,test,34.90,13.219
+"Myrtille",2021,test,9.10,-5.489
+"Mélange fourrager",2021,test,-7.80,17.679
+"Navet",2021,test,-3.00,11.000
+"Niora",2021,test,41.30,15.318
+"Noyer",2021,test,-0.30,21.257
+"Néflier",2021,test,-27.60,6.925
+"Oignon",2021,test,16.30,13.433
+"Oignon vert",2021,test,-38.30,-22.546
+"Olivier",2021,test,16.50,7.946
+"Orange_Autres",2021,test,30.40,9.271
+"Orange_Maroc late",2021,test,12.20,9.764
+"Orange_Navel",2021,test,25.90,8.108
+"Orange_Navel lane late",2021,test,-10.60,6.313
+"Orange_Navel late",2021,test,100.00,18.162
+"Orange_Navelina",2021,test,100.00,19.373
+"Orange_Salustiana",2021,test,-19.40,5.430
+"Orange_Washignton sanguine",2021,test,34.60,11.040
+"Orge",2021,test,-49.40,20.142
+"Orge fourrager",2021,test,-63.10,1.093
+"Orobe",2021,test,-90.70,24.198
+"Pacanier",2021,test,-8.40,14.722
+"Palmier dattier",2021,test,9.00,11.871
+"Pamplemousse",2021,test,78.30,13.561
+"Pastèque",2021,test,6.30,12.317
+"Patate douce",2021,test,-2.50,10.937
+"Petit Pois vert",2021,test,4.70,12.112
+"Petit fruit_Autres",2021,test,71.10,15.539
+"Petit fruit_Clémentine",2021,test,32.50,13.141
+"Petit fruit_Fortune",2021,test,4.20,7.541
+"Petit fruit_Nador cott",2021,test,46.20,6.716
+"Petit fruit_Nour",2021,test,-9.80,8.072
+"Petit fruit_Nova",2021,test,42.00,10.788
+"Petit fruit_Nules",2021,test,-35.20,5.092
+"Petit fruit_Ortanique",2021,test,16.00,8.517
+"Petit pois",2021,test,-47.90,16.772
+"Piment poivron",2021,test,26.50,9.803
+"Pistachier",2021,test,7.70,12.036
+"Poirier",2021,test,3.10,8.876
+"Pois chiche",2021,test,-30.90,18.870
+"Pois fourrager",2021,test,-91.90,15.097
+"Pomme de terre",2021,test,7.90,12.062
+"Pommier",2021,test,27.10,11.381
+"Prunier",2021,test,50.70,16.504
+"Pêcher-nectarine",2021,test,28.40,0.337
+"Raisin de cuve",2021,test,-18.70,10.859
+"Raisin de table",2021,test,6.10,16.348
+"Riz",2021,test,4.30,9.339
+"Safran",2021,test,100.00,4.929
+"Sorgho",2021,test,100.00,28.416
+"Sésame",2021,test,-27.80,12.872
+"Tomate",2021,test,14.50,12.973
+"Tournesol",2021,test,-9.90,12.099
+"Triticale",2021,test,92.80,1.153
+"Vesce avoine",2021,test,-48.50,16.157

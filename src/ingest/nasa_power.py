@@ -1,7 +1,8 @@
 """Ingestion de la météo journalière NASA POWER pour chaque station (API publique, sans clé).
 
 Sortie : data/raw/nasa_power/<station>.csv  (date + un paramètre par colonne, -999 → vide)
-Usage  : python -m src.ingest.nasa_power [--params params.yaml]
+Usage  : python -m src.ingest.nasa_power [--params params.yaml] [--section nasa_power_tensift]
+         (--section : un autre bloc de params.yaml de même forme, ex. les barrages du Tensift pour M4)
 """
 from __future__ import annotations
 
@@ -31,8 +32,8 @@ def telecharger_station(s, api: str, lat: float, lon: float, debut: str, fin: st
     return df[["date", *parametres]]
 
 
-def ingerer(params: dict) -> None:
-    conf = params["nasa_power"]
+def ingerer(params: dict, section: str = "nasa_power") -> None:
+    conf = params[section]
     dossier = Path(conf["dossier"])
     dossier.mkdir(parents=True, exist_ok=True)
     s = session_http()
@@ -48,7 +49,9 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--params", default="params.yaml")
-    ingerer(yaml.safe_load(Path(ap.parse_args().params).read_text()))
+    ap.add_argument("--section", default="nasa_power")
+    args = ap.parse_args()
+    ingerer(yaml.safe_load(Path(args.params).read_text()), args.section)
 
 
 if __name__ == "__main__":

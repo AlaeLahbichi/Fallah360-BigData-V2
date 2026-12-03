@@ -1,0 +1,37 @@
+{
+  "meilleur": "XGBoost",
+  "version_orange": "3.40.0",
+  "critere": "validation : PR-AUC « crue » (débit de J+1 ≥ 10 m³/s)",
+  "algorithmes": [
+    {
+      "algorithme": "Gradient Boosting",
+      "pr_auc_crue_validation": 0.6974,
+      "pr_auc_crue_test": 0.5788
+    },
+    {
+      "algorithme": "Régression logistique L1",
+      "pr_auc_crue_validation": 0.6201,
+      "pr_auc_crue_test": 0.5592
+    },
+    {
+      "algorithme": "Régression logistique L2",
+      "pr_auc_crue_validation": 0.6348,
+      "pr_auc_crue_test": 0.5507
+    },
+    {
+      "algorithme": "Forêt aléatoire",
+      "pr_auc_crue_validation": 0.5084,
+      "pr_auc_crue_test": 0.6225
+    },
+    {
+      "algorithme": "Extra Trees",
+      "pr_auc_crue_validation": 0.7211,
+      "pr_auc_crue_test": 0.5599
+    },
+    {
+      "algorithme": "XGBoost",
+      "pr_auc_crue_validation": 0.7415,
+      "pr_auc_crue_test": 0.6318
+    }
+  ]
+}

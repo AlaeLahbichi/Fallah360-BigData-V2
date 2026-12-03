@@ -347,7 +347,7 @@ h11==0.16.0
     #   wsproto
 h2==4.4.1
     # via httpx
-h2o==3.48.0.1
+h2o==3.46.0.12
     # via -r requirements.in
 hpack==4.2.0
     # via h2

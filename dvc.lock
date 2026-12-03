@@ -57,8 +57,8 @@ stages:
       size: 254765
     - path: src/features/cible.py
       hash: md5
-      md5: 6a3cc7c5fb53c3b46930cfdd58c47171
-      size: 5265
+      md5: 779781f76a432403a619061c7227d35c
+      size: 5277
     params:
       params.yaml:
         m1:
@@ -77,6 +77,95 @@ stages:
           objectif:
             rappel_seche_min: 0.75
             precision_seche_min: 0.5
+          facteurs:
+            seuil_jour_pluie_mm: 1.0
+            fenetre_recente_j: 30
+            altitude_m:
+              ybt: 250
+              agadir: 30
+              talaint: 500
+              ait_melloul: 40
+            utilises:
+            - station
+            - mois_saison
+            - cumul_mm
+            - ratio_normale
+            - pluie_recente_mm
+            - nb_jours_pluie
+            - ecart_jours_pluie
+            - max_jour_mm
+            - jours_depuis_pluie
+            - cumul_nasa_mm
+            - ratio_nasa_normale
+            - et0_mm
+            - bilan_mm
+            - t2m_moy
+            - rh2m_moy
+            nasa:
+            - cumul_nasa_mm
+            - ratio_nasa_normale
+            - et0_mm
+            - bilan_mm
+            - t2m_moy
+            - rh2m_moy
+          entrainement:
+            cycle: 1
+            graine: 42
+            plis_cv: 5
+          executions:
+            reference-cumul_normale:
+              outil: reference
+              regle: cumul_normale
+            reference-toujours_normale:
+              outil: reference
+              regle: toujours_normale
+            orange-meilleur:
+              outil: orange
+            flaml-60:
+              outil: flaml
+              budget_s: 60
+            flaml-300:
+              outil: flaml
+              budget_s: 300
+            flaml-900:
+              outil: flaml
+              budget_s: 900
+            flaml-lgbm-300:
+              outil: flaml
+              budget_s: 300
+              estimateurs:
+              - lgbm
+            flaml-sans_nasa-300:
+              outil: flaml
+              budget_s: 300
+              sans_nasa: true
+            h2o-60:
+              outil: h2o
+              budget_s: 60
+            h2o-300:
+              outil: h2o
+              budget_s: 300
+            h2o-900:
+              outil: h2o
+              budget_s: 900
+            h2o-sans_empiles-300:
+              outil: h2o
+              budget_s: 300
+              sans_empiles: true
+            h2o-10_modeles-300:
+              outil: h2o
+              budget_s: 300
+              max_modeles: 10
+              sans_empiles: true
+            ebm-0_interactions:
+              outil: ebm
+              interactions: 0
+            ebm-5_interactions:
+              outil: ebm
+              interactions: 5
+            ebm-10_interactions:
+              outil: ebm
+              interactions: 10
     outs:
     - path: data/processed/saisons.csv
       hash: md5
@@ -111,8 +200,8 @@ stages:
       size: 5391
     - path: src/features/cible.py
       hash: md5
-      md5: 6a3cc7c5fb53c3b46930cfdd58c47171
-      size: 5265
+      md5: 779781f76a432403a619061c7227d35c
+      size: 5277
     params:
       params.yaml:
         m1:
@@ -131,6 +220,95 @@ stages:
           objectif:
             rappel_seche_min: 0.75
             precision_seche_min: 0.5
+          facteurs:
+            seuil_jour_pluie_mm: 1.0
+            fenetre_recente_j: 30
+            altitude_m:
+              ybt: 250
+              agadir: 30
+              talaint: 500
+              ait_melloul: 40
+            utilises:
+            - station
+            - mois_saison
+            - cumul_mm
+            - ratio_normale
+            - pluie_recente_mm
+            - nb_jours_pluie
+            - ecart_jours_pluie
+            - max_jour_mm
+            - jours_depuis_pluie
+            - cumul_nasa_mm
+            - ratio_nasa_normale
+            - et0_mm
+            - bilan_mm
+            - t2m_moy
+            - rh2m_moy
+            nasa:
+            - cumul_nasa_mm
+            - ratio_nasa_normale
+            - et0_mm
+            - bilan_mm
+            - t2m_moy
+            - rh2m_moy
+          entrainement:
+            cycle: 1
+            graine: 42
+            plis_cv: 5
+          executions:
+            reference-cumul_normale:
+              outil: reference
+              regle: cumul_normale
+            reference-toujours_normale:
+              outil: reference
+              regle: toujours_normale
+            orange-meilleur:
+              outil: orange
+            flaml-60:
+              outil: flaml
+              budget_s: 60
+            flaml-300:
+              outil: flaml
+              budget_s: 300
+            flaml-900:
+              outil: flaml
+              budget_s: 900
+            flaml-lgbm-300:
+              outil: flaml
+              budget_s: 300
+              estimateurs:
+              - lgbm
+            flaml-sans_nasa-300:
+              outil: flaml
+              budget_s: 300
+              sans_nasa: true
+            h2o-60:
+              outil: h2o
+              budget_s: 60
+            h2o-300:
+              outil: h2o
+              budget_s: 300
+            h2o-900:
+              outil: h2o
+              budget_s: 900
+            h2o-sans_empiles-300:
+              outil: h2o
+              budget_s: 300
+              sans_empiles: true
+            h2o-10_modeles-300:
+              outil: h2o
+              budget_s: 300
+              max_modeles: 10
+              sans_empiles: true
+            ebm-0_interactions:
+              outil: ebm
+              interactions: 0
+            ebm-5_interactions:
+              outil: ebm
+              interactions: 5
+            ebm-10_interactions:
+              outil: ebm
+              interactions: 10
     outs:
     - path: reports/metrics/m1_reference.json
       hash: md5
@@ -140,3 +318,752 @@ stages:
       hash: md5
       md5: 7d3d168c78d49d2e5557f62d2cc8997d
       size: 22397
+  features_m1:
+    cmd: python -m src.features.m1
+    deps:
+    - path: data/interim/pluie.parquet
+      hash: md5
+      md5: 889972a8814fde8228f07f4f8a67c43e
+      size: 254765
+    - path: data/processed/saisons.csv
+      hash: md5
+      md5: 44e40c139c8a3233f1669684754d4ab9
+      size: 4820
+    - path: data/raw/nasa_power
+      hash: md5
+      md5: 98046253ae6cda218bf22cd42dac46fc.dir
+      size: 3748897
+      nfiles: 4
+    - path: src/features/et0.py
+      hash: md5
+      md5: 7f15ea18b86691a17f7bcc01981480b0
+      size: 2342
+    - path: src/features/m1.py
+      hash: md5
+      md5: b51cbee62a569fe5491d975fca15cad3
+      size: 7277
+    params:
+      params.yaml:
+        m1:
+          seuil_manquant: 0.05
+          min_saisons_reference: 8
+          split:
+            fin_train: 2015
+            fin_validation: 2019
+            fin_test: 2023
+          dates_decision:
+          - 11-01
+          - 12-01
+          - 01-01
+          - 02-01
+          - 03-01
+          objectif:
+            rappel_seche_min: 0.75
+            precision_seche_min: 0.5
+          facteurs:
+            seuil_jour_pluie_mm: 1.0
+            fenetre_recente_j: 30
+            altitude_m:
+              ybt: 250
+              agadir: 30
+              talaint: 500
+              ait_melloul: 40
+            utilises:
+            - station
+            - mois_saison
+            - cumul_mm
+            - ratio_normale
+            - pluie_recente_mm
+            - nb_jours_pluie
+            - ecart_jours_pluie
+            - max_jour_mm
+            - jours_depuis_pluie
+            - cumul_nasa_mm
+            - ratio_nasa_normale
+            - et0_mm
+            - bilan_mm
+            - t2m_moy
+            - rh2m_moy
+            nasa:
+            - cumul_nasa_mm
+            - ratio_nasa_normale
+            - et0_mm
+            - bilan_mm
+            - t2m_moy
+            - rh2m_moy
+          entrainement:
+            cycle: 1
+            graine: 42
+            plis_cv: 5
+          executions:
+            reference-cumul_normale:
+              outil: reference
+              regle: cumul_normale
+            reference-toujours_normale:
+              outil: reference
+              regle: toujours_normale
+            orange-meilleur:
+              outil: orange
+            flaml-60:
+              outil: flaml
+              budget_s: 60
+            flaml-300:
+              outil: flaml
+              budget_s: 300
+            flaml-900:
+              outil: flaml
+              budget_s: 900
+            flaml-lgbm-300:
+              outil: flaml
+              budget_s: 300
+              estimateurs:
+              - lgbm
+            flaml-sans_nasa-300:
+              outil: flaml
+              budget_s: 300
+              sans_nasa: true
+            h2o-60:
+              outil: h2o
+              budget_s: 60
+            h2o-300:
+              outil: h2o
+              budget_s: 300
+            h2o-900:
+              outil: h2o
+              budget_s: 900
+            h2o-sans_empiles-300:
+              outil: h2o
+              budget_s: 300
+              sans_empiles: true
+            h2o-10_modeles-300:
+              outil: h2o
+              budget_s: 300
+              max_modeles: 10
+              sans_empiles: true
+            ebm-0_interactions:
+              outil: ebm
+              interactions: 0
+            ebm-5_interactions:
+              outil: ebm
+              interactions: 5
+            ebm-10_interactions:
+              outil: ebm
+              interactions: 10
+        nasa_power:
+          dossier: data/raw/nasa_power
+          debut: '19810101'
+          fin: '20250831'
+          parametres:
+          - PRECTOTCORR
+          - T2M
+          - T2M_MAX
+          - T2M_MIN
+          - RH2M
+          - WS2M
+          - ALLSKY_SFC_SW_DWN
+          stations:
+            ybt:
+              lat: 29.8026
+              lon: -9.4464
+            agadir:
+              lat: 30.42
+              lon: -9.58
+            talaint:
+              lat: 29.5214
+              lon: -9.6942
+            ait_melloul:
+              lat: 30.3602
+              lon: -9.4906
+    outs:
+    - path: data/processed/m1_features.parquet
+      hash: md5
+      md5: 031569a0fd35539717d985f98095b2a3
+      size: 56063
+    - path: orange/donnees/m1_complet.tab
+      hash: md5
+      md5: be8c1ec85c931e73bac4f124544f44b6
+      size: 38843
+  features_m2:
+    cmd: python -m src.features.m2
+    deps:
+    - path: data/interim/debit.parquet
+      hash: md5
+      md5: 5e172d1d60cbee9320011d182e64ed95
+      size: 214292
+    - path: data/interim/pluie.parquet
+      hash: md5
+      md5: 889972a8814fde8228f07f4f8a67c43e
+      size: 254765
+    - path: data/raw/nasa_power
+      hash: md5
+      md5: 98046253ae6cda218bf22cd42dac46fc.dir
+      size: 3748897
+      nfiles: 4
+    - path: src/features/et0.py
+      hash: md5
+      md5: 7f15ea18b86691a17f7bcc01981480b0
+      size: 2342
+    - path: src/features/m1.py
+      hash: md5
+      md5: b51cbee62a569fe5491d975fca15cad3
+      size: 7277
+    - path: src/features/m2.py
+      hash: md5
+      md5: bfc914f890acc416bbca328484d3ec02
+      size: 5943
+    params:
+      params.yaml:
+        m1.facteurs.altitude_m:
+          ybt: 250
+          agadir: 30
+          talaint: 500
+          ait_melloul: 40
+        m2:
+          stations:
+          - ait_melloul
+          - talaint
+          pluviometres:
+          - ybt
+          - agadir
+          debut: '1981-09-01'
+          seuil_crue_m3s: 10
+          split:
+            fin_train: 2015
+            fin_validation: 2019
+            fin_test: 2023
+          facteurs:
+            utilises:
+            - station
+            - mois_saison
+            - debit_j
+            - debit_j_1
+            - debit_j_2
+            - montee_j
+            - debit_max_7j
+            - debit_moy_30j
+            - pluie_ybt_j
+            - pluie_ybt_3j
+            - pluie_ybt_7j
+            - pluie_agadir_j
+            - pluie_agadir_3j
+            - pluie_agadir_7j
+            - pluie_nasa_j
+            - pluie_nasa_3j
+            - pluie_nasa_7j
+            - pluie_nasa_30j
+            - cumul_nasa_saison
+            - bilan_30j
+            - t2m_j
+            nasa:
+            - pluie_nasa_j
+            - pluie_nasa_3j
+            - pluie_nasa_7j
+            - pluie_nasa_30j
+            - cumul_nasa_saison
+            - bilan_30j
+            - t2m_j
+          quantiles:
+            niveau: 0.8
+          entrainement:
+            cycle: 1
+            graine: 42
+            plis_cv: 5
+            poids_classes: true
+          executions:
+            reference-persistance:
+              outil: reference
+              regle: persistance
+            reference-climatologie:
+              outil: reference
+              regle: climatologie
+            orange-meilleur:
+              outil: orange
+            flaml-60:
+              outil: flaml
+              budget_s: 60
+            flaml-300:
+              outil: flaml
+              budget_s: 300
+            flaml-900:
+              outil: flaml
+              budget_s: 900
+            flaml-lgbm-300:
+              outil: flaml
+              budget_s: 300
+              estimateurs:
+              - lgbm
+            flaml-sans_nasa-300:
+              outil: flaml
+              budget_s: 300
+              sans_nasa: true
+            h2o-60:
+              outil: h2o
+              budget_s: 60
+            h2o-300:
+              outil: h2o
+              budget_s: 300
+            h2o-900:
+              outil: h2o
+              budget_s: 900
+            h2o-sans_empiles-300:
+              outil: h2o
+              budget_s: 300
+              sans_empiles: true
+            h2o-10_modeles-300:
+              outil: h2o
+              budget_s: 300
+              max_modeles: 10
+              sans_empiles: true
+            ebm-0_interactions:
+              outil: ebm
+              interactions: 0
+            ebm-5_interactions:
+              outil: ebm
+              interactions: 5
+            ebm-10_interactions:
+              outil: ebm
+              interactions: 10
+        nasa_power:
+          dossier: data/raw/nasa_power
+          debut: '19810101'
+          fin: '20250831'
+          parametres:
+          - PRECTOTCORR
+          - T2M
+          - T2M_MAX
+          - T2M_MIN
+          - RH2M
+          - WS2M
+          - ALLSKY_SFC_SW_DWN
+          stations:
+            ybt:
+              lat: 29.8026
+              lon: -9.4464
+            agadir:
+              lat: 30.42
+              lon: -9.58
+            talaint:
+              lat: 29.5214
+              lon: -9.6942
+            ait_melloul:
+              lat: 30.3602
+              lon: -9.4906
+    outs:
+    - path: data/processed/m2_features.parquet
+      hash: md5
+      md5: 8461bd2d50fdc73dcdb2299328770be5
+      size: 959992
+    - path: orange/donnees/m2_complet.tab
+      hash: md5
+      md5: 1bfc460045c3a98432c841378f8b736c
+      size: 3099882
+  features_m3:
+    cmd: python -m src.features.m3
+    deps:
+    - path: data/interim/pluie.parquet
+      hash: md5
+      md5: 889972a8814fde8228f07f4f8a67c43e
+      size: 254765
+    - path: data/raw/datagov/indicateurs-sectoriels-2012-2022
+      hash: md5
+      md5: 620588a7a88f7c9f351d38732f487b38.dir
+      size: 394773
+      nfiles: 4
+    - path: 
+        data/raw/datagov/indicateurs-sectoriels-agriculture-et-peche-2010-2020
+      hash: md5
+      md5: 62e4a76b2249a30910acc20a8810a71b.dir
+      size: 78785
+      nfiles: 1
+    - path: data/raw/datagov/production-vegetale-2010-2022
+      hash: md5
+      md5: b1c73145582d1378da6c3a98528a2966.dir
+      size: 346970
+      nfiles: 1
+    - path: data/raw/nasa_power
+      hash: md5
+      md5: 98046253ae6cda218bf22cd42dac46fc.dir
+      size: 3748897
+      nfiles: 4
+    - path: src/features/et0.py
+      hash: md5
+      md5: 7f15ea18b86691a17f7bcc01981480b0
+      size: 2342
+    - path: src/features/m1.py
+      hash: md5
+      md5: b51cbee62a569fe5491d975fca15cad3
+      size: 7277
+    - path: src/features/m3.py
+      hash: md5
+      md5: cf8845010fab9d935ad48ae28e2aa1f4
+      size: 10603
+    params:
+      params.yaml:
+        m1.facteurs.altitude_m:
+          ybt: 250
+          agadir: 30
+          talaint: 500
+          ait_melloul: 40
+        m3:
+          production: data/raw/datagov/production-vegetale-2010-2022
+          indicateurs_mef:
+          - data/raw/datagov/indicateurs-sectoriels-agriculture-et-peche-2010-2020
+          - data/raw/datagov/indicateurs-sectoriels-2012-2022
+          saisons_completes: 12
+          ecretage_pct: 100
+          pluviometres:
+          - agadir
+          - ybt
+          points_nasa:
+          - agadir
+          - ait_melloul
+          - talaint
+          - ybt
+          type_filiere:
+            pluviale:
+            - Céréales
+            - Légumineuses
+            - Fourragères
+            - Oliviers
+            - Amandiers
+            - Oléagineuses
+            irriguee:
+            - Agrumes
+            - Maraîchage
+            - Rosacées
+            - Sucrières
+            - Industrielles
+            - Vignes
+            - Palmiers-Dattiers
+          split:
+            fin_train: 2017
+            fin_validation: 2019
+            fin_test: 2021
+          facteurs:
+            utilises:
+            - filiere
+            - type_culture
+            - ecart_surface_pct
+            - ecart_n_1
+            - pluie_agadir_saison
+            - pluie_ybt_saison
+            - pluie_nasa_automne
+            - pluie_nasa_hiver
+            - pluie_nasa_printemps
+            - et0_saison
+            - bilan_saison
+            - t2m_printemps
+            - t2m_max_printemps
+            - pluie_nationale_mm
+            categoriels:
+            - filiere
+            - type_culture
+            nasa:
+            - pluie_nasa_automne
+            - pluie_nasa_hiver
+            - pluie_nasa_printemps
+            - et0_saison
+            - bilan_saison
+            - t2m_printemps
+            - t2m_max_printemps
+          intervalle:
+            niveau: 0.8
+          entrainement:
+            cycle: 1
+            graine: 42
+            plis_cv: 8
+          executions:
+            reference-moyenne:
+              outil: reference
+              regle: moyenne
+            reference-persistance:
+              outil: reference
+              regle: persistance
+            orange-meilleur:
+              outil: orange
+            flaml-60:
+              outil: flaml
+              budget_s: 60
+            flaml-300:
+              outil: flaml
+              budget_s: 300
+            flaml-900:
+              outil: flaml
+              budget_s: 900
+            flaml-lgbm-300:
+              outil: flaml
+              budget_s: 300
+              estimateurs:
+              - lgbm
+            flaml-sans_nasa-300:
+              outil: flaml
+              budget_s: 300
+              sans_nasa: true
+            h2o-60:
+              outil: h2o
+              budget_s: 60
+            h2o-300:
+              outil: h2o
+              budget_s: 300
+            h2o-900:
+              outil: h2o
+              budget_s: 900
+            h2o-sans_empiles-300:
+              outil: h2o
+              budget_s: 300
+              sans_empiles: true
+            h2o-10_modeles-300:
+              outil: h2o
+              budget_s: 300
+              max_modeles: 10
+              sans_empiles: true
+            ebm-0_interactions:
+              outil: ebm
+              interactions: 0
+            ebm-5_interactions:
+              outil: ebm
+              interactions: 5
+            ebm-10_interactions:
+              outil: ebm
+              interactions: 10
+        nasa_power:
+          dossier: data/raw/nasa_power
+          debut: '19810101'
+          fin: '20250831'
+          parametres:
+          - PRECTOTCORR
+          - T2M
+          - T2M_MAX
+          - T2M_MIN
+          - RH2M
+          - WS2M
+          - ALLSKY_SFC_SW_DWN
+          stations:
+            ybt:
+              lat: 29.8026
+              lon: -9.4464
+            agadir:
+              lat: 30.42
+              lon: -9.58
+            talaint:
+              lat: 29.5214
+              lon: -9.6942
+            ait_melloul:
+              lat: 30.3602
+              lon: -9.4906
+    outs:
+    - path: data/processed/m3_features.parquet
+      hash: md5
+      md5: ab5bd5022b0c3a0658e6cc5df045973a
+      size: 58640
+    - path: orange/donnees/m3_complet.tab
+      hash: md5
+      md5: a5d0ce4d1b0ab0e05a6413c8946199ef
+      size: 138166
+  features_m4:
+    cmd: python -m src.features.m4
+    deps:
+    - path: data/interim/debit.parquet
+      hash: md5
+      md5: 5e172d1d60cbee9320011d182e64ed95
+      size: 214292
+    - path: 
+        data/raw/datagov/situation-journaliere-des-barrages-dans-le-bassin-du-tensift
+      hash: md5
+      md5: c2635e7f2b803cd4f3f7bfc46684e849.dir
+      size: 3981022
+      nfiles: 3
+    - path: data/raw/nasa_power_tensift
+      hash: md5
+      md5: 0f6be24e216515845967fb9889408c43.dir
+      size: 4770539
+      nfiles: 5
+    - path: src/features/et0.py
+      hash: md5
+      md5: 7f15ea18b86691a17f7bcc01981480b0
+      size: 2342
+    - path: src/features/m4.py
+      hash: md5
+      md5: f22cae0e03b497cf6e6d174aeba07ea9
+      size: 16289
+    params:
+      params.yaml:
+        m4:
+          barrages: 
+            data/raw/datagov/situation-journaliere-des-barrages-dans-le-bassin-du-tensift
+          noms:
+            Yacoub El Mansour: yacoub_el_mansour
+            Lalla Takerkoust: lalla_takerkoust
+            Sd Mohamed Ben Slimane El Jazouli: sidi_m_ben_slimane
+            Abou El Abess Sebti: abou_el_abbass_sebti
+            Bge My abdrhmane: moulay_abderrahmane
+          altitude_m:
+            yacoub_el_mansour: 1000
+            lalla_takerkoust: 650
+            sidi_m_ben_slimane: 700
+            abou_el_abbass_sebti: 750
+            moulay_abderrahmane: 200
+          seuil_grand_mm3: 40
+          horizon_j: 7
+          simulation:
+            station_apports: ait_melloul
+            debut: '1981-01-01'
+            apport_annuel_rel: 0.6
+            couverture_demande: 1.5
+            seuil_economie_rel: 0.4
+            profondeur_moyenne_m: 20
+            coef_evaporation_lac: 1.1
+            profil_prelevements:
+            - 0.3
+            - 0.4
+            - 0.6
+            - 0.8
+            - 1.0
+            - 1.1
+            - 1.2
+            - 1.0
+            - 0.8
+            - 0.6
+            - 0.4
+            - 0.3
+            prelevement_min_rel: 0.0005
+            bruit_prelevements: 0.35
+            persistance_bruit: 0.9
+            reserve_initiale_rel: 0.6
+            graine: 42
+          split:
+            calage:
+            - '2026-08-01'
+            - '2026-08-31'
+            validation:
+            - '2026-09-01'
+            - '2026-09-30'
+            test:
+            - '2026-10-01'
+            - '2026-10-31'
+          facteurs:
+            utilises:
+            - barrage
+            - groupe
+            - capacite_mm3
+            - reserve_j
+            - taux_j
+            - variation_1j
+            - variation_3j
+            - variation_7j
+            - mois
+            - pluie_nasa_7j
+            - pluie_nasa_30j
+            - et0_7j
+            - bilan_30j
+            - t2m_j
+            categoriels:
+            - barrage
+            - groupe
+            nasa:
+            - pluie_nasa_7j
+            - pluie_nasa_30j
+            - et0_7j
+            - bilan_30j
+            - t2m_j
+          intervalle:
+            niveau: 0.8
+          entrainement:
+            cycle: 1
+            graine: 42
+            plis_cv: 5
+          executions:
+            reference-inchangee:
+              outil: reference
+              regle: inchangee
+            reference-tendance:
+              outil: reference
+              regle: tendance
+            orange-meilleur:
+              outil: orange
+            flaml-60:
+              outil: flaml
+              budget_s: 60
+            flaml-300:
+              outil: flaml
+              budget_s: 300
+            flaml-900:
+              outil: flaml
+              budget_s: 900
+            flaml-lgbm-300:
+              outil: flaml
+              budget_s: 300
+              estimateurs:
+              - lgbm
+            flaml-sans_nasa-300:
+              outil: flaml
+              budget_s: 300
+              sans_nasa: true
+            h2o-60:
+              outil: h2o
+              budget_s: 60
+            h2o-300:
+              outil: h2o
+              budget_s: 300
+            h2o-900:
+              outil: h2o
+              budget_s: 900
+            h2o-sans_empiles-300:
+              outil: h2o
+              budget_s: 300
+              sans_empiles: true
+            h2o-10_modeles-300:
+              outil: h2o
+              budget_s: 300
+              max_modeles: 10
+              sans_empiles: true
+            ebm-0_interactions:
+              outil: ebm
+              interactions: 0
+            ebm-5_interactions:
+              outil: ebm
+              interactions: 5
+            ebm-10_interactions:
+              outil: ebm
+              interactions: 10
+        nasa_power_tensift:
+          dossier: data/raw/nasa_power_tensift
+          debut: '19810101'
+          fin: '20261031'
+          parametres:
+          - PRECTOTCORR
+          - T2M
+          - T2M_MAX
+          - T2M_MIN
+          - RH2M
+          - WS2M
+          - ALLSKY_SFC_SW_DWN
+          stations:
+            yacoub_el_mansour:
+              lat: 31.14
+              lon: -8.13
+            lalla_takerkoust:
+              lat: 31.36
+              lon: -8.13
+            sidi_m_ben_slimane:
+              lat: 31.3
+              lon: -8.6
+            abou_el_abbass_sebti:
+              lat: 31.1
+              lon: -8.85
+            moulay_abderrahmane:
+              lat: 31.4
+              lon: -9.45
+    outs:
+    - path: data/processed/m4_features.parquet
+      hash: md5
+      md5: d74b792febfdb0b5514744fd61d12e3f
+      size: 8014308
+    - path: data/processed/m4_simulation.parquet
+      hash: md5
+      md5: d1ba73560a9f60f1dcf2a7e3eec20052
+      size: 1025281
+    - path: orange/donnees/m4_complet.tab
+      hash: md5
+      md5: 38e1c163383ab13543bef4dc9e679185
+      size: 9635947

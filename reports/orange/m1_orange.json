@@ -1,0 +1,61 @@
+{
+  "meilleur": "Régression logistique L1",
+  "version_orange": "3.40.0",
+  "critere": "validation : précision « seche » ≥ 0,50, puis rappel « seche », puis F1 macro",
+  "algorithmes": [
+    {
+      "algorithme": "Gradient Boosting",
+      "rappel_seche_validation": 0.2667,
+      "precision_seche_validation": 0.5,
+      "f1_macro_validation": 0.3339,
+      "rappel_seche_test": 0.44,
+      "precision_seche_test": 0.7857,
+      "f1_macro_test": 0.3635
+    },
+    {
+      "algorithme": "Régression logistique L1",
+      "rappel_seche_validation": 0.5333,
+      "precision_seche_validation": 0.6154,
+      "f1_macro_validation": 0.4127,
+      "rappel_seche_test": 0.48,
+      "precision_seche_test": 0.8571,
+      "f1_macro_test": 0.3932
+    },
+    {
+      "algorithme": "Régression logistique L2",
+      "rappel_seche_validation": 0.5333,
+      "precision_seche_validation": 0.5714,
+      "f1_macro_validation": 0.3809,
+      "rappel_seche_test": 0.48,
+      "precision_seche_test": 0.8571,
+      "f1_macro_test": 0.3806
+    },
+    {
+      "algorithme": "Forêt aléatoire",
+      "rappel_seche_validation": 0.4667,
+      "precision_seche_validation": 0.5833,
+      "f1_macro_validation": 0.3856,
+      "rappel_seche_test": 0.4,
+      "precision_seche_test": 0.625,
+      "f1_macro_test": 0.2887
+    },
+    {
+      "algorithme": "Extra Trees",
+      "rappel_seche_validation": 0.4667,
+      "precision_seche_validation": 0.5,
+      "f1_macro_validation": 0.3535,
+      "rappel_seche_test": 0.52,
+      "precision_seche_test": 0.7647,
+      "f1_macro_test": 0.3778
+    },
+    {
+      "algorithme": "XGBoost",
+      "rappel_seche_validation": 0.3333,
+      "precision_seche_validation": 0.5,
+      "f1_macro_validation": 0.3425,
+      "rappel_seche_test": 0.36,
+      "precision_seche_test": 0.6923,
+      "f1_macro_test": 0.2946
+    }
+  ]
+}

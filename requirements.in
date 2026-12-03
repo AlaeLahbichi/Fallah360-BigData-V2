@@ -14,7 +14,7 @@ boto3
 # Modélisation (AutoML et modèles explicables)
 scikit-learn
 flaml[automl]
-h2o
+h2o<3.48                           # 3.48 exige une licence commerciale au démarrage : 3.46 = dernière version libre
 interpret
 mapie
 # Explicabilité et équité

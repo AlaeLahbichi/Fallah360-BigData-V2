@@ -1,0 +1,310 @@
+<?xml version='1.0' encoding='utf-8'?>
+<scheme version="2.0" title="M2 · crue de l'oued le lendemain" description="Projet MLOps Fellah360 · HydroTwin. Données data.gov.ma (ODbL).">
+	<nodes>
+		<node id="0" name="File" qualified_name="Orange.widgets.data.owfile.OWFile" project_name="Orange3" version="" title="Données M2 (24830 lignes)" position="(40, 520)" />
+		<node id="1" name="Data Table" qualified_name="Orange.widgets.data.owtable.OWTable" project_name="Orange3" version="" title="Tableau des données" position="(40, 340)" />
+		<node id="2" name="Distributions" qualified_name="Orange.widgets.visualize.owdistributions.OWDistributions" project_name="Orange3" version="" title="Répartition train / validation / test" position="(40, 700)" />
+		<node id="3" name="Select Rows" qualified_name="Orange.widgets.data.owselectrows.OWSelectRows" project_name="Orange3" version="" title="Entraînement (≤ 2015)" position="(220, 360)" />
+		<node id="4" name="Select Rows" qualified_name="Orange.widgets.data.owselectrows.OWSelectRows" project_name="Orange3" version="" title="Validation (2016-2019)" position="(220, 520)" />
+		<node id="5" name="Select Rows" qualified_name="Orange.widgets.data.owselectrows.OWSelectRows" project_name="Orange3" version="" title="Test (2020-2023)" position="(220, 680)" />
+		<node id="6" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="Test and Score · Validation (2016-2019)" position="(900, 300)" />
+		<node id="7" name="Python Script" qualified_name="Orange.widgets.data.owpythonscript.OWPythonScript" project_name="Orange3" version="" title="Scores par algorithme · validation" position="(1100, 150)" />
+		<node id="8" name="Bar Plot" qualified_name="Orange.widgets.visualize.owbarplot.OWBarPlot" project_name="Orange3" version="" title="Graphe des scores · validation" position="(1300, 100)" />
+		<node id="9" name="Data Table" qualified_name="Orange.widgets.data.owtable.OWTable" project_name="Orange3" version="" title="Tableau des scores · validation" position="(1300, 210)" />
+		<node id="10" name="Confusion Matrix" qualified_name="Orange.widgets.evaluate.owconfusionmatrix.OWConfusionMatrix" project_name="Orange3" version="" title="Matrice de confusion · validation" position="(1100, 300)" />
+		<node id="11" name="ROC Analysis" qualified_name="Orange.widgets.evaluate.owrocanalysis.OWROCAnalysis" project_name="Orange3" version="" title="Courbe ROC « oui » · validation" position="(1300, 340)" />
+		<node id="12" name="Calibration Plot" qualified_name="Orange.widgets.evaluate.owcalibrationplot.OWCalibrationPlot" project_name="Orange3" version="" title="Calibration · validation" position="(1100, 440)" />
+		<node id="13" name="Test and Score" qualified_name="Orange.widgets.evaluate.owtestandscore.OWTestAndScore" project_name="Orange3" version="" title="Test and Score · Test (2020-2023)" position="(900, 820)" />
+		<node id="14" name="Python Script" qualified_name="Orange.widgets.data.owpythonscript.OWPythonScript" project_name="Orange3" version="" title="Scores par algorithme · test" position="(1100, 670)" />
+		<node id="15" name="Bar Plot" qualified_name="Orange.widgets.visualize.owbarplot.OWBarPlot" project_name="Orange3" version="" title="Graphe des scores · test" position="(1300, 620)" />
+		<node id="16" name="Data Table" qualified_name="Orange.widgets.data.owtable.OWTable" project_name="Orange3" version="" title="Tableau des scores · test" position="(1300, 730)" />
+		<node id="17" name="Confusion Matrix" qualified_name="Orange.widgets.evaluate.owconfusionmatrix.OWConfusionMatrix" project_name="Orange3" version="" title="Matrice de confusion · test" position="(1100, 820)" />
+		<node id="18" name="ROC Analysis" qualified_name="Orange.widgets.evaluate.owrocanalysis.OWROCAnalysis" project_name="Orange3" version="" title="Courbe ROC « oui » · test" position="(1300, 860)" />
+		<node id="19" name="Calibration Plot" qualified_name="Orange.widgets.evaluate.owcalibrationplot.OWCalibrationPlot" project_name="Orange3" version="" title="Calibration · test" position="(1100, 960)" />
+		<node id="20" name="Gradient Boosting" qualified_name="Orange.widgets.model.owgradientboosting.OWGradientBoosting" project_name="Orange3" version="" title="Gradient Boosting" position="(520, 120)" />
+		<node id="21" name="Save Model" qualified_name="Orange.widgets.model.owsavemodel.OWSaveModel" project_name="Orange3" version="" title="Sauvegarde · Gradient Boosting" position="(700, 120)" />
+		<node id="22" name="Logistic Regression" qualified_name="Orange.widgets.model.owlogisticregression.OWLogisticRegression" project_name="Orange3" version="" title="Régression logistique L1" position="(520, 280)" />
+		<node id="23" name="Save Model" qualified_name="Orange.widgets.model.owsavemodel.OWSaveModel" project_name="Orange3" version="" title="Sauvegarde · Régression logistique L1" position="(700, 280)" />
+		<node id="24" name="Logistic Regression" qualified_name="Orange.widgets.model.owlogisticregression.OWLogisticRegression" project_name="Orange3" version="" title="Régression logistique L2" position="(520, 440)" />
+		<node id="25" name="Save Model" qualified_name="Orange.widgets.model.owsavemodel.OWSaveModel" project_name="Orange3" version="" title="Sauvegarde · Régression logistique L2" position="(700, 440)" />
+		<node id="26" name="Random Forest" qualified_name="Orange.widgets.model.owrandomforest.OWRandomForest" project_name="Orange3" version="" title="Forêt aléatoire" position="(520, 600)" />
+		<node id="27" name="Save Model" qualified_name="Orange.widgets.model.owsavemodel.OWSaveModel" project_name="Orange3" version="" title="Sauvegarde · Forêt aléatoire" position="(700, 600)" />
+		<node id="28" name="Python Script" qualified_name="Orange.widgets.data.owpythonscript.OWPythonScript" project_name="Orange3" version="" title="Extra Trees" position="(520, 760)" />
+		<node id="29" name="Save Model" qualified_name="Orange.widgets.model.owsavemodel.OWSaveModel" project_name="Orange3" version="" title="Sauvegarde · Extra Trees" position="(700, 760)" />
+		<node id="30" name="Gradient Boosting" qualified_name="Orange.widgets.model.owgradientboosting.OWGradientBoosting" project_name="Orange3" version="" title="XGBoost" position="(520, 920)" />
+		<node id="31" name="Save Model" qualified_name="Orange.widgets.model.owsavemodel.OWSaveModel" project_name="Orange3" version="" title="Sauvegarde · XGBoost" position="(700, 920)" />
+		<node id="32" name="Explain Model" qualified_name="orangecontrib.explain.widgets.owexplainmodel.OWExplainModel" project_name="Orange3-Explain" version="" title="Explication SHAP · Régression logistique L1" position="(900, 1180)" />
+		<node id="33" name="Feature Importance" qualified_name="orangecontrib.explain.widgets.owpermutationimportance.OWPermutationImportance" project_name="Orange3-Explain" version="" title="Importance par permutation · Régression logistique L1" position="(1100, 1180)" />
+		<node id="34" name="Explain Model" qualified_name="orangecontrib.explain.widgets.owexplainmodel.OWExplainModel" project_name="Orange3-Explain" version="" title="Explication SHAP · Forêt aléatoire" position="(900, 1340)" />
+		<node id="35" name="Feature Importance" qualified_name="orangecontrib.explain.widgets.owpermutationimportance.OWPermutationImportance" project_name="Orange3-Explain" version="" title="Importance par permutation · Forêt aléatoire" position="(1100, 1340)" />
+	</nodes>
+	<links>
+		<link id="0" source_node_id="0" sink_node_id="1" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="1" source_node_id="0" sink_node_id="2" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="2" source_node_id="0" sink_node_id="3" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="3" source_node_id="0" sink_node_id="4" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="4" source_node_id="0" sink_node_id="5" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="5" source_node_id="3" sink_node_id="6" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="train_data" />
+		<link id="6" source_node_id="4" sink_node_id="6" source_channel="Matching Data" sink_channel="Test Data" enabled="true" source_channel_id="matching_data" sink_channel_id="test_data" />
+		<link id="7" source_node_id="6" sink_node_id="7" source_channel="Evaluation Results" sink_channel="Object" enabled="true" source_channel_id="evaluations_results" sink_channel_id="object" />
+		<link id="8" source_node_id="7" sink_node_id="8" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="9" source_node_id="7" sink_node_id="9" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="10" source_node_id="6" sink_node_id="10" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="11" source_node_id="6" sink_node_id="11" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="12" source_node_id="6" sink_node_id="12" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="13" source_node_id="3" sink_node_id="13" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="train_data" />
+		<link id="14" source_node_id="5" sink_node_id="13" source_channel="Matching Data" sink_channel="Test Data" enabled="true" source_channel_id="matching_data" sink_channel_id="test_data" />
+		<link id="15" source_node_id="13" sink_node_id="14" source_channel="Evaluation Results" sink_channel="Object" enabled="true" source_channel_id="evaluations_results" sink_channel_id="object" />
+		<link id="16" source_node_id="14" sink_node_id="15" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="17" source_node_id="14" sink_node_id="16" source_channel="Data" sink_channel="Data" enabled="true" source_channel_id="data" sink_channel_id="data" />
+		<link id="18" source_node_id="13" sink_node_id="17" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="19" source_node_id="13" sink_node_id="18" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="20" source_node_id="13" sink_node_id="19" source_channel="Evaluation Results" sink_channel="Evaluation Results" enabled="true" source_channel_id="evaluations_results" sink_channel_id="evaluation_results" />
+		<link id="21" source_node_id="3" sink_node_id="20" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="data" />
+		<link id="22" source_node_id="20" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="23" source_node_id="20" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="24" source_node_id="20" sink_node_id="21" source_channel="Model" sink_channel="Model" enabled="true" source_channel_id="model" sink_channel_id="model" />
+		<link id="25" source_node_id="3" sink_node_id="22" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="data" />
+		<link id="26" source_node_id="22" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="27" source_node_id="22" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="28" source_node_id="22" sink_node_id="23" source_channel="Model" sink_channel="Model" enabled="true" source_channel_id="model" sink_channel_id="model" />
+		<link id="29" source_node_id="3" sink_node_id="24" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="data" />
+		<link id="30" source_node_id="24" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="31" source_node_id="24" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="32" source_node_id="24" sink_node_id="25" source_channel="Model" sink_channel="Model" enabled="true" source_channel_id="model" sink_channel_id="model" />
+		<link id="33" source_node_id="3" sink_node_id="26" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="data" />
+		<link id="34" source_node_id="26" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="35" source_node_id="26" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="36" source_node_id="26" sink_node_id="27" source_channel="Model" sink_channel="Model" enabled="true" source_channel_id="model" sink_channel_id="model" />
+		<link id="37" source_node_id="3" sink_node_id="28" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="data" />
+		<link id="38" source_node_id="28" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="39" source_node_id="28" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="40" source_node_id="28" sink_node_id="29" source_channel="Classifier" sink_channel="Model" enabled="true" source_channel_id="classifier" sink_channel_id="model" />
+		<link id="41" source_node_id="3" sink_node_id="30" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="data" />
+		<link id="42" source_node_id="30" sink_node_id="6" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="43" source_node_id="30" sink_node_id="13" source_channel="Learner" sink_channel="Learner" enabled="true" source_channel_id="learner" sink_channel_id="learner" />
+		<link id="44" source_node_id="30" sink_node_id="31" source_channel="Model" sink_channel="Model" enabled="true" source_channel_id="model" sink_channel_id="model" />
+		<link id="45" source_node_id="22" sink_node_id="32" source_channel="Model" sink_channel="Model" enabled="true" source_channel_id="model" sink_channel_id="model" />
+		<link id="46" source_node_id="4" sink_node_id="32" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="data" />
+		<link id="47" source_node_id="22" sink_node_id="33" source_channel="Model" sink_channel="Model" enabled="true" source_channel_id="model" sink_channel_id="model" />
+		<link id="48" source_node_id="4" sink_node_id="33" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="data" />
+		<link id="49" source_node_id="26" sink_node_id="34" source_channel="Model" sink_channel="Model" enabled="true" source_channel_id="model" sink_channel_id="model" />
+		<link id="50" source_node_id="4" sink_node_id="34" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="data" />
+		<link id="51" source_node_id="26" sink_node_id="35" source_channel="Model" sink_channel="Model" enabled="true" source_channel_id="model" sink_channel_id="model" />
+		<link id="52" source_node_id="4" sink_node_id="35" source_channel="Matching Data" sink_channel="Data" enabled="true" source_channel_id="matching_data" sink_channel_id="data" />
+	</links>
+	<annotations>
+		<text id="0" type="text/plain" rect="(1500, 40, 520, 360)">M2 · prévoir la crue de demain (débit de J+1 ≥ 10 m³/s : crue = oui / non)
+
+1. Données : une ligne = station (Aït Melloul, Talaint) × jour J, 21 facteurs connus le soir
+   de J (débit du jour et des jours passés, pluie au sol et satellite, bilan d'eau…).
+2. Répartition dans le temps (colonne « jeu ») : entraînement ≤ 2015 (19 356 jours, 489 crues),
+   validation 2016-2019 (2 554 jours, 16 crues) pour CHOISIR, test 2020-2023 (2 920, 7) pour RENDRE COMPTE.
+3. Algorithmes (chaque modèle entraîné est enregistré dans orange_M2/modeles/) :
+   Gradient Boosting, régression logistique L1 et L2, forêt aléatoire,
+   Extra Trees, XGBoost ; classes équilibrées pour la logistique, la forêt et Extra Trees.
+4. Évaluation : « Scores par algorithme » = PR-AUC « oui » (métrique principale), rappel,
+   précision. La référence « demain = aujourd'hui » fait PR-AUC 0,38 en validation.
+5. Explication : quels facteurs annoncent une crue (SHAP, importance par permutation).
+
+Données : make data ; workflow : make orange MODELE=m2 ; export vers MLflow : make orange-m2.</text>
+		<text id="1" type="text/plain" rect="(20, 250, 160, 30)">1 · Données</text>
+		<text id="2" type="text/plain" rect="(200, 290, 180, 30)">2 · Répartition</text>
+		<text id="3" type="text/plain" rect="(500, 60, 200, 30)">3 · Algorithmes</text>
+		<text id="4" type="text/plain" rect="(900, 10, 200, 30)">4 · Évaluation</text>
+		<text id="5" type="text/plain" rect="(900, 1110, 200, 30)">5 · Explication</text>
+	</annotations>
+	<thumbnail />
+	<node_properties>
+		<properties node_id="0" format="pickle">gASV+QUAAAAAAAB9lCiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjAxyZWNlbnRfcGF0aHOUXZSMHm9y
+YW5nZXdpZGdldC51dGlscy5maWxlZGlhbG9nc5SMClJlY2VudFBhdGiUk5QpgZR9lCiMB2Fic3Bh
+dGiUjFYvVXNlcnMvYWxhZXRoZWxlZ2VuZC9EZXNrdG9wL1Byb2pldHMubm9zeW5jL1Byb2pldF9N
+TE9QUy9vcmFuZ2UvZG9ubmVlcy9tMl9jb21wbGV0LnRhYpSMBnByZWZpeJROjAdyZWxwYXRolE6M
+BXRpdGxllIwAlIwFc2hlZXSUaA6MC2ZpbGVfZm9ybWF0lE51YmGMC3JlY2VudF91cmxzlF2UjBNz
+YXZlZFdpZGdldEdlb21ldHJ5lE6MC3NoZWV0X25hbWVzlH2UjAZzb3VyY2WUSwCMA3VybJRoDowN
+ZG9tYWluX2VkaXRvcpR9lIwLX192ZXJzaW9uX1+USwGMEGNvbnRleHRfc2V0dGluZ3OUXZSMFW9y
+YW5nZXdpZGdldC5zZXR0aW5nc5SMB0NvbnRleHSUk5QpgZR9lCiMBnZhbHVlc5R9lCiMCXZhcmlh
+Ymxlc5RdlGgYfZRoJF2UKF2UKIwHc3RhdGlvbpSMFE9yYW5nZS5kYXRhLnZhcmlhYmxllIwQRGlz
+Y3JldGVWYXJpYWJsZZSTlEsAjBRhaXRfbWVsbG91bCwgdGFsYWludJSJZV2UKIwLbW9pc19zYWlz
+b26UaCqMEkNvbnRpbnVvdXNWYXJpYWJsZZSTlEsAaA6IZV2UKIwHZGViaXRfapRoMUsAaA6IZV2U
+KIwJZGViaXRfal8xlGgxSwBoDohlXZQojAlkZWJpdF9qXzKUaDFLAGgOiGVdlCiMCG1vbnRlZV9q
+lGgxSwBoDohlXZQojAxkZWJpdF9tYXhfN2qUaDFLAGgOiGVdlCiMDWRlYml0X21veV8zMGqUaDFL
+AGgOiGVdlCiMC3BsdWllX3lidF9qlGgxSwBoDohlXZQojAxwbHVpZV95YnRfM2qUaDFLAGgOiGVd
+lCiMDHBsdWllX3lidF83apRoMUsAaA6IZV2UKIwOcGx1aWVfYWdhZGlyX2qUaDFLAGgOiGVdlCiM
+D3BsdWllX2FnYWRpcl8zapRoMUsAaA6IZV2UKIwPcGx1aWVfYWdhZGlyXzdqlGgxSwBoDohlXZQo
+jAxwbHVpZV9uYXNhX2qUaDFLAGgOiGVdlCiMDXBsdWllX25hc2FfM2qUaDFLAGgOiGVdlCiMDXBs
+dWllX25hc2FfN2qUaDFLAGgOiGVdlCiMDnBsdWllX25hc2FfMzBqlGgxSwBoDohlXZQojBFjdW11
+bF9uYXNhX3NhaXNvbpRoMUsAaA6IZV2UKIwJYmlsYW5fMzBqlGgxSwBoDohlXZQojAV0Mm1fapRo
+MUsAaA6IZV2UKIwEY3J1ZZRoLEsBjAhub24sIG91aZSJZV2UKIwIZGViaXRfajGUaDFLAmgOiGVd
+lCiMBGRhdGWUaCqMDlN0cmluZ1ZhcmlhYmxllJOUSwJoDollXZQojAZzYWlzb26UaDFLAmgOiGVd
+lCiMA2pldZRoLEsCjBd0cmFpbiwgdmFsaWRhdGlvbiwgdGVzdJSJZWVzaBpLAXWMCmF0dHJpYnV0
+ZXOUKGgpXZQojAthaXRfbWVsbG91bJSMB3RhbGFpbnSUZYaUaC9LAoaUaDNLAoaUaDVLAoaUaDdL
+AoaUaDlLAoaUaDtLAoaUaD1LAoaUaD9LAoaUaEFLAoaUaENLAoaUaEVLAoaUaEdLAoaUaElLAoaU
+aEtLAoaUaE1LAoaUaE9LAoaUaFFLAoaUaFNLAoaUaFVLAoaUaFdLAoaUdJSMBW1ldGFzlChoXEsC
+hpRoXksDhpRoYksChpRoZF2UKIwFdHJhaW6UjAp2YWxpZGF0aW9ulIwEdGVzdJRlhpR0lIwKY2xh
+c3NfdmFyc5RoWV2UKIwDbm9ulIwDb3VplGWGlIWUjBJtb2RpZmllZF92YXJpYWJsZXOUXZR1YmF1
+Lg==
+</properties>
+		<properties node_id="1" format="literal">{'auto_commit': True, 'color_by_class': True, 'controlAreaVisible': True, 'savedWidgetGeometry': None, 'select_rows': True, 'show_attribute_labels': True, 'show_distributions': False, 'stored_selection': {'rows': [], 'columns': []}, 'stored_sort': [], '__version__': 1}</properties>
+		<properties node_id="2" format="pickle">gASVEQMAAAAAAAB9lCiMCmF1dG9fYXBwbHmUiIwSY29udHJvbEFyZWFWaXNpYmxllIiMEGN1bXVs
+YXRpdmVfZGlzdHKUiYwTZml0dGVkX2Rpc3RyaWJ1dGlvbpRLAIwJaGlkZV9iYXJzlImMDWtkZV9z
+bW9vdGhpbmeUSwqME3NhdmVkV2lkZ2V0R2VvbWV0cnmUTowKc2hvd19wcm9ic5SJjAxzb3J0X2J5
+X2ZyZXGUiYwPc3RhY2tlZF9jb2x1bW5zlImMC19fdmVyc2lvbl9flEsCjBBjb250ZXh0X3NldHRp
+bmdzlF2UjBVvcmFuZ2V3aWRnZXQuc2V0dGluZ3OUjAdDb250ZXh0lJOUKYGUfZQojAZ2YWx1ZXOU
+fZQojARjdmFylIwEY3J1ZZRLZYaUjA5udW1iZXJfb2ZfYmluc5RLBUr+////hpSMDXNlbGVjdGVk
+X2JhcnOUj5RK/v///4aUjAN2YXKUjANqZXWUS2WGlGgLSwJ1jAphdHRyaWJ1dGVzlH2UKIwHc3Rh
+dGlvbpRLAYwLbW9pc19zYWlzb26USwKMB2RlYml0X2qUSwKMCWRlYml0X2pfMZRLAowJZGViaXRf
+al8ylEsCjAhtb250ZWVfapRLAowMZGViaXRfbWF4XzdqlEsCjA1kZWJpdF9tb3lfMzBqlEsCjAtw
+bHVpZV95YnRfapRLAowMcGx1aWVfeWJ0XzNqlEsCjAxwbHVpZV95YnRfN2qUSwKMDnBsdWllX2Fn
+YWRpcl9qlEsCjA9wbHVpZV9hZ2FkaXJfM2qUSwKMD3BsdWllX2FnYWRpcl83apRLAowMcGx1aWVf
+bmFzYV9qlEsCjA1wbHVpZV9uYXNhXzNqlEsCjA1wbHVpZV9uYXNhXzdqlEsCjA5wbHVpZV9uYXNh
+XzMwapRLAowRY3VtdWxfbmFzYV9zYWlzb26USwKMCWJpbGFuXzMwapRLAowFdDJtX2qUSwJoFksB
+dYwFbWV0YXOUfZQojAhkZWJpdF9qMZRLAowEZGF0ZZRLA4wGc2Fpc29ulEsCaB5LAXV1YmF1Lg==
+</properties>
+		<properties node_id="3" format="pickle">gASVpwIAAAAAAAB9lCiMC2F1dG9fY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBBwdXJn
+ZV9hdHRyaWJ1dGVzlImMDXB1cmdlX2NsYXNzZXOUiYwTc2F2ZWRXaWRnZXRHZW9tZXRyeZROjBB1
+cGRhdGVfb25fY2hhbmdllIiMC19fdmVyc2lvbl9flEsCjBBjb250ZXh0X3NldHRpbmdzlF2UjBVv
+cmFuZ2V3aWRnZXQuc2V0dGluZ3OUjAdDb250ZXh0lJOUKYGUfZQojAZ2YWx1ZXOUfZQojApjb25k
+aXRpb25zlF2UKIwDamV1lEsBSwBdlIwFdHJhaW6UYXSUYWgHSwJ1jAphdHRyaWJ1dGVzlH2UKIwH
+c3RhdGlvbpRLAYwLbW9pc19zYWlzb26USwKMB2RlYml0X2qUSwKMCWRlYml0X2pfMZRLAowJZGVi
+aXRfal8ylEsCjAhtb250ZWVfapRLAowMZGViaXRfbWF4XzdqlEsCjA1kZWJpdF9tb3lfMzBqlEsC
+jAtwbHVpZV95YnRfapRLAowMcGx1aWVfeWJ0XzNqlEsCjAxwbHVpZV95YnRfN2qUSwKMDnBsdWll
+X2FnYWRpcl9qlEsCjA9wbHVpZV9hZ2FkaXJfM2qUSwKMD3BsdWllX2FnYWRpcl83apRLAowMcGx1
+aWVfbmFzYV9qlEsCjA1wbHVpZV9uYXNhXzNqlEsCjA1wbHVpZV9uYXNhXzdqlEsCjA5wbHVpZV9u
+YXNhXzMwapRLAowRY3VtdWxfbmFzYV9zYWlzb26USwKMCWJpbGFuXzMwapRLAowFdDJtX2qUSwKM
+BGNydWWUSwF1jAVtZXRhc5R9lCiMCGRlYml0X2oxlEsCjARkYXRllEsDjAZzYWlzb26USwJoE0sB
+dXViYXUu
+</properties>
+		<properties node_id="4" format="pickle">gASVrAIAAAAAAAB9lCiMC2F1dG9fY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBBwdXJn
+ZV9hdHRyaWJ1dGVzlImMDXB1cmdlX2NsYXNzZXOUiYwTc2F2ZWRXaWRnZXRHZW9tZXRyeZROjBB1
+cGRhdGVfb25fY2hhbmdllIiMC19fdmVyc2lvbl9flEsCjBBjb250ZXh0X3NldHRpbmdzlF2UjBVv
+cmFuZ2V3aWRnZXQuc2V0dGluZ3OUjAdDb250ZXh0lJOUKYGUfZQojAZ2YWx1ZXOUfZQojApjb25k
+aXRpb25zlF2UKIwDamV1lEsBSwBdlIwKdmFsaWRhdGlvbpRhdJRhaAdLAnWMCmF0dHJpYnV0ZXOU
+fZQojAdzdGF0aW9ulEsBjAttb2lzX3NhaXNvbpRLAowHZGViaXRfapRLAowJZGViaXRfal8xlEsC
+jAlkZWJpdF9qXzKUSwKMCG1vbnRlZV9qlEsCjAxkZWJpdF9tYXhfN2qUSwKMDWRlYml0X21veV8z
+MGqUSwKMC3BsdWllX3lidF9qlEsCjAxwbHVpZV95YnRfM2qUSwKMDHBsdWllX3lidF83apRLAowO
+cGx1aWVfYWdhZGlyX2qUSwKMD3BsdWllX2FnYWRpcl8zapRLAowPcGx1aWVfYWdhZGlyXzdqlEsC
+jAxwbHVpZV9uYXNhX2qUSwKMDXBsdWllX25hc2FfM2qUSwKMDXBsdWllX25hc2FfN2qUSwKMDnBs
+dWllX25hc2FfMzBqlEsCjBFjdW11bF9uYXNhX3NhaXNvbpRLAowJYmlsYW5fMzBqlEsCjAV0Mm1f
+apRLAowEY3J1ZZRLAXWMBW1ldGFzlH2UKIwIZGViaXRfajGUSwKMBGRhdGWUSwOMBnNhaXNvbpRL
+AmgTSwF1dWJhdS4=
+</properties>
+		<properties node_id="5" format="pickle">gASVpgIAAAAAAAB9lCiMC2F1dG9fY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBBwdXJn
+ZV9hdHRyaWJ1dGVzlImMDXB1cmdlX2NsYXNzZXOUiYwTc2F2ZWRXaWRnZXRHZW9tZXRyeZROjBB1
+cGRhdGVfb25fY2hhbmdllIiMC19fdmVyc2lvbl9flEsCjBBjb250ZXh0X3NldHRpbmdzlF2UjBVv
+cmFuZ2V3aWRnZXQuc2V0dGluZ3OUjAdDb250ZXh0lJOUKYGUfZQojAZ2YWx1ZXOUfZQojApjb25k
+aXRpb25zlF2UKIwDamV1lEsBSwBdlIwEdGVzdJRhdJRhaAdLAnWMCmF0dHJpYnV0ZXOUfZQojAdz
+dGF0aW9ulEsBjAttb2lzX3NhaXNvbpRLAowHZGViaXRfapRLAowJZGViaXRfal8xlEsCjAlkZWJp
+dF9qXzKUSwKMCG1vbnRlZV9qlEsCjAxkZWJpdF9tYXhfN2qUSwKMDWRlYml0X21veV8zMGqUSwKM
+C3BsdWllX3lidF9qlEsCjAxwbHVpZV95YnRfM2qUSwKMDHBsdWllX3lidF83apRLAowOcGx1aWVf
+YWdhZGlyX2qUSwKMD3BsdWllX2FnYWRpcl8zapRLAowPcGx1aWVfYWdhZGlyXzdqlEsCjAxwbHVp
+ZV9uYXNhX2qUSwKMDXBsdWllX25hc2FfM2qUSwKMDXBsdWllX25hc2FfN2qUSwKMDnBsdWllX25h
+c2FfMzBqlEsCjBFjdW11bF9uYXNhX3NhaXNvbpRLAowJYmlsYW5fMzBqlEsCjAV0Mm1fapRLAowE
+Y3J1ZZRLAXWMBW1ldGFzlH2UKIwIZGViaXRfajGUSwKMBGRhdGWUSwOMBnNhaXNvbpRLAmgTSwF1
+dWJhdS4=
+</properties>
+		<properties node_id="6" format="pickle">gASVqgQAAAAAAAB9lCiMFGNvbXBhcmlzb25fY3JpdGVyaW9ulEsAjBJjb250cm9sQXJlYVZpc2li
+bGWUiIwNY3Zfc3RyYXRpZmllZJSIjAduX2ZvbGRzlEsCjAluX3JlcGVhdHOUSwOMCnJlc2FtcGxp
+bmeUSwWMBHJvcGWURz+5mZmZmZmajAtzYW1wbGVfc2l6ZZRLCYwTc2F2ZWRXaWRnZXRHZW9tZXRy
+eZROjBJzaHVmZmxlX3N0cmF0aWZpZWSUiIwIdXNlX3JvcGWUiYwLc2NvcmVfdGFibGWUfZSMEHNo
+b3dfc2NvcmVfaGludHOUfZQojAZNb2RlbF+UiIwGVHJhaW5flImMBVRlc3RflImMAkNBlIiMF1By
+ZWNpc2lvblJlY2FsbEZTdXBwb3J0lIiMC1RhcmdldFNjb3JllIiMCVByZWNpc2lvbpSIjAZSZWNh
+bGyUiIwCRjGUiIwDQVVDlIiMB0xvZ0xvc3OUiYwLU3BlY2lmaWNpdHmUiYwXTWF0dGhld3NDb3Jy
+Q29lZmZpY2llbnSUiIwDTVNFlIiMBFJNU0WUiIwDTUFFlIiMBE1BUEWUiIwFU01BUEWUiIwCUjKU
+iIwGQ1ZSTVNFlImMD0NsdXN0ZXJpbmdTY29yZZSIjApTaWxob3VldHRllIiMF0FkanVzdGVkTXV0
+dWFsSW5mb1Njb3JllIh1c4wLX192ZXJzaW9uX1+USwSMEGNvbnRleHRfc2V0dGluZ3OUXZSMFW9y
+YW5nZXdpZGdldC5zZXR0aW5nc5SMB0NvbnRleHSUk5QpgZR9lCiMBnZhbHVlc5R9lCiMD2NsYXNz
+X3NlbGVjdGlvbpSMA291aZRK/////4aUjAxmb2xkX2ZlYXR1cmWUjANqZXWUS2WGlIwVZm9sZF9m
+ZWF0dXJlX3NlbGVjdGVklIlK/v///4aUaAx9lGgnSwR1jAphdHRyaWJ1dGVzlCiMB3N0YXRpb26U
+SwGGlIwLbW9pc19zYWlzb26USwKGlIwHZGViaXRfapRLAoaUjAlkZWJpdF9qXzGUSwKGlIwJZGVi
+aXRfal8ylEsChpSMCG1vbnRlZV9qlEsChpSMDGRlYml0X21heF83apRLAoaUjA1kZWJpdF9tb3lf
+MzBqlEsChpSMC3BsdWllX3lidF9qlEsChpSMDHBsdWllX3lidF8zapRLAoaUjAxwbHVpZV95YnRf
+N2qUSwKGlIwOcGx1aWVfYWdhZGlyX2qUSwKGlIwPcGx1aWVfYWdhZGlyXzNqlEsChpSMD3BsdWll
+X2FnYWRpcl83apRLAoaUjAxwbHVpZV9uYXNhX2qUSwKGlIwNcGx1aWVfbmFzYV8zapRLAoaUjA1w
+bHVpZV9uYXNhXzdqlEsChpSMDnBsdWllX25hc2FfMzBqlEsChpSMEWN1bXVsX25hc2Ffc2Fpc29u
+lEsChpSMCWJpbGFuXzMwapRLAoaUjAV0Mm1fapRLAoaUdJSMBW1ldGFzlCiMCGRlYml0X2oxlEsC
+hpSMBGRhdGWUSwOGlIwGc2Fpc29ulEsChpRoNUsBhpR0lIwKY2xhc3NfdmFyc5SMBGNydWWUSwGG
+lIWUdWJhdS4=
+</properties>
+		<properties node_id="7" format="literal">{'controlAreaVisible': True, 'currentScriptIndex': 0, 'savedWidgetGeometry': None, 'scriptLibrary': [{'name': 'Scores par algorithme', 'script': '# Scores par algorithme, à partir des résultats de Test and Score (entrée « Object »).\n# Sortie : une ligne par algorithme -&gt; diagramme en barres et tableau.\nimport numpy as np\nfrom Orange.data import ContinuousVariable, Domain, StringVariable, Table\n\nCLASSE = "oui"\nres = in_object\nvaleurs = list(res.domain.class_var.values)\nk = valeurs.index(CLASSE)\nvrai = res.actual.astype(int)\n\n\ndef pr_auc(y, score):\n    """Précision moyenne (aire sous la courbe précision-rappel) de la classe suivie."""\n    ordre = np.argsort(-score, kind="mergesort")\n    y = y[ordre]\n    if y.sum() == 0:\n        return 0.0\n    precision = np.cumsum(y) / np.arange(1, len(y) + 1)\n    return float((precision * y).sum() / y.sum())\n\n\nlignes, noms = [], []\nfor i, (nom, prevu) in enumerate(zip(res.learner_names, res.predicted.astype(int))):\n    vp = np.sum((vrai == k) &amp; (prevu == k))\n    rappel = vp / max(np.sum(vrai == k), 1)\n    precision = vp / max(np.sum(prevu == k), 1)\n    f1 = []\n    for c in range(len(valeurs)):\n        tp = np.sum((vrai == c) &amp; (prevu == c))\n        p, r = tp / max(np.sum(prevu == c), 1), tp / max(np.sum(vrai == c), 1)\n        f1.append(0 if p + r == 0 else 2 * p * r / (p + r))\n    lignes.append([pr_auc((vrai == k).astype(int), res.probabilities[i][:, k]),\n                   rappel, precision, np.mean(f1), np.mean(prevu == vrai)])\n    noms.append([nom])\ndomaine = Domain([ContinuousVariable(f"pr_auc_{CLASSE}"), ContinuousVariable(f"rappel_{CLASSE}"), ContinuousVariable(f"precision_{CLASSE}"),\n                  ContinuousVariable("f1_macro"), ContinuousVariable("exactitude")],\n                 metas=[StringVariable("algorithme")])\nout_data = Table.from_numpy(domaine, np.array(lignes), metas=np.array(noms, dtype=object))\n', 'filename': None}], 'scriptText': '# Scores par algorithme, à partir des résultats de Test and Score (entrée « Object »).\n# Sortie : une ligne par algorithme -&gt; diagramme en barres et tableau.\nimport numpy as np\nfrom Orange.data import ContinuousVariable, Domain, StringVariable, Table\n\nCLASSE = "oui"\nres = in_object\nvaleurs = list(res.domain.class_var.values)\nk = valeurs.index(CLASSE)\nvrai = res.actual.astype(int)\n\n\ndef pr_auc(y, score):\n    """Précision moyenne (aire sous la courbe précision-rappel) de la classe suivie."""\n    ordre = np.argsort(-score, kind="mergesort")\n    y = y[ordre]\n    if y.sum() == 0:\n        return 0.0\n    precision = np.cumsum(y) / np.arange(1, len(y) + 1)\n    return float((precision * y).sum() / y.sum())\n\n\nlignes, noms = [], []\nfor i, (nom, prevu) in enumerate(zip(res.learner_names, res.predicted.astype(int))):\n    vp = np.sum((vrai == k) &amp; (prevu == k))\n    rappel = vp / max(np.sum(vrai == k), 1)\n    precision = vp / max(np.sum(prevu == k), 1)\n    f1 = []\n    for c in range(len(valeurs)):\n        tp = np.sum((vrai == c) &amp; (prevu == c))\n        p, r = tp / max(np.sum(prevu == c), 1), tp / max(np.sum(vrai == c), 1)\n        f1.append(0 if p + r == 0 else 2 * p * r / (p + r))\n    lignes.append([pr_auc((vrai == k).astype(int), res.probabilities[i][:, k]),\n                   rappel, precision, np.mean(f1), np.mean(prevu == vrai)])\n    noms.append([nom])\ndomaine = Domain([ContinuousVariable(f"pr_auc_{CLASSE}"), ContinuousVariable(f"rappel_{CLASSE}"), ContinuousVariable(f"precision_{CLASSE}"),\n                  ContinuousVariable("f1_macro"), ContinuousVariable("exactitude")],\n                 metas=[StringVariable("algorithme")])\nout_data = Table.from_numpy(domaine, np.array(lignes), metas=np.array(noms, dtype=object))\n', 'splitterState': b'\x00\x00\x00\xff\x00\x00\x00\x01\x00\x00\x00\x02\x00\x00\x00\xc8\x00\x00\x00\x84\x01\xff\xff\xff\xff\x01\x00\x00\x00\x02\x00', 'vimModeEnabled': False, '__version__': 2}</properties>
+		<properties node_id="8" format="pickle">gASVmQEAAAAAAAB9lCiMC2F1dG9fY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNzYXZl
+ZFdpZGdldEdlb21ldHJ5lE6MCXNlbGVjdGlvbpROjA92aXN1YWxfc2V0dGluZ3OUfZSMBWdyYXBo
+lH2UjAtfX3ZlcnNpb25fX5RLAYwQY29udGV4dF9zZXR0aW5nc5RdlIwVb3Jhbmdld2lkZ2V0LnNl
+dHRpbmdzlIwHQ29udGV4dJSTlCmBlH2UKIwGdmFsdWVzlH2UKIwJYW5ub3RfdmFylIwKYWxnb3Jp
+dGhtZZRLZ4aUjAljb2xvcl92YXKUTkr+////hpSMCWdyb3VwX3ZhcpROSv7///+GlIwMc2VsZWN0
+ZWRfdmFylIwKcHJfYXVjX291aZRLZoaUaAd9lGgJSwF1jAphdHRyaWJ1dGVzlH2UKGgbSwKMCnJh
+cHBlbF9vdWmUSwKMDXByZWNpc2lvbl9vdWmUSwKMCGYxX21hY3JvlEsCjApleGFjdGl0dWRllEsC
+dYwFbWV0YXOUfZRoFEsDc3ViYXUu
+</properties>
+		<properties node_id="9" format="literal">{'auto_commit': True, 'color_by_class': True, 'controlAreaVisible': True, 'savedWidgetGeometry': None, 'select_rows': True, 'show_attribute_labels': True, 'show_distributions': False, 'stored_selection': {'rows': [], 'columns': []}, 'stored_sort': [], '__version__': 1}</properties>
+		<properties node_id="10" format="pickle">gASV9wAAAAAAAAB9lCiMEmFwcGVuZF9wcmVkaWN0aW9uc5SIjBRhcHBlbmRfcHJvYmFiaWxpdGll
+c5SJjAphdXRvY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNzYXZlZFdpZGdldEdlb21l
+dHJ5lE6MEHNlbGVjdGVkX2xlYXJuZXKUjAdjb3B5cmVnlIwOX3JlY29uc3RydWN0b3KUk5SMCGJ1
+aWx0aW5zlIwEbGlzdJSTlGgMKYeUUpRLAGGMEXNlbGVjdGVkX3F1YW50aXR5lEsAjAtfX3ZlcnNp
+b25fX5RLAYwQY29udGV4dF9zZXR0aW5nc5RdlHUu
+</properties>
+		<properties node_id="11" format="literal">{'controlAreaVisible': True, 'display_convex_curve': False, 'display_convex_hull': False, 'display_def_threshold': True, 'display_perf_line': True, 'fn_cost': 500, 'fp_cost': 500, 'roc_averaging': 0, 'savedWidgetGeometry': None, 'target_prior': 50.0, '__version__': 1, 'context_settings': []}</properties>
+		<properties node_id="12" format="literal">{'auto_commit': True, 'controlAreaVisible': True, 'display_rug': True, 'fold_curves': False, 'output_calibration': 0, 'savedWidgetGeometry': None, 'score': 0, 'threshold': 0.5, 'visual_settings': {}, '__version__': 1, 'context_settings': []}</properties>
+		<properties node_id="13" format="pickle">gASVqgQAAAAAAAB9lCiMFGNvbXBhcmlzb25fY3JpdGVyaW9ulEsAjBJjb250cm9sQXJlYVZpc2li
+bGWUiIwNY3Zfc3RyYXRpZmllZJSIjAduX2ZvbGRzlEsCjAluX3JlcGVhdHOUSwOMCnJlc2FtcGxp
+bmeUSwWMBHJvcGWURz+5mZmZmZmajAtzYW1wbGVfc2l6ZZRLCYwTc2F2ZWRXaWRnZXRHZW9tZXRy
+eZROjBJzaHVmZmxlX3N0cmF0aWZpZWSUiIwIdXNlX3JvcGWUiYwLc2NvcmVfdGFibGWUfZSMEHNo
+b3dfc2NvcmVfaGludHOUfZQojAZNb2RlbF+UiIwGVHJhaW5flImMBVRlc3RflImMAkNBlIiMF1By
+ZWNpc2lvblJlY2FsbEZTdXBwb3J0lIiMC1RhcmdldFNjb3JllIiMCVByZWNpc2lvbpSIjAZSZWNh
+bGyUiIwCRjGUiIwDQVVDlIiMB0xvZ0xvc3OUiYwLU3BlY2lmaWNpdHmUiYwXTWF0dGhld3NDb3Jy
+Q29lZmZpY2llbnSUiIwDTVNFlIiMBFJNU0WUiIwDTUFFlIiMBE1BUEWUiIwFU01BUEWUiIwCUjKU
+iIwGQ1ZSTVNFlImMD0NsdXN0ZXJpbmdTY29yZZSIjApTaWxob3VldHRllIiMF0FkanVzdGVkTXV0
+dWFsSW5mb1Njb3JllIh1c4wLX192ZXJzaW9uX1+USwSMEGNvbnRleHRfc2V0dGluZ3OUXZSMFW9y
+YW5nZXdpZGdldC5zZXR0aW5nc5SMB0NvbnRleHSUk5QpgZR9lCiMBnZhbHVlc5R9lCiMD2NsYXNz
+X3NlbGVjdGlvbpSMA291aZRK/////4aUjAxmb2xkX2ZlYXR1cmWUjANqZXWUS2WGlIwVZm9sZF9m
+ZWF0dXJlX3NlbGVjdGVklIlK/v///4aUaAx9lGgnSwR1jAphdHRyaWJ1dGVzlCiMB3N0YXRpb26U
+SwGGlIwLbW9pc19zYWlzb26USwKGlIwHZGViaXRfapRLAoaUjAlkZWJpdF9qXzGUSwKGlIwJZGVi
+aXRfal8ylEsChpSMCG1vbnRlZV9qlEsChpSMDGRlYml0X21heF83apRLAoaUjA1kZWJpdF9tb3lf
+MzBqlEsChpSMC3BsdWllX3lidF9qlEsChpSMDHBsdWllX3lidF8zapRLAoaUjAxwbHVpZV95YnRf
+N2qUSwKGlIwOcGx1aWVfYWdhZGlyX2qUSwKGlIwPcGx1aWVfYWdhZGlyXzNqlEsChpSMD3BsdWll
+X2FnYWRpcl83apRLAoaUjAxwbHVpZV9uYXNhX2qUSwKGlIwNcGx1aWVfbmFzYV8zapRLAoaUjA1w
+bHVpZV9uYXNhXzdqlEsChpSMDnBsdWllX25hc2FfMzBqlEsChpSMEWN1bXVsX25hc2Ffc2Fpc29u
+lEsChpSMCWJpbGFuXzMwapRLAoaUjAV0Mm1fapRLAoaUdJSMBW1ldGFzlCiMCGRlYml0X2oxlEsC
+hpSMBGRhdGWUSwOGlIwGc2Fpc29ulEsChpRoNUsBhpR0lIwKY2xhc3NfdmFyc5SMBGNydWWUSwGG
+lIWUdWJhdS4=
+</properties>
+		<properties node_id="14" format="literal">{'controlAreaVisible': True, 'currentScriptIndex': 0, 'savedWidgetGeometry': None, 'scriptLibrary': [{'name': 'Scores par algorithme', 'script': '# Scores par algorithme, à partir des résultats de Test and Score (entrée « Object »).\n# Sortie : une ligne par algorithme -&gt; diagramme en barres et tableau.\nimport numpy as np\nfrom Orange.data import ContinuousVariable, Domain, StringVariable, Table\n\nCLASSE = "oui"\nres = in_object\nvaleurs = list(res.domain.class_var.values)\nk = valeurs.index(CLASSE)\nvrai = res.actual.astype(int)\n\n\ndef pr_auc(y, score):\n    """Précision moyenne (aire sous la courbe précision-rappel) de la classe suivie."""\n    ordre = np.argsort(-score, kind="mergesort")\n    y = y[ordre]\n    if y.sum() == 0:\n        return 0.0\n    precision = np.cumsum(y) / np.arange(1, len(y) + 1)\n    return float((precision * y).sum() / y.sum())\n\n\nlignes, noms = [], []\nfor i, (nom, prevu) in enumerate(zip(res.learner_names, res.predicted.astype(int))):\n    vp = np.sum((vrai == k) &amp; (prevu == k))\n    rappel = vp / max(np.sum(vrai == k), 1)\n    precision = vp / max(np.sum(prevu == k), 1)\n    f1 = []\n    for c in range(len(valeurs)):\n        tp = np.sum((vrai == c) &amp; (prevu == c))\n        p, r = tp / max(np.sum(prevu == c), 1), tp / max(np.sum(vrai == c), 1)\n        f1.append(0 if p + r == 0 else 2 * p * r / (p + r))\n    lignes.append([pr_auc((vrai == k).astype(int), res.probabilities[i][:, k]),\n                   rappel, precision, np.mean(f1), np.mean(prevu == vrai)])\n    noms.append([nom])\ndomaine = Domain([ContinuousVariable(f"pr_auc_{CLASSE}"), ContinuousVariable(f"rappel_{CLASSE}"), ContinuousVariable(f"precision_{CLASSE}"),\n                  ContinuousVariable("f1_macro"), ContinuousVariable("exactitude")],\n                 metas=[StringVariable("algorithme")])\nout_data = Table.from_numpy(domaine, np.array(lignes), metas=np.array(noms, dtype=object))\n', 'filename': None}], 'scriptText': '# Scores par algorithme, à partir des résultats de Test and Score (entrée « Object »).\n# Sortie : une ligne par algorithme -&gt; diagramme en barres et tableau.\nimport numpy as np\nfrom Orange.data import ContinuousVariable, Domain, StringVariable, Table\n\nCLASSE = "oui"\nres = in_object\nvaleurs = list(res.domain.class_var.values)\nk = valeurs.index(CLASSE)\nvrai = res.actual.astype(int)\n\n\ndef pr_auc(y, score):\n    """Précision moyenne (aire sous la courbe précision-rappel) de la classe suivie."""\n    ordre = np.argsort(-score, kind="mergesort")\n    y = y[ordre]\n    if y.sum() == 0:\n        return 0.0\n    precision = np.cumsum(y) / np.arange(1, len(y) + 1)\n    return float((precision * y).sum() / y.sum())\n\n\nlignes, noms = [], []\nfor i, (nom, prevu) in enumerate(zip(res.learner_names, res.predicted.astype(int))):\n    vp = np.sum((vrai == k) &amp; (prevu == k))\n    rappel = vp / max(np.sum(vrai == k), 1)\n    precision = vp / max(np.sum(prevu == k), 1)\n    f1 = []\n    for c in range(len(valeurs)):\n        tp = np.sum((vrai == c) &amp; (prevu == c))\n        p, r = tp / max(np.sum(prevu == c), 1), tp / max(np.sum(vrai == c), 1)\n        f1.append(0 if p + r == 0 else 2 * p * r / (p + r))\n    lignes.append([pr_auc((vrai == k).astype(int), res.probabilities[i][:, k]),\n                   rappel, precision, np.mean(f1), np.mean(prevu == vrai)])\n    noms.append([nom])\ndomaine = Domain([ContinuousVariable(f"pr_auc_{CLASSE}"), ContinuousVariable(f"rappel_{CLASSE}"), ContinuousVariable(f"precision_{CLASSE}"),\n                  ContinuousVariable("f1_macro"), ContinuousVariable("exactitude")],\n                 metas=[StringVariable("algorithme")])\nout_data = Table.from_numpy(domaine, np.array(lignes), metas=np.array(noms, dtype=object))\n', 'splitterState': b'\x00\x00\x00\xff\x00\x00\x00\x01\x00\x00\x00\x02\x00\x00\x00\xc8\x00\x00\x00\x84\x01\xff\xff\xff\xff\x01\x00\x00\x00\x02\x00', 'vimModeEnabled': False, '__version__': 2}</properties>
+		<properties node_id="15" format="pickle">gASVmQEAAAAAAAB9lCiMC2F1dG9fY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNzYXZl
+ZFdpZGdldEdlb21ldHJ5lE6MCXNlbGVjdGlvbpROjA92aXN1YWxfc2V0dGluZ3OUfZSMBWdyYXBo
+lH2UjAtfX3ZlcnNpb25fX5RLAYwQY29udGV4dF9zZXR0aW5nc5RdlIwVb3Jhbmdld2lkZ2V0LnNl
+dHRpbmdzlIwHQ29udGV4dJSTlCmBlH2UKIwGdmFsdWVzlH2UKIwJYW5ub3RfdmFylIwKYWxnb3Jp
+dGhtZZRLZ4aUjAljb2xvcl92YXKUTkr+////hpSMCWdyb3VwX3ZhcpROSv7///+GlIwMc2VsZWN0
+ZWRfdmFylIwKcHJfYXVjX291aZRLZoaUaAd9lGgJSwF1jAphdHRyaWJ1dGVzlH2UKGgbSwKMCnJh
+cHBlbF9vdWmUSwKMDXByZWNpc2lvbl9vdWmUSwKMCGYxX21hY3JvlEsCjApleGFjdGl0dWRllEsC
+dYwFbWV0YXOUfZRoFEsDc3ViYXUu
+</properties>
+		<properties node_id="16" format="literal">{'auto_commit': True, 'color_by_class': True, 'controlAreaVisible': True, 'savedWidgetGeometry': None, 'select_rows': True, 'show_attribute_labels': True, 'show_distributions': False, 'stored_selection': {'rows': [], 'columns': []}, 'stored_sort': [], '__version__': 1}</properties>
+		<properties node_id="17" format="pickle">gASV9wAAAAAAAAB9lCiMEmFwcGVuZF9wcmVkaWN0aW9uc5SIjBRhcHBlbmRfcHJvYmFiaWxpdGll
+c5SJjAphdXRvY29tbWl0lIiMEmNvbnRyb2xBcmVhVmlzaWJsZZSIjBNzYXZlZFdpZGdldEdlb21l
+dHJ5lE6MEHNlbGVjdGVkX2xlYXJuZXKUjAdjb3B5cmVnlIwOX3JlY29uc3RydWN0b3KUk5SMCGJ1
+aWx0aW5zlIwEbGlzdJSTlGgMKYeUUpRLAGGMEXNlbGVjdGVkX3F1YW50aXR5lEsAjAtfX3ZlcnNp
+b25fX5RLAYwQY29udGV4dF9zZXR0aW5nc5RdlHUu
+</properties>
+		<properties node_id="18" format="literal">{'controlAreaVisible': True, 'display_convex_curve': False, 'display_convex_hull': False, 'display_def_threshold': True, 'display_perf_line': True, 'fn_cost': 500, 'fp_cost': 500, 'roc_averaging': 0, 'savedWidgetGeometry': None, 'target_prior': 50.0, '__version__': 1, 'context_settings': []}</properties>
+		<properties node_id="19" format="literal">{'auto_commit': True, 'controlAreaVisible': True, 'display_rug': True, 'fold_curves': False, 'output_calibration': 0, 'savedWidgetGeometry': None, 'score': 0, 'threshold': 0.5, 'visual_settings': {}, '__version__': 1, 'context_settings': []}</properties>
+		<properties node_id="20" format="literal">{'auto_apply': True, 'controlAreaVisible': True, 'learner_name': 'Gradient Boosting', 'method_index': 0, 'savedWidgetGeometry': None, 'catgb_editor': {'colsample_bylevel': 1, 'lambda_index': 55, 'learning_rate': 0.3, 'max_depth': 6, 'n_estimators': 100, 'random_state': True}, 'gb_editor': {'learning_rate': 0.1, 'max_depth': 3, 'min_samples_split': 2, 'n_estimators': 100, 'random_state': True, 'subsample': 1}, 'xgb_editor': {'colsample_bylevel': 1, 'colsample_bynode': 1, 'colsample_bytree': 1, 'lambda_index': 53, 'learning_rate': 0.3, 'max_depth': 6, 'n_estimators': 100, 'random_state': True, 'subsample': 1}, 'xgbrf_editor': {'colsample_bylevel': 1, 'colsample_bynode': 1, 'colsample_bytree': 1, 'lambda_index': 53, 'learning_rate': 0.3, 'max_depth': 6, 'n_estimators': 100, 'random_state': True, 'subsample': 1}, '__version__': 1}</properties>
+		<properties node_id="21" format="literal">{'auto_save': True, 'controlAreaVisible': True, 'filter': 'Pickled model (*.pkcls)', 'savedWidgetGeometry': None, 'stored_name': 'gradient_boosting.pkcls', 'stored_path': 'modeles', '__version__': 1}</properties>
+		<properties node_id="22" format="literal">{'C_index': 61, 'auto_apply': True, 'class_weight': True, 'controlAreaVisible': True, 'learner_name': 'Régression logistique L1', 'penalty_type': 0, 'savedWidgetGeometry': None, '__version__': 2}</properties>
+		<properties node_id="23" format="literal">{'auto_save': True, 'controlAreaVisible': True, 'filter': 'Pickled model (*.pkcls)', 'savedWidgetGeometry': None, 'stored_name': 'regression_logistique_l1.pkcls', 'stored_path': 'modeles', '__version__': 1}</properties>
+		<properties node_id="24" format="literal">{'C_index': 61, 'auto_apply': True, 'class_weight': True, 'controlAreaVisible': True, 'learner_name': 'Régression logistique L2', 'penalty_type': 1, 'savedWidgetGeometry': None, '__version__': 2}</properties>
+		<properties node_id="25" format="literal">{'auto_save': True, 'controlAreaVisible': True, 'filter': 'Pickled model (*.pkcls)', 'savedWidgetGeometry': None, 'stored_name': 'regression_logistique_l2.pkcls', 'stored_path': 'modeles', '__version__': 1}</properties>
+		<properties node_id="26" format="literal">{'auto_apply': True, 'class_weight': True, 'controlAreaVisible': True, 'index_output': 0, 'learner_name': 'Forêt aléatoire', 'max_depth': 3, 'max_features': 5, 'min_samples_split': 5, 'n_estimators': 10, 'savedWidgetGeometry': None, 'use_max_depth': False, 'use_max_features': False, 'use_min_samples_split': True, 'use_random_state': True, '__version__': 1}</properties>
+		<properties node_id="27" format="literal">{'auto_save': True, 'controlAreaVisible': True, 'filter': 'Pickled model (*.pkcls)', 'savedWidgetGeometry': None, 'stored_name': 'foret_aleatoire.pkcls', 'stored_path': 'modeles', '__version__': 1}</properties>
+		<properties node_id="28" format="literal">{'controlAreaVisible': True, 'currentScriptIndex': 0, 'savedWidgetGeometry': None, 'scriptLibrary': [{'name': 'Extra Trees', 'script': '# Algorithme scikit-learn branché dans Orange : arbres extrêmement aléatoires\n# Ce script s\'exécute à l\'arrivée des données d\'entraînement et envoie un apprenant à Test and Score.\nfrom Orange.classification.base_classification import SklLearner\nfrom sklearn.ensemble import ExtraTreesClassifier\n\n\nclass Apprenant(SklLearner):\n    __wraps__ = ExtraTreesClassifier\n    name = "Extra Trees"\n\n    def __init__(self, preprocessors=None, **params):\n        super().__init__(preprocessors=preprocessors)\n        self.params = params\n\n\nout_learner = Apprenant(n_estimators=200, random_state=42, class_weight=\'balanced\')\nout_classifier = out_learner(in_data) if in_data is not None else None  # modèle entraîné (→ Save Model)\n', 'filename': None}], 'scriptText': '# Algorithme scikit-learn branché dans Orange : arbres extrêmement aléatoires\n# Ce script s\'exécute à l\'arrivée des données d\'entraînement et envoie un apprenant à Test and Score.\nfrom Orange.classification.base_classification import SklLearner\nfrom sklearn.ensemble import ExtraTreesClassifier\n\n\nclass Apprenant(SklLearner):\n    __wraps__ = ExtraTreesClassifier\n    name = "Extra Trees"\n\n    def __init__(self, preprocessors=None, **params):\n        super().__init__(preprocessors=preprocessors)\n        self.params = params\n\n\nout_learner = Apprenant(n_estimators=200, random_state=42, class_weight=\'balanced\')\nout_classifier = out_learner(in_data) if in_data is not None else None  # modèle entraîné (→ Save Model)\n', 'splitterState': b'\x00\x00\x00\xff\x00\x00\x00\x01\x00\x00\x00\x02\x00\x00\x00\xc8\x00\x00\x00\x84\x01\xff\xff\xff\xff\x01\x00\x00\x00\x02\x00', 'vimModeEnabled': False, '__version__': 2}</properties>
+		<properties node_id="29" format="literal">{'auto_save': True, 'controlAreaVisible': True, 'filter': 'Pickled model (*.pkcls)', 'savedWidgetGeometry': None, 'stored_name': 'extra_trees.pkcls', 'stored_path': 'modeles', '__version__': 1}</properties>
+		<properties node_id="30" format="literal">{'auto_apply': True, 'controlAreaVisible': True, 'learner_name': 'XGBoost', 'method_index': 1, 'savedWidgetGeometry': None, 'catgb_editor': {'colsample_bylevel': 1, 'lambda_index': 55, 'learning_rate': 0.3, 'max_depth': 6, 'n_estimators': 100, 'random_state': True}, 'gb_editor': {'learning_rate': 0.1, 'max_depth': 3, 'min_samples_split': 2, 'n_estimators': 100, 'random_state': True, 'subsample': 1}, 'xgb_editor': {'colsample_bylevel': 1, 'colsample_bynode': 1, 'colsample_bytree': 1, 'lambda_index': 53, 'learning_rate': 0.3, 'max_depth': 6, 'n_estimators': 100, 'random_state': True, 'subsample': 1}, 'xgbrf_editor': {'colsample_bylevel': 1, 'colsample_bynode': 1, 'colsample_bytree': 1, 'lambda_index': 53, 'learning_rate': 0.3, 'max_depth': 6, 'n_estimators': 100, 'random_state': True, 'subsample': 1}, '__version__': 1}</properties>
+		<properties node_id="31" format="literal">{'auto_save': True, 'controlAreaVisible': True, 'filter': 'Pickled model (*.pkcls)', 'savedWidgetGeometry': None, 'stored_name': 'xgboost.pkcls', 'stored_path': 'modeles', '__version__': 1}</properties>
+		<properties node_id="32" format="literal">{'auto_send': True, 'controlAreaVisible': True, 'n_attributes': 10, 'savedWidgetGeometry': None, 'selection': (), 'show_legend': True, 'visual_settings': {}, 'zoom_level': 0, '__version__': 1, 'context_settings': []}</properties>
+		<properties node_id="33" format="literal">{'auto_send': True, 'controlAreaVisible': True, 'n_attributes': 10, 'n_repeats': 5, 'savedWidgetGeometry': None, 'selection': (), 'visual_settings': {}, 'zoom_level': 0, '__version__': 1, 'context_settings': []}</properties>
+		<properties node_id="34" format="literal">{'auto_send': True, 'controlAreaVisible': True, 'n_attributes': 10, 'savedWidgetGeometry': None, 'selection': (), 'show_legend': True, 'visual_settings': {}, 'zoom_level': 0, '__version__': 1, 'context_settings': []}</properties>
+		<properties node_id="35" format="literal">{'auto_send': True, 'controlAreaVisible': True, 'n_attributes': 10, 'n_repeats': 5, 'savedWidgetGeometry': None, 'selection': (), 'visual_settings': {}, 'zoom_level': 0, '__version__': 1, 'context_settings': []}</properties>
+	</node_properties>
+	<session_state>
+		<window_groups />
+	</session_state>
+</scheme>

@@ -1,0 +1,76 @@
+{
+  "m1": {
+    "rappel_seche_validation": 0.2,
+    "precision_seche_validation": 0.6,
+    "f1_macro_validation": 0.3339,
+    "exactitude_validation": 0.575,
+    "log_loss_validation": 1.5325,
+    "brier_validation": 0.547,
+    "rappel_seche_validation_01-01": 0.0,
+    "rappel_seche_validation_02-01": 0.3333,
+    "rappel_seche_validation_03-01": 0.6667,
+    "rappel_seche_validation_11-01": 0.0,
+    "rappel_seche_validation_12-01": 0.0,
+    "rappel_seche_test": 0.24,
+    "precision_seche_test": 1.0,
+    "f1_macro_test": 0.3029,
+    "exactitude_test": 0.45,
+    "log_loss_test": 2.6436,
+    "brier_test": 0.611,
+    "rappel_seche_test_01-01": 0.2,
+    "rappel_seche_test_02-01": 0.6,
+    "rappel_seche_test_03-01": 0.4,
+    "rappel_seche_test_11-01": 0.0,
+    "rappel_seche_test_12-01": 0.0
+  },
+  "climat": [
+    {
+      "station": "agadir",
+      "saisons": "train",
+      "n_observees": 28,
+      "cumul_moyen_observe": 231.507,
+      "cumul_moyen_simule": 234.46,
+      "ecart_type_observe": 137.018,
+      "ecart_type_simule": 91.92,
+      "jours_pluie_observes": 21.321,
+      "jours_pluie_simules": 21.601,
+      "couverture_90": 0.75
+    },
+    {
+      "station": "agadir",
+      "saisons": "validation+test",
+      "n_observees": 8,
+      "cumul_moyen_observe": 152.075,
+      "cumul_moyen_simule": 234.46,
+      "ecart_type_observe": 67.273,
+      "ecart_type_simule": 91.92,
+      "jours_pluie_observes": 17.375,
+      "jours_pluie_simules": 21.601,
+      "couverture_90": 0.75
+    },
+    {
+      "station": "ybt",
+      "saisons": "train",
+      "n_observees": 42,
+      "cumul_moyen_observe": 151.157,
+      "cumul_moyen_simule": 154.614,
+      "ecart_type_observe": 81.311,
+      "ecart_type_simule": 55.321,
+      "jours_pluie_observes": 23.143,
+      "jours_pluie_simules": 23.526,
+      "couverture_90": 0.643
+    },
+    {
+      "station": "ybt",
+      "saisons": "validation+test",
+      "n_observees": 8,
+      "cumul_moyen_observe": 116.375,
+      "cumul_moyen_simule": 154.614,
+      "ecart_type_observe": 34.834,
+      "ecart_type_simule": 55.321,
+      "jours_pluie_observes": 21.625,
+      "jours_pluie_simules": 23.526,
+      "couverture_90": 0.875
+    }
+  ]
+}

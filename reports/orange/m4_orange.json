@@ -1,0 +1,37 @@
+{
+  "meilleur": "Gradient Boosting",
+  "version_orange": "3.40.0",
+  "critere": "validation : MAE de la variation de réserve à 7 jours (Mm³)",
+  "algorithmes": [
+    {
+      "algorithme": "Gradient Boosting",
+      "mae_validation": 0.721,
+      "mae_test": 0.4427
+    },
+    {
+      "algorithme": "Régression linéaire L1 (Lasso)",
+      "mae_validation": 0.8561,
+      "mae_test": 0.6535
+    },
+    {
+      "algorithme": "Régression linéaire L2 (Ridge)",
+      "mae_validation": 0.7435,
+      "mae_test": 0.5259
+    },
+    {
+      "algorithme": "Forêt aléatoire",
+      "mae_validation": 0.746,
+      "mae_test": 0.6066
+    },
+    {
+      "algorithme": "Extra Trees",
+      "mae_validation": 0.7257,
+      "mae_test": 0.5619
+    },
+    {
+      "algorithme": "XGBoost",
+      "mae_validation": 0.8391,
+      "mae_test": 0.9783
+    }
+  ]
+}

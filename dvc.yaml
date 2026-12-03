@@ -26,6 +26,73 @@ stages:
       - orange/donnees/saisons_train.tab
       - orange/donnees/saisons_validation_test.tab
 
+  features_m1:
+    cmd: python -m src.features.m1
+    deps:
+      - src/features/m1.py
+      - src/features/et0.py
+      - data/interim/pluie.parquet
+      - data/processed/saisons.csv
+      - data/raw/nasa_power
+    params:
+      - m1
+      - nasa_power
+    outs:
+      - data/processed/m1_features.parquet
+      - orange/donnees/m1_complet.tab
+
+  features_m2:
+    cmd: python -m src.features.m2
+    deps:
+      - src/features/m2.py
+      - src/features/m1.py
+      - src/features/et0.py
+      - data/interim/debit.parquet
+      - data/interim/pluie.parquet
+      - data/raw/nasa_power
+    params:
+      - m2
+      - nasa_power
+      - m1.facteurs.altitude_m
+    outs:
+      - data/processed/m2_features.parquet
+      - orange/donnees/m2_complet.tab
+
+  features_m3:
+    cmd: python -m src.features.m3
+    deps:
+      - src/features/m3.py
+      - src/features/m1.py
+      - src/features/et0.py
+      - data/interim/pluie.parquet
+      - data/raw/nasa_power
+      - data/raw/datagov/production-vegetale-2010-2022
+      - data/raw/datagov/indicateurs-sectoriels-agriculture-et-peche-2010-2020
+      - data/raw/datagov/indicateurs-sectoriels-2012-2022
+    params:
+      - m3
+      - nasa_power
+      - m1.facteurs.altitude_m
+    outs:
+      - data/processed/m3_features.parquet
+      - orange/donnees/m3_complet.tab
+
+  features_m4:
+    cmd: python -m src.features.m4
+    deps:
+      - src/features/m4.py
+      - src/features/et0.py
+      - data/interim/debit.parquet
+      - data/raw/nasa_power_tensift
+      - data/raw/datagov/situation-journaliere-des-barrages-dans-le-bassin-du-tensift
+    params:
+      - m4
+      - nasa_power_tensift
+    outs:
+      - data/processed/m4_features.parquet
+      - data/processed/m4_simulation.parquet
+      - orange/donnees/m4_complet.tab
+
   reference:
     cmd: python -m src.evaluate.reference --sans-mlflow
     deps:

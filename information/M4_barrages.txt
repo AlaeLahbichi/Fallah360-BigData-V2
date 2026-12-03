@@ -1,0 +1,222 @@
+================================================================================
+  M4 · RÉSERVE DES BARRAGES À 7 JOURS
+  Fellah360 · HydroTwin (bassin du Tensift)
+================================================================================
+
+
+1. RÔLE DE M4
+--------------------------------------------------------------------------------
+M4 répond, chaque jour J, à la question :
+
+  « Combien d'eau y aura-t-il dans ce barrage dans 7 jours ? »
+
+Il sert à anticiper une baisse de réserve : tours d'eau, priorités
+d'irrigation, alerte quand un barrage passe sous un seuil.
+
+M4 donne trois réponses, en millions de m³ (Mm³) :
+  - la variation prévue de la réserve entre J et J+7 ;
+  - la réserve prévue à J+7 (bornée entre 0 et la capacité du barrage) ;
+  - une fourchette (10 %–90 %) autour de cette réserve.
+
+Le critère principal est la MAE (erreur absolue moyenne, en Mm³) :
+« en moyenne, la prévision se trompe de X Mm³ ». La base à battre est la
+« réserve inchangée » : dans 7 jours, la réserve sera celle d'aujourd'hui.
+
+
+2. LA CIBLE (TARGET)
+--------------------------------------------------------------------------------
+  variation_future_7j = réserve(J+7) − réserve(J)        en Mm³
+
+  - Le modèle apprend la VARIATION ; la réserve à J+7 s'en déduit
+    (réserve du jour + variation, bornée entre 0 et la capacité).
+  - Prévoir la variation plutôt que la réserve évite qu'un modèle « gagne »
+    en recopiant la réserve du jour, et permet de mélanger des barrages de
+    tailles différentes.
+  - J et J+7 sont toujours dans le même mois (aucun jour ne sert à la fois
+    pour deux jeux).
+  - Exemple : 33,6 Mm³ le 11 octobre, 32,0 Mm³ le 18 → −1,5.
+
+
+3. LES DONNÉES : 3 MOIS RÉELS + 44 ANS SIMULÉS
+--------------------------------------------------------------------------------
+Source réelle : situation journalière des 5 barrages du Tensift (data.gov.ma),
+3 fichiers mensuels seulement : août, septembre et octobre 2026.
+
+  Barrage                    Capacité    Groupe
+  ------------------------   ---------   ------
+  Moulay Abderrahmane        59,0 Mm³    grand
+  Yacoub El Mansour          57,5 Mm³    grand
+  Lalla Takerkoust           50,8 Mm³    grand
+  Abou El Abbass Sebti       22,4 Mm³    petit
+  Sidi M'hamed Ben Slimane   12,3 Mm³    petit
+  (grand = 40 Mm³ ou plus)
+
+3 mois réels ne suffisent pas pour apprendre. M4 apprend donc sur un
+réservoir SIMULÉ jour par jour de 1981 à 2024, pour chaque barrage, par un
+bilan d'eau :
+
+  réserve(J+1) = réserve(J) + apports − évaporation − prélèvements
+
+  - apports      : forme des débits journaliers de l'oued (station d'Aït
+                   Melloul), mise à l'échelle de chaque barrage ;
+  - évaporation  : ET0 (NASA POWER au barrage) × surface du lac ;
+  - prélèvements : calés sur août 2026 réel (baisse observée − évaporation),
+                   avec un profil saisonnier, un bruit aléatoire et une
+                   réduction quand le barrage passe sous 40 % de remplissage.
+
+Le calage n'utilise que le mois d'août : septembre et octobre restent
+inconnus du modèle jusqu'à l'évaluation.
+
+  Jeu            Période                      Lignes   Usage
+  ------------   --------------------------   ------   ---------------------
+  Entraînement   1981–2024 simulé             79 565   apprendre (+ CV par
+                 + août 2026 réel                 85   année, 5 plis)
+  Validation     septembre 2026 réel             115   choisir le modèle
+  Test           octobre 2026 réel               120   rendre compte seulement
+
+
+4. LES 14 FEATURES (toutes connues le jour J)
+--------------------------------------------------------------------------------
+Barrage
+  barrage            nom du barrage (catégorielle)
+  groupe             grand ou petit (catégorielle)
+  capacite_mm3       capacité du barrage
+
+État de la réserve
+  reserve_j          réserve du jour
+  taux_j             remplissage du jour (réserve / capacité)
+  variation_1j       variation sur le dernier jour
+  variation_3j       … sur les 3 derniers jours
+  variation_7j       … sur les 7 derniers jours
+  mois               mois de l'année
+
+Climat au barrage (NASA POWER, coordonnées approchées)
+  pluie_nasa_7j      pluie des 7 derniers jours
+  pluie_nasa_30j     pluie des 30 derniers jours
+  et0_7j             évapotranspiration de référence des 7 derniers jours
+  bilan_30j          pluie − ET0 sur 30 jours
+  t2m_j              température du jour
+
+
+5. LES OUTILS
+--------------------------------------------------------------------------------
+Les mêmes que pour M1, M2 et M3 :
+  FLAML (AutoML économe), H2O AutoML (serveur Java, leaderboard et modèles
+  empilés), EBM (boosting transparent), Orange (workflow visuel).
+M4 est une RÉGRESSION : chaque outil minimise la MAE.
+
+
+6. LES ALGORITHMES UTILISÉS
+--------------------------------------------------------------------------------
+Références (la base à battre)
+  - réserve inchangée    variation prévue = 0
+  - tendance             variation prévue = variation des 7 derniers jours
+
+FLAML (5 exécutions : 60 s, 300 s, 900 s, LightGBM seul, sans NASA)
+H2O AutoML (5 exécutions : 60 s, 300 s, 900 s, sans empilement, 10 modèles)
+EBM (3 exécutions : 0, 5 ou 10 interactions)
+Orange (6 algorithmes, workflow orange/orange_M4/m4_tous_algorithmes.ows)
+  Gradient Boosting, régression linéaire L1 (Lasso), régression linéaire L2
+  (Ridge), forêt aléatoire, Extra Trees, XGBoost
+
+Fourchette : la même méthode pour tous les modèles (« conformal » simple),
+calibrée sur septembre (validation) : quantiles 10 % et 90 % des erreurs.
+
+
+7. RÉSULTATS (cycle 1)
+--------------------------------------------------------------------------------
+MAE en Mm³ (plus bas = mieux ; réserve inchangée = base à battre)
+
+  Exécution               Meilleur algo     Validation   Test    Test     Test
+                                                                 grands   petits
+  ---------------------   ---------------   ----------   -----   ------   ------
+  h2o-10_modeles-300      GBM               0,681        0,499   0,725    0,160
+  h2o-60                  Deep Learning     0,706        0,435   0,625    0,151
+  h2o-300                 Deep Learning     0,710        0,444   0,635    0,156
+  h2o-900                 Deep Learning     0,717        0,450   0,626    0,186
+  flaml-lgbm-300          LightGBM          0,718        0,481   0,689    0,169
+  h2o-sans_empiles-300    Deep Learning     0,719        0,446   0,635    0,164
+  orange-meilleur         Gradient Boost.   0,721        0,443   0,611    0,191
+  flaml-sans_nasa-300     SGD (linéaire)    0,739        0,518   0,766    0,147
+  flaml-300               SGD (linéaire)    0,743        0,533   0,787    0,154
+  flaml-900               SGD (linéaire)    0,745        0,531   0,769    0,173
+  flaml-60                SGD (linéaire)    0,761        0,600   0,911    0,133
+  reference-tendance      règle             0,783        0,889   1,344    0,207
+  reference-inchangee     règle             0,819        0,625   0,959    0,125
+  ebm-5_interactions      EBM               0,995        0,529   0,615    0,401
+  ebm-10_interactions     EBM               1,002        0,480   0,600    0,300
+  ebm-0_interactions      EBM               1,070        0,579   0,687    0,417
+
+Ce qu'on retient
+  - Presque tous les modèles battent la réserve inchangée : jusqu'à −17 %
+    d'erreur en validation (0,68 contre 0,82) et −30 % au test (0,44 contre
+    0,63). Sur une semaine, l'erreur reste autour de 1 % de la capacité.
+  - Le gain vient des GRANDS barrages (0,61 à 0,73 contre 0,96 au test).
+    Pour les PETITS, la réserve inchangée reste la meilleure (0,125) : leur
+    réserve bouge très peu en saison sèche.
+  - Les EBM font moins bien que la référence en validation : ils suivent de
+    trop près le réservoir simulé.
+  - Les données NASA n'apportent rien en saison sèche (sans NASA : 0,739,
+    avec : 0,743). Ce qui fait bouger les réserves, ce sont surtout les
+    lâchers et prélèvements décidés par les gestionnaires.
+  - La fourchette 10 %–90 % couvre 65 à 81 % des cas au test selon le
+    modèle (champion : 72 %, cible 80 %), pour une largeur d'environ 1 Mm³.
+
+
+8. REGISTRE MLFLOW « m4_barrages »
+--------------------------------------------------------------------------------
+  Version   Outil        Exécution               Alias
+  -------   ----------   ---------------------   ------------
+  v1        H2O          h2o-10_modeles-300      @champion
+  v2        FLAML        flaml-lgbm-300          @challenger
+  v3        référence    reference-inchangee     (repli)
+  v4        EBM          ebm-5_interactions
+
+Le champion est choisi sur la validation seulement (septembre). Au test
+(octobre), il bat la référence (0,499 contre 0,625) mais d'autres exécutions
+font mieux (H2O 60 s : 0,435) : avec 115 lignes de validation, l'écart entre
+les meilleurs modèles n'est pas significatif.
+Le modèle Orange est comparé dans MLflow mais pas inscrit : c'est un fichier
+Orange (.pkcls), pas un modèle MLflow.
+
+
+9. LIMITES (À LIRE AVANT D'UTILISER M4)
+--------------------------------------------------------------------------------
+  - L'apprentissage se fait sur un réservoir SIMULÉ : le modèle apprend le
+    comportement de la simulation, corrigé par 85 jours réels seulement.
+  - 3 mois réels, tous en saison sèche : aucune crue, aucun mois d'hiver.
+    M4 n'est pas évalué pour les périodes de pluie.
+  - Les lâchers de gestion ne sont pas prévisibles avec ces données. Exemple
+    fin septembre : Yacoub El Mansour perd 8 Mm³ pendant que Lalla
+    Takerkoust, en aval, en gagne 4,5.
+  - Les coordonnées des barrages (pour NASA POWER) sont approchées à
+    environ 0,5°.
+  - Piste pour le cycle suivant : ajouter chaque nouveau mois réel publié
+    sur data.gov.ma, et les lâchers programmés si l'agence de bassin les
+    publie.
+
+
+10. CE QUE M4 RENVOIE
+--------------------------------------------------------------------------------
+  variation_future_7j :  -1.20
+  reserve_j7          :  32.40
+  reserve_bas         :  31.90
+  reserve_haut        :  32.90
+
+(valeurs d'exemple) L'application l'affiche par exemple ainsi :
+« Lalla Takerkoust : 32,4 Mm³ attendus dans 7 jours (entre 31,9 et 32,9),
+soit environ 64 % de remplissage. »
+
+
+11. OÙ VOIR LES ENTRAÎNEMENTS
+--------------------------------------------------------------------------------
+  MLflow     http://localhost:5000 → expérience « m4_barrages »
+             (réserve observée contre prévue, erreur par barrage en
+             artefacts) ; modèle « m4_barrages » dans l'onglet Models
+  H2O Flow   http://localhost:54321
+             getLeaderboard "m4-h2o-300"   (le classement d'une exécution)
+             getFrameData "m4_classement_global_validation"
+  Orange     orange/orange_M4/m4_tous_algorithmes.ows (les 6 algorithmes)
+
+Commandes : make phase4-m4         (données + Orange + entraînement + registre)
+            make h2o-flow MODELE=m4

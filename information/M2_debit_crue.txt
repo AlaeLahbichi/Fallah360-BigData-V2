@@ -1,0 +1,192 @@
+================================================================================
+  M2 · PLUIE → DÉBIT : ALERTE CRUE DU LENDEMAIN
+  Fellah360 · HydroTwin (Souss-Massa)
+================================================================================
+
+
+1. RÔLE DE M2
+--------------------------------------------------------------------------------
+M2 répond, chaque soir, à la question :
+
+  « Avec la pluie et le débit d'aujourd'hui, l'oued va-t-il être en CRUE
+    demain ? Et quel débit attendre ? »
+
+C'est l'alerte crue de HydroTwin, pour le Souss à Aït Melloul et à Talaint.
+Elle sert à protéger les parcelles et les ouvrages en bord d'oued, à prévenir
+les agriculteurs, et à estimer le volume d'eau qui arrive vers les barrages
+et la nappe.
+
+M2 donne deux réponses :
+  - une probabilité de crue pour demain (débit ≥ 10 m³/s) ;
+  - une fourchette de débit pour demain (quantiles 10 %, 50 %, 90 %).
+
+Les crues sont rares : environ 2,5 % des jours d'entraînement, moins de 1 %
+sur la validation et le test. Le critère principal est donc la PR-AUC « crue »
+(aire sous la courbe précision-rappel), plus exigeante que l'exactitude.
+Un modèle qui dirait toujours « pas de crue » aurait 99 % d'exactitude
+mais une PR-AUC presque nulle.
+
+
+2. LES CIBLES (TARGETS)
+--------------------------------------------------------------------------------
+  crue      "oui" si le débit moyen de demain (J+1) ≥ 10 m³/s, sinon "non"
+  debit_j1  débit moyen de demain en m³/s (pour la fourchette de quantiles)
+
+  - Le seuil de 10 m³/s est fixe, le même pour les deux stations.
+  - Stations retenues : Aït Melloul et Talaint (les deux stations de débit).
+
+
+3. UNE LIGNE DE DONNÉES
+--------------------------------------------------------------------------------
+1 ligne = 1 station × 1 jour J (on prévoit le jour J+1).
+Exemple : « Aït Melloul, le 12 novembre 2014 au soir ».
+
+  Jeu            Saisons        Lignes   Jours de crue   Usage
+  ------------   ------------   ------   -------------   ----------------------
+  Entraînement   jusqu'à 2015   19 356   489             apprendre
+  Validation     2016 – 2019     2 554    16             choisir le modèle
+  Test           2020 – 2023     2 920     7             rendre compte seulement
+
+Les saisons vont de septembre à août. Le découpage suit le temps : jamais de
+jours futurs dans l'entraînement.
+Règle anti-triche : seules les informations connues le soir du jour J sont
+utilisées (débits et pluies jusqu'à J). Un test automatique le vérifie.
+Attention : très peu de crues en validation et en test (Talaint : 0 en
+validation, 1 en test). Les scores sont donc instables : une crue de plus ou de
+moins change beaucoup la PR-AUC.
+
+
+4. LES 21 FEATURES
+--------------------------------------------------------------------------------
+Contexte
+  station              ait_melloul ou talaint (catégorielle)
+  mois_saison          mois depuis septembre (0 = septembre … 11 = août)
+
+Débit mesuré (état de l'oued)
+  debit_j              débit du jour J
+  debit_j_1            débit de la veille (J−1)
+  debit_j_2            débit de l'avant-veille (J−2)
+  montee_j             debit_j − debit_j_1 : l'oued monte-t-il ?
+  debit_max_7j         plus fort débit des 7 derniers jours
+  debit_moy_30j        débit moyen des 30 derniers jours
+
+Pluie mesurée aux pluviomètres
+  pluie_ybt_j / 3j / 7j       Youssef Ben Tachfine : jour J, 3 et 7 derniers jours
+  pluie_agadir_j / 3j / 7j    Agadir : jour J, 3 et 7 derniers jours
+
+Satellite et climat (NASA POWER, au point de la station)
+  pluie_nasa_j / 3j / 7j / 30j   pluie estimée par satellite
+  cumul_nasa_saison              pluie cumulée depuis le 1er septembre
+  bilan_30j                      pluie − évapotranspiration (ET0) sur 30 jours :
+                                 sol humide ou sec ?
+  t2m_j                          température du jour (°C)
+
+
+5. LES OUTILS
+--------------------------------------------------------------------------------
+Les mêmes que pour M1 :
+  FLAML (AutoML économe), H2O AutoML (serveur Java, leaderboard et modèles
+  empilés), EBM (boosting transparent), Orange (workflow visuel).
+
+Les crues étant rares, chaque outil donne plus de poids aux jours de crue
+(poids de classes équilibrés). Le seuil de décision (probabilité au-dessus de
+laquelle on dit « crue ») est choisi sur la validation : celui qui maximise le
+F1 « crue ».
+
+
+6. LES ALGORITHMES UTILISÉS
+--------------------------------------------------------------------------------
+Références (la base à battre)
+  - persistance    « demain comme aujourd'hui » : probabilité = débit_j / 20
+                   (0,5 pile au seuil de 10 m³/s)
+  - climatologie   fréquence des crues par station et par mois (plancher)
+
+FLAML (5 exécutions : 60 s, 300 s, 900 s, LightGBM seul, sans NASA)
+H2O AutoML (5 exécutions : 60 s, 300 s, 900 s, sans empilement, 10 modèles)
+EBM (3 exécutions : 0, 5 ou 10 interactions)
+Orange (6 algorithmes, workflow orange/orange_M2/m2_tous_algorithmes.ows)
+  Gradient Boosting, régression logistique L1, régression logistique L2,
+  forêt aléatoire, Extra Trees, XGBoost
+
+Fourchette de débit : une même méthode pour tous les modèles. LightGBM en
+régression quantile sur log(1 + débit), puis calibrage « conformal » (MAPIE)
+sur la validation, pour que l'intervalle 10 %–90 % contienne environ 80 % des
+débits observés.
+
+
+7. RÉSULTATS (cycle 1)
+--------------------------------------------------------------------------------
+PR-AUC « crue » (1 = parfait ; la persistance est la base à battre)
+
+  Exécution               Meilleur algo     Validation   Test    Rappel   Précision
+                                                                 (test)   (test)
+  ---------------------   ---------------   ----------   -----   ------   ---------
+  orange-meilleur         XGBoost           0,741        0,631   0,57     0,80
+  h2o-300                 GBM               0,741        0,552   0,57     0,57
+  h2o-sans_empiles-300    GBM               0,741        0,552   0,57     0,57
+  flaml-300               XGBoost (prof.)   0,720        0,643   0,57     1,00
+  h2o-10_modeles-300      GBM               0,716        0,627   0,57     0,57
+  flaml-lgbm-300          LightGBM          0,714        0,550   0,29     0,67
+  h2o-60                  empilé            0,710        0,633   0,57     0,67
+  h2o-900                 empilé            0,708        0,630   0,57     1,00
+  ebm-0_interactions      EBM               0,691        0,597   0,57     0,80
+  ebm-5_interactions      EBM               0,689        0,603   0,57     0,80
+  flaml-sans_nasa-300     LightGBM          0,687        0,599   0,43     1,00
+  flaml-60                XGBoost (prof.)   0,682        0,650   0,71     0,28
+  ebm-10_interactions     EBM               0,667        0,602   0,57     0,80
+  flaml-900               XGBoost           0,624        0,631   0,29     1,00
+  reference-persistance   règle             0,383        0,483   0,57     0,44
+  reference-climatologie  règle             0,027        0,015   0,00     0,00
+
+Ce qu'on retient
+  - Tous les modèles battent nettement la persistance, en validation comme
+    en test.
+  - Les écarts entre les meilleurs (0,68 – 0,74) sont faibles devant
+    l'incertitude : 16 crues en validation, 7 en test.
+  - Plus de budget n'aide pas (FLAML 900 s < FLAML 300 s).
+  - Rappel test 0,57 pour la plupart : 4 crues sur 7 détectées la veille.
+  - Fourchette de débit : couvre 99 % des jours (beaucoup de jours à débit
+    nul), mais seulement 44 % (validation) et 29 % (test) des jours de crue.
+    Elle sous-estime les grosses crues : à améliorer au cycle suivant.
+
+
+8. REGISTRE MLFLOW « m2_debit »
+--------------------------------------------------------------------------------
+  Version   Outil        Exécution               Alias
+  -------   ----------   ---------------------   ------------
+  v1        H2O          h2o-300                 @champion
+  v2        FLAML        flaml-300               @challenger
+  v3        EBM          ebm-0_interactions
+  v4        référence    reference-persistance   (repli)
+
+Le modèle Orange (ex aequo en tête sur la validation) est comparé dans MLflow
+mais pas inscrit : c'est un fichier Orange (.pkcls), pas un modèle MLflow.
+Le champion est choisi sur la validation seulement. Le résultat du test est
+une étiquette (bat_reference_test = oui pour les trois modèles inscrits).
+
+
+9. CE QUE M2 RENVOIE
+--------------------------------------------------------------------------------
+  crue       : "oui"
+  p_crue     : 0.83
+  debit_q10  : 4.2
+  debit_q50  : 18.5
+  debit_q90  : 61.0
+
+(valeurs d'exemple) L'application l'affiche par exemple ainsi :
+« Risque de crue demain à Aït Melloul : 83 %. Débit attendu entre 4 et
+61 m³/s (environ 18 m³/s). »
+
+
+10. OÙ VOIR LES ENTRAÎNEMENTS
+--------------------------------------------------------------------------------
+  MLflow     http://localhost:5000 → expérience « m2_debit »
+             (courbes PR, matrices de confusion, hydrogrammes en artefacts) ;
+             modèle « m2_debit » dans l'onglet Models
+  H2O Flow   http://localhost:54321
+             getLeaderboard "m2-h2o-300"   (le classement d'une exécution)
+             getFrameData "m2_classement_global_validation"
+  Orange     orange/orange_M2/m2_tous_algorithmes.ows (les 6 algorithmes)
+
+Commandes : make phase4-m2         (Orange + entraînement + registre)
+            make h2o-flow MODELE=m2

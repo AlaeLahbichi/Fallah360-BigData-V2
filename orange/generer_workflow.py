@@ -1,4 +1,4 @@
-"""Génère orange/exploration_saisons.ows en faisant tourner les vrais widgets Orange hors écran.
+"""Génère orange/orange_M1/exploration_saisons.ows en faisant tourner les vrais widgets Orange hors écran.
 
 À lancer avec le Python de VOTRE Orange (ex. /opt/anaconda3/bin/python orange/generer_workflow.py orange) :
 le format des réglages change entre versions (3.40 : recent_paths, 3.41 : active_path).
@@ -25,7 +25,9 @@ from orangecanvas.scheme import Scheme, SchemeNode, SchemeLink, SchemeTextAnnota
 from orangecanvas.scheme.readwrite import scheme_to_ows_stream
 
 DOSSIER = sys.argv[1]                       # .../orange
-SORTIE = os.path.join(DOSSIER, "exploration_saisons.ows")
+DOSSIER_MODELE = os.path.join(DOSSIER, "orange_M1")   # un dossier par modèle
+os.makedirs(DOSSIER_MODELE, exist_ok=True)
+SORTIE = os.path.join(DOSSIER_MODELE, "exploration_saisons.ows")
 f_train = os.path.join(DOSSIER, "donnees", "saisons_train.tab")
 f_test = os.path.join(DOSSIER, "donnees", "saisons_validation_test.tab")
 train, test = Table(f_train), Table(f_test)
@@ -34,7 +36,7 @@ def pack(w):
     return w.settingsHandler.pack_data(w)
 
 def fichier(chemin):
-    rp = RecentPath(chemin, "basedir", os.path.relpath(chemin, DOSSIER))
+    rp = RecentPath(chemin, "basedir", os.path.relpath(chemin, DOSSIER_MODELE))  # chemin relatif au .ows
     w = OWFile.__new__(OWFile, stored_settings={"recent_paths": [rp], "source": OWFile.LOCAL_FILE})
     w.__init__()
     app.processEvents()

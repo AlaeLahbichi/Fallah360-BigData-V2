@@ -68,6 +68,20 @@ nasa_power:
     talaint:     {lat: 29.5214, lon: -9.6942}
     ait_melloul: {lat: 30.3602, lon: -9.4906}
 
+# Climat aux 5 barrages du Tensift (M4). Coordonnées APPROXIMATIVES (les fichiers de data.gov.ma n'en donnent
+# pas) : suffisant pour la grille NASA POWER (≈ 0,5° × 0,625°). Période jusqu'à la fin des données réelles.
+nasa_power_tensift:
+  dossier: data/raw/nasa_power_tensift
+  debut: "19810101"
+  fin: "20261031"
+  parametres: [PRECTOTCORR, T2M, T2M_MAX, T2M_MIN, RH2M, WS2M, ALLSKY_SFC_SW_DWN]
+  stations:
+    yacoub_el_mansour:    {lat: 31.14, lon: -8.13}    # Wirgane, oued N'Fis
+    lalla_takerkoust:     {lat: 31.36, lon: -8.13}    # oued N'Fis, aval
+    sidi_m_ben_slimane:   {lat: 31.30, lon: -8.60}    # approximatif
+    abou_el_abbass_sebti: {lat: 31.10, lon: -8.85}    # approximatif (Chichaoua)
+    moulay_abderrahmane:  {lat: 31.40, lon: -9.45}    # oued Ksob (Essaouira)
+
 m1:
   # Une saison compte si moins de 5 % de ses jours manquent
   seuil_manquant: 0.05
@@ -84,6 +98,264 @@ m1:
   objectif:
     rappel_seche_min: 0.75
     precision_seche_min: 0.50
+  # Phase 2 : facteurs calculés à chaque date de décision, avec seulement les jours AVANT cette date.
+  # Les « normales » (moyennes de comparaison) viennent des seules saisons d'entraînement.
+  facteurs:
+    seuil_jour_pluie_mm: 1.0          # un « jour de pluie » = au moins 1 mm
+    fenetre_recente_j: 30             # pluie des 30 derniers jours
+    # Altitude approximative de chaque station (sert à la pression de l'air dans l'ET0 FAO-56 ; effet très faible)
+    altitude_m: {ybt: 250, agadir: 30, talaint: 500, ait_melloul: 40}
+    utilises:
+      - station
+      - mois_saison
+      - cumul_mm
+      - ratio_normale
+      - pluie_recente_mm
+      - nb_jours_pluie
+      - ecart_jours_pluie
+      - max_jour_mm
+      - jours_depuis_pluie
+      - cumul_nasa_mm
+      - ratio_nasa_normale
+      - et0_mm
+      - bilan_mm
+      - t2m_moy
+      - rh2m_moy
+    nasa: [cumul_nasa_mm, ratio_nasa_normale, et0_mm, bilan_mm, t2m_moy, rh2m_moy]
+  # Phase 3 : entraînement. Même découpage et même graine pour toutes les exécutions.
+  entrainement:
+    cycle: 1
+    graine: 42
+    plis_cv: 5                        # validation croisée interne, par saison (jamais deux dates d'une même saison
+                                      # de part et d'autre)
+  # Les 16 exécutions de M1 (identifiant → outil + réglage)
+  executions:
+    reference-cumul_normale:  {outil: reference, regle: cumul_normale}
+    reference-toujours_normale: {outil: reference, regle: toujours_normale}
+    orange-meilleur:          {outil: orange}
+    flaml-60:                 {outil: flaml, budget_s: 60}
+    flaml-300:                {outil: flaml, budget_s: 300}
+    flaml-900:                {outil: flaml, budget_s: 900}
+    flaml-lgbm-300:           {outil: flaml, budget_s: 300, estimateurs: [lgbm]}
+    flaml-sans_nasa-300:      {outil: flaml, budget_s: 300, sans_nasa: true}
+    h2o-60:                   {outil: h2o, budget_s: 60}
+    h2o-300:                  {outil: h2o, budget_s: 300}
+    h2o-900:                  {outil: h2o, budget_s: 900}
+    h2o-sans_empiles-300:     {outil: h2o, budget_s: 300, sans_empiles: true}
+    h2o-10_modeles-300:       {outil: h2o, budget_s: 300, max_modeles: 10, sans_empiles: true}
+    ebm-0_interactions:       {outil: ebm, interactions: 0}
+    ebm-5_interactions:       {outil: ebm, interactions: 5}
+    ebm-10_interactions:      {outil: ebm, interactions: 10}
+
+# M2 : pluie → débit. Chaque jour J (station hydrométrique), prévoir le débit de J+1 et « crue oui/non ».
+m2:
+  stations: [ait_melloul, talaint]     # stations de débit ; Talaint est presque toujours à sec (signalé)
+  pluviometres: [ybt, agadir]          # pluviomètres au sol à longue série (Aït Melloul / Talaint : trop récents)
+  debut: "1981-09-01"                  # début de NASA POWER
+  seuil_crue_m3s: 10                   # crue = débit de J+1 ≥ 10 m³/s
+  # Même découpage que M1 (année de début de saison hydrologique)
+  split:
+    fin_train: 2015
+    fin_validation: 2019
+    fin_test: 2023
+  facteurs:
+    utilises:
+      - station
+      - mois_saison
+      - debit_j
+      - debit_j_1
+      - debit_j_2
+      - montee_j
+      - debit_max_7j
+      - debit_moy_30j
+      - pluie_ybt_j
+      - pluie_ybt_3j
+      - pluie_ybt_7j
+      - pluie_agadir_j
+      - pluie_agadir_3j
+      - pluie_agadir_7j
+      - pluie_nasa_j
+      - pluie_nasa_3j
+      - pluie_nasa_7j
+      - pluie_nasa_30j
+      - cumul_nasa_saison
+      - bilan_30j
+      - t2m_j
+    nasa: [pluie_nasa_j, pluie_nasa_3j, pluie_nasa_7j, pluie_nasa_30j, cumul_nasa_saison, bilan_30j, t2m_j]
+  quantiles:
+    niveau: 0.80                       # intervalle [q10, q90] : 80 % des débits observés doivent tomber dedans
+  entrainement:
+    cycle: 1
+    graine: 42
+    plis_cv: 5                         # validation croisée par saison
+    poids_classes: true                # crues rares : poids des classes équilibrés
+  executions:
+    reference-persistance:    {outil: reference, regle: persistance}       # demain = aujourd'hui
+    reference-climatologie:   {outil: reference, regle: climatologie}      # fréquence des crues du mois
+    orange-meilleur:          {outil: orange}
+    flaml-60:                 {outil: flaml, budget_s: 60}
+    flaml-300:                {outil: flaml, budget_s: 300}
+    flaml-900:                {outil: flaml, budget_s: 900}
+    flaml-lgbm-300:           {outil: flaml, budget_s: 300, estimateurs: [lgbm]}
+    flaml-sans_nasa-300:      {outil: flaml, budget_s: 300, sans_nasa: true}
+    h2o-60:                   {outil: h2o, budget_s: 60}
+    h2o-300:                  {outil: h2o, budget_s: 300}
+    h2o-900:                  {outil: h2o, budget_s: 900}
+    h2o-sans_empiles-300:     {outil: h2o, budget_s: 300, sans_empiles: true}
+    h2o-10_modeles-300:       {outil: h2o, budget_s: 300, max_modeles: 10, sans_empiles: true}
+    ebm-0_interactions:       {outil: ebm, interactions: 0}
+    ebm-5_interactions:       {outil: ebm, interactions: 5}
+    ebm-10_interactions:      {outil: ebm, interactions: 10}
+
+# M3 : écart de rendement par culture (production végétale nationale data.gov.ma, 2010/11 → 2021/22)
+m3:
+  production: data/raw/datagov/production-vegetale-2010-2022
+  indicateurs_mef:                     # du plus ancien au plus récent : une publication récente corrige l'ancienne
+    - data/raw/datagov/indicateurs-sectoriels-agriculture-et-peche-2010-2020
+    - data/raw/datagov/indicateurs-sectoriels-2012-2022
+  saisons_completes: 12                # on garde les cultures présentes (surface et production > 0) chaque saison
+  ecretage_pct: 100                    # cible écrêtée à [−100, +100] points de % (erreurs d'unité de la source)
+  pluviometres: [agadir, ybt]          # pluie au sol du Souss-Massa (longues séries)
+  points_nasa: [agadir, ait_melloul, talaint, ybt]   # climat NASA POWER : moyenne des 4 points
+  # Type de culture par filière : groupes Fairlearn « pluviales » vs « irriguées »
+  type_filiere:
+    pluviale: [Céréales, Légumineuses, Fourragères, Oliviers, Amandiers, Oléagineuses]
+    irriguee: [Agrumes, Maraîchage, Rosacées, Sucrières, Industrielles, Vignes, Palmiers-Dattiers]
+  # 12 saisons : 8 pour apprendre, 2 pour choisir, 2 pour rendre compte (année de début de saison)
+  split:
+    fin_train: 2017
+    fin_validation: 2019
+    fin_test: 2021
+  facteurs:
+    utilises:
+      - filiere
+      - type_culture
+      - ecart_surface_pct
+      - ecart_n_1
+      - pluie_agadir_saison
+      - pluie_ybt_saison
+      - pluie_nasa_automne
+      - pluie_nasa_hiver
+      - pluie_nasa_printemps
+      - et0_saison
+      - bilan_saison
+      - t2m_printemps
+      - t2m_max_printemps
+      - pluie_nationale_mm
+    categoriels: [filiere, type_culture]
+    nasa: [pluie_nasa_automne, pluie_nasa_hiver, pluie_nasa_printemps, et0_saison, bilan_saison, t2m_printemps,
+           t2m_max_printemps]
+  intervalle:
+    niveau: 0.80                       # fourchette conforme : 80 % des écarts observés de validation dedans
+  entrainement:
+    cycle: 1
+    graine: 42
+    plis_cv: 8                         # une saison laissée de côté à chaque pli (8 saisons d'entraînement)
+  executions:
+    reference-moyenne:        {outil: reference, regle: moyenne}           # rendement = moyenne historique
+    reference-persistance:    {outil: reference, regle: persistance}       # même écart que la saison passée
+    orange-meilleur:          {outil: orange}
+    flaml-60:                 {outil: flaml, budget_s: 60}
+    flaml-300:                {outil: flaml, budget_s: 300}
+    flaml-900:                {outil: flaml, budget_s: 900}
+    flaml-lgbm-300:           {outil: flaml, budget_s: 300, estimateurs: [lgbm]}
+    flaml-sans_nasa-300:      {outil: flaml, budget_s: 300, sans_nasa: true}
+    h2o-60:                   {outil: h2o, budget_s: 60}
+    h2o-300:                  {outil: h2o, budget_s: 300}
+    h2o-900:                  {outil: h2o, budget_s: 900}
+    h2o-sans_empiles-300:     {outil: h2o, budget_s: 300, sans_empiles: true}
+    h2o-10_modeles-300:       {outil: h2o, budget_s: 300, max_modeles: 10, sans_empiles: true}
+    ebm-0_interactions:       {outil: ebm, interactions: 0}
+    ebm-5_interactions:       {outil: ebm, interactions: 5}
+    ebm-10_interactions:      {outil: ebm, interactions: 10}
+
+# M4 : réserve des barrages à J+7 (Mm³). data.gov.ma ne publie que 3 mois réels (août–oct. 2026, 5 barrages du
+# Tensift) : on entraîne sur un réservoir SIMULÉ (réserve + apports − prélèvements − évaporation), avec les vraies
+# capacités, et on choisit / rend compte sur les mois réels (feuille de route, phase 4, étape 5).
+m4:
+  barrages: data/raw/datagov/situation-journaliere-des-barrages-dans-le-bassin-du-tensift
+  noms:                                # nom dans les fichiers → identifiant (= point NASA POWER)
+    Yacoub El Mansour: yacoub_el_mansour
+    Lalla Takerkoust: lalla_takerkoust
+    Sd Mohamed Ben Slimane El Jazouli: sidi_m_ben_slimane
+    Abou El Abess Sebti: abou_el_abbass_sebti
+    Bge My abdrhmane: moulay_abderrahmane
+  altitude_m:                          # pour l'ET0 FAO-56 (approximatif)
+    yacoub_el_mansour: 1000
+    lalla_takerkoust: 650
+    sidi_m_ben_slimane: 700
+    abou_el_abbass_sebti: 750
+    moulay_abderrahmane: 200
+  seuil_grand_mm3: 40                  # groupes Fairlearn : grands (≥ 40 Mm³) vs petits barrages
+  horizon_j: 7
+  simulation:
+    station_apports: ait_melloul       # forme des apports : débit journalier du Souss (data/interim/debit.parquet)
+    debut: "1981-01-01"
+    apport_annuel_rel: 0.6             # apports moyens par an = 0,6 × capacité…
+    couverture_demande: 1.5            # … et au moins 1,5 × la demande annuelle (prélèvements + évaporation)
+    seuil_economie_rel: 0.4            # sous 40 % de remplissage, prélèvements réduits en proportion
+    profondeur_moyenne_m: 20           # surface du lac plein = capacité / profondeur moyenne
+    coef_evaporation_lac: 1.1          # évaporation du plan d'eau = 1,1 × ET0
+    # prélèvements (irrigation, eau potable) par mois, janvier → décembre, août = 1 (mois de calage)
+    profil_prelevements: [0.3, 0.4, 0.6, 0.8, 1.0, 1.1, 1.2, 1.0, 0.8, 0.6, 0.4, 0.3]
+    prelevement_min_rel: 0.0005        # plancher : 0,05 % de la capacité par jour
+    bruit_prelevements: 0.35           # écart-type (log) des variations de gestion, corrélées d'un jour à l'autre
+    persistance_bruit: 0.9
+    reserve_initiale_rel: 0.6
+    graine: 42
+  # Périodes réelles (jour J et J+7 dans le même mois : aucun chevauchement entre jeux)
+  split:
+    calage: ["2026-08-01", "2026-08-31"]        # août : calage des prélèvements, et lignes réelles d'entraînement
+    validation: ["2026-09-01", "2026-09-30"]
+    test: ["2026-10-01", "2026-10-31"]
+  facteurs:
+    utilises:
+      - barrage
+      - groupe
+      - capacite_mm3
+      - reserve_j
+      - taux_j
+      - variation_1j
+      - variation_3j
+      - variation_7j
+      - mois
+      - pluie_nasa_7j
+      - pluie_nasa_30j
+      - et0_7j
+      - bilan_30j
+      - t2m_j
+    categoriels: [barrage, groupe]
+    nasa: [pluie_nasa_7j, pluie_nasa_30j, et0_7j, bilan_30j, t2m_j]
+  intervalle:
+    niveau: 0.80
+  entrainement:
+    cycle: 1
+    graine: 42
+    plis_cv: 5                         # plis par années (simulées) : une année entière dans le même pli
+  executions:
+    reference-inchangee:      {outil: reference, regle: inchangee}         # réserve dans 7 jours = réserve du jour
+    reference-tendance:       {outil: reference, regle: tendance}          # même variation que les 7 derniers jours
+    orange-meilleur:          {outil: orange}
+    flaml-60:                 {outil: flaml, budget_s: 60}
+    flaml-300:                {outil: flaml, budget_s: 300}
+    flaml-900:                {outil: flaml, budget_s: 900}
+    flaml-lgbm-300:           {outil: flaml, budget_s: 300, estimateurs: [lgbm]}
+    flaml-sans_nasa-300:      {outil: flaml, budget_s: 300, sans_nasa: true}
+    h2o-60:                   {outil: h2o, budget_s: 60}
+    h2o-300:                  {outil: h2o, budget_s: 300}
+    h2o-900:                  {outil: h2o, budget_s: 900}
+    h2o-sans_empiles-300:     {outil: h2o, budget_s: 300, sans_empiles: true}
+    h2o-10_modeles-300:       {outil: h2o, budget_s: 300, max_modeles: 10, sans_empiles: true}
+    ebm-0_interactions:       {outil: ebm, interactions: 0}
+    ebm-5_interactions:       {outil: ebm, interactions: 5}
+    ebm-10_interactions:      {outil: ebm, interactions: 10}
+
+# M0 : générateur stochastique de pluie (chaîne de Markov pluie oui/non + loi gamma pour la quantité)
+m0:
+  seuil_jour_pluie_mm: 0.5            # en dessous : jour sec
+  min_jours_pluvieux_gamma: 15        # moins de jours pluvieux dans un mois : loi gamma de la saison entière
+  n_simulations: 1000
+  graine: 42
 
 sentinel2:
   dossier: data/raw/sentinel2_ndvi

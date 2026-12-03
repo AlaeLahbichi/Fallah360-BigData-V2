@@ -1,0 +1,37 @@
+{
+  "meilleur": "Régression linéaire L1 (Lasso)",
+  "version_orange": "3.40.0",
+  "critere": "validation : MAE de l'écart de rendement (points de %)",
+  "algorithmes": [
+    {
+      "algorithme": "Gradient Boosting",
+      "mae_validation": 22.711,
+      "mae_test": 28.417
+    },
+    {
+      "algorithme": "Régression linéaire L1 (Lasso)",
+      "mae_validation": 22.64,
+      "mae_test": 27.447
+    },
+    {
+      "algorithme": "Régression linéaire L2 (Ridge)",
+      "mae_validation": 22.656,
+      "mae_test": 27.853
+    },
+    {
+      "algorithme": "Forêt aléatoire",
+      "mae_validation": 24.6,
+      "mae_test": 28.976
+    },
+    {
+      "algorithme": "Extra Trees",
+      "mae_validation": 22.657,
+      "mae_test": 27.46
+    },
+    {
+      "algorithme": "XGBoost",
+      "mae_validation": 26.142,
+      "mae_test": 32.924
+    }
+  ]
+}

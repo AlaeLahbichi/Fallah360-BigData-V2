@@ -1,0 +1,17 @@
+execution,tag_outil,param_meilleur_algorithme,rappel_seche_validation,precision_seche_validation,f1_macro_validation,rappel_seche_test,precision_seche_test,f1_macro_test,exactitude_test,log_loss_test,duree_entrainement_s,run_id
+flaml-60,flaml,xgboost,0.7333,0.5238,0.387,0.84,0.84,0.4595,0.7,1.1573,60.3,876e21b1315f4c5ca5eb0d9ea9a79a41
+reference-cumul_normale,reference,cumul_normale,0.6667,0.5263,0.3582,0.64,0.8,0.352,0.525,12.0886,0.0,4adc0e88bc914f7cbe6f6c93a7aad08a
+flaml-300,flaml,xgboost,0.6,0.6,0.4074,0.52,0.7647,0.3436,0.5,1.2043,300.0,93614219897140e093ee27bc36cb5477
+orange-meilleur,orange,Régression logistique L1,0.5333,0.6154,0.4127,0.48,0.8571,0.3932,0.575,1.999,,946063a17521454ebc549ed41c36c36f
+flaml-900,flaml,xgb_limitdepth,0.5333,0.5333,0.4091,0.56,0.7778,0.3885,0.575,1.1189,900.0,6cf8f2e6d8e444a08b118e756f86f3dd
+ebm-0_interactions,ebm,ebm,0.4667,0.5833,0.4041,0.6,0.8824,0.4543,0.675,2.3021,2.4,7aea8b21f50848f4ae2c7b78124daaaa
+ebm-5_interactions,ebm,ebm,0.4,0.6,0.3733,0.44,0.9167,0.3933,0.575,2.826,3.0,ee4705ebd6de4c80b087f52154d2070e
+ebm-10_interactions,ebm,ebm,0.4,0.6,0.3733,0.4,0.9091,0.3757,0.55,3.1997,3.5,4647bb2fb1364b619210c208ba1690ff
+h2o-10_modeles-300,h2o,gbm,0.4,0.5455,0.3672,0.48,0.8571,0.3853,0.55,1.7588,22.1,022156d8e8fc41ecbaecd1eddc46e36e
+h2o-sans_empiles-300,h2o,deeplearning,0.0667,0.5,0.2652,0.12,1.0,0.2544,0.425,7.4302,300.7,98b525ce23e9491abded52a9ad85dbe6
+flaml-sans_nasa-300,flaml,xgb_limitdepth,0.7333,0.4783,0.3371,0.92,0.7667,0.3788,0.65,1.1924,300.0,4e7a6e8f2f2b4906b76a475f544639fc
+h2o-60,h2o,drf,0.3333,0.4545,0.3374,0.44,0.7857,0.359,0.525,3.53,65.6,97c3efdd17d648849e5da375be05cca9
+h2o-300,h2o,drf,0.3333,0.4545,0.3374,0.44,0.7857,0.359,0.525,3.53,297.4,bea4b3c1d392470098399a9401d36105
+h2o-900,h2o,drf,0.3333,0.4545,0.3374,0.44,0.7857,0.359,0.525,3.53,883.0,5c3532bc126f437fa312d47ffb93d933
+flaml-lgbm-300,flaml,lgbm,0.2667,0.4444,0.3203,0.36,0.9,0.346,0.5,2.6758,299.9,e6f9ae1aafdc40ab954fcde8d8d10d09
+reference-toujours_normale,reference,toujours_normale,0.0,0.0,0.2564,0.0,0.0,0.1818,0.375,8.6347,0.0,945895e693be4b7dad3e50b48bdcdaf6

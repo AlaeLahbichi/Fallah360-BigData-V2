@@ -1,0 +1,37 @@
+{
+  "cycle": 1,
+  "reference": {
+    "execution": "reference-moyenne",
+    "mae_validation": 23.178,
+    "mae_test": 28.705
+  },
+  "versions": {
+    "flaml": {
+      "version": "1",
+      "execution": "flaml-lgbm-300"
+    },
+    "h2o": {
+      "version": "2",
+      "execution": "h2o-300"
+    },
+    "ebm": {
+      "version": "3",
+      "execution": "ebm-0_interactions"
+    },
+    "reference": {
+      "version": "4",
+      "execution": "reference-moyenne"
+    }
+  },
+  "champion": {
+    "version": "1",
+    "execution": "flaml-lgbm-300",
+    "mae_validation": 22.464,
+    "mae_test": 28.816,
+    "bat_reference_test": false
+  },
+  "challenger": {
+    "version": "2",
+    "execution": "h2o-300"
+  }
+}

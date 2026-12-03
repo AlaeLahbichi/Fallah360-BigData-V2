@@ -1,0 +1,34 @@
+{
+  "cycle": 1,
+  "versions": {
+    "flaml": {
+      "version": "1",
+      "execution": "flaml-60"
+    },
+    "reference": {
+      "version": "2",
+      "execution": "reference-cumul_normale"
+    },
+    "ebm": {
+      "version": "3",
+      "execution": "ebm-0_interactions"
+    },
+    "h2o": {
+      "version": "5",
+      "execution": "h2o-10_modeles-300"
+    }
+  },
+  "champion": {
+    "version": "1",
+    "execution": "flaml-60",
+    "objectif_test_atteint": true
+  },
+  "challenger": {
+    "version": "2",
+    "execution": "reference-cumul_normale"
+  },
+  "m0": {
+    "version": "1",
+    "execution": "m0-markov_gamma"
+  }
+}

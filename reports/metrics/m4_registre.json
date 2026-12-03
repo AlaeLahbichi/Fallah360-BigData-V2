@@ -1,0 +1,37 @@
+{
+  "cycle": 1,
+  "reference": {
+    "execution": "reference-inchangee",
+    "mae_validation": 0.819,
+    "mae_test": 0.625
+  },
+  "versions": {
+    "h2o": {
+      "version": "1",
+      "execution": "h2o-10_modeles-300"
+    },
+    "flaml": {
+      "version": "2",
+      "execution": "flaml-lgbm-300"
+    },
+    "reference": {
+      "version": "3",
+      "execution": "reference-inchangee"
+    },
+    "ebm": {
+      "version": "4",
+      "execution": "ebm-5_interactions"
+    }
+  },
+  "champion": {
+    "version": "1",
+    "execution": "h2o-10_modeles-300",
+    "mae_validation": 0.681,
+    "mae_test": 0.499,
+    "bat_reference_test": true
+  },
+  "challenger": {
+    "version": "2",
+    "execution": "flaml-lgbm-300"
+  }
+}
