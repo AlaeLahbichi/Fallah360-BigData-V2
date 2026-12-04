@@ -1,0 +1,172 @@
+{"t": 0.0, "requetes": 3, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 0.7, "requetes": 6, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 1.2, "requetes": 9, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 1.8, "requetes": 12, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 2.4, "requetes": 15, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 2.9, "requetes": 18, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 3.6, "requetes": 21, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 4.2, "requetes": 24, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 4.8, "requetes": 27, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 5.4, "requetes": 30, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 6.0, "requetes": 33, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 6.5, "requetes": 36, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 7.0, "requetes": 39, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 7.5, "requetes": 42, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 8.1, "requetes": 45, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 8.6, "requetes": 48, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 9.2, "requetes": 51, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 9.7, "requetes": 54, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 10.3, "requetes": 57, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 11.5, "requetes": 60, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 12.0, "requetes": 63, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 12.5, "requetes": 66, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 13.1, "requetes": 69, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 13.7, "requetes": 72, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 14.9, "requetes": 75, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 15.5, "requetes": 78, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 16.1, "requetes": 81, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 16.7, "requetes": 84, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 17.4, "requetes": 87, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 18.0, "requetes": 90, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 18.6, "requetes": 93, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 19.2, "requetes": 96, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 20.2, "requetes": 99, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 20.8, "requetes": 102, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 21.4, "requetes": 105, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 22.2, "requetes": 108, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 22.8, "requetes": 111, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 23.6, "requetes": 114, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 24.3, "requetes": 117, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 24.9, "requetes": 120, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 25.6, "requetes": 123, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 26.1, "requetes": 126, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 26.7, "requetes": 129, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 27.4, "requetes": 132, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 28.0, "requetes": 135, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 28.8, "requetes": 138, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 29.5, "requetes": 141, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 30.2, "requetes": 144, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 30.9, "requetes": 147, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 31.6, "requetes": 150, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 32.2, "requetes": 153, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 33.0, "requetes": 156, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 34.0, "requetes": 159, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 34.8, "requetes": 162, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 35.4, "requetes": 165, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 36.1, "requetes": 168, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 36.7, "requetes": 171, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 37.3, "requetes": 174, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 37.9, "requetes": 177, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 38.9, "requetes": 180, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 39.6, "requetes": 183, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 40.3, "requetes": 186, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 41.1, "requetes": 189, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 41.8, "requetes": 192, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 42.5, "requetes": 195, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 43.3, "requetes": 198, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 44.2, "requetes": 201, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 45.0, "requetes": 204, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 45.9, "requetes": 207, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 46.6, "requetes": 210, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 47.2, "requetes": 213, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 47.8, "requetes": 216, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 48.6, "requetes": 219, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 49.2, "requetes": 222, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 49.8, "requetes": 225, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 50.3, "requetes": 228, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 50.9, "requetes": 231, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 51.4, "requetes": 234, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 52.0, "requetes": 237, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 52.6, "requetes": 240, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 53.1, "requetes": 243, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 53.9, "requetes": 246, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 54.5, "requetes": 249, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 55.0, "requetes": 252, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 55.6, "requetes": 255, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 56.1, "requetes": 258, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 56.7, "requetes": 261, "erreurs": 0, "versions_m4_vues": {"v1": 0.0}}
+{"t": 57.2, "requetes": 264, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 57.8, "requetes": 267, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 58.6, "requetes": 270, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 60.0, "requetes": 273, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 60.5, "requetes": 276, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 61.1, "requetes": 279, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 61.5, "requetes": 282, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 61.9, "requetes": 285, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 62.3, "requetes": 288, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 62.8, "requetes": 291, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 63.4, "requetes": 294, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 63.9, "requetes": 297, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 64.5, "requetes": 300, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 64.9, "requetes": 303, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 65.4, "requetes": 306, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 66.0, "requetes": 309, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 66.4, "requetes": 312, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 66.7, "requetes": 315, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 67.3, "requetes": 318, "erreurs": 0, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 67.8, "requetes": 321, "erreurs": 1, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 68.0, "requetes": 324, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 69.5, "requetes": 327, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 70.0, "requetes": 330, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 70.4, "requetes": 333, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 70.7, "requetes": 336, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 71.1, "requetes": 339, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 71.5, "requetes": 342, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 71.8, "requetes": 345, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 72.2, "requetes": 348, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 72.6, "requetes": 351, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 73.0, "requetes": 354, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 73.3, "requetes": 357, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 73.7, "requetes": 360, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 74.1, "requetes": 363, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 74.5, "requetes": 366, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 74.9, "requetes": 369, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 75.3, "requetes": 372, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 75.7, "requetes": 375, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 76.1, "requetes": 378, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 76.4, "requetes": 381, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 76.8, "requetes": 384, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 77.2, "requetes": 387, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 77.6, "requetes": 390, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 77.9, "requetes": 393, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 78.9, "requetes": 396, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 79.4, "requetes": 399, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 79.8, "requetes": 402, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 80.2, "requetes": 405, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 80.5, "requetes": 408, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 80.9, "requetes": 411, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 81.3, "requetes": 414, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 81.7, "requetes": 417, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 82.0, "requetes": 420, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 82.4, "requetes": 423, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 82.8, "requetes": 426, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 83.4, "requetes": 429, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 83.8, "requetes": 432, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 84.2, "requetes": 435, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 84.6, "requetes": 438, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 85.1, "requetes": 441, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 85.6, "requetes": 444, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 86.0, "requetes": 447, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 86.4, "requetes": 450, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 86.8, "requetes": 453, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 87.1, "requetes": 456, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 87.5, "requetes": 459, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 87.9, "requetes": 462, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 88.3, "requetes": 465, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 88.7, "requetes": 468, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 89.1, "requetes": 471, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 89.5, "requetes": 474, "erreurs": 2, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 89.9, "requetes": 477, "erreurs": 3, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 90.3, "requetes": 480, "erreurs": 4, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 90.5, "requetes": 483, "erreurs": 5, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 90.7, "requetes": 486, "erreurs": 7, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 101.2, "requetes": 489, "erreurs": 7, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 102.7, "requetes": 492, "erreurs": 7, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 104.0, "requetes": 495, "erreurs": 7, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 104.6, "requetes": 498, "erreurs": 7, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 105.2, "requetes": 501, "erreurs": 7, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 105.8, "requetes": 504, "erreurs": 7, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 106.3, "requetes": 507, "erreurs": 7, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 106.8, "requetes": 510, "erreurs": 7, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 107.4, "requetes": 513, "erreurs": 7, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}
+{"t": 108.0, "requetes": 516, "erreurs": 7, "versions_m4_vues": {"v1": 0.0, "v2": 57.2}}

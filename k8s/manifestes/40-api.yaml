@@ -1,0 +1,78 @@
+# Phase 8 · API de prévision : 2 copies, mise à jour sans coupure, sondes de santé sur /health.
+#   - startupProbe   : laisse jusqu'à 5 min au chargement des @champion (MLflow) et des tables de facteurs ;
+#   - readinessProbe : un pod ne reçoit des requêtes qu'une fois prêt ;
+#   - livenessProbe  : un pod qui ne répond plus est redémarré ;
+#   - RollingUpdate maxUnavailable 0 / maxSurge 1 : un nouveau pod prêt AVANT d'arrêter un ancien.
+#   - preStop (pause de 8 s) : un pod qui s'arrête finit d'abord de sortir du Service (aucune requête perdue).
+# Nouvelle image : src/flows/deployer.py (kubectl set image). Retour arrière : kubectl rollout undo.
+# http://localhost:18000/docs
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: fellah360
+  labels: {app: api}
+  annotations:
+    kubernetes.io/change-cause: "phase 8 : première mise en service"
+spec:
+  replicas: 2
+  revisionHistoryLimit: 10
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector: {matchLabels: {app: api}}
+  template:
+    metadata:
+      labels: {app: api}
+    spec:
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: api
+          image: fellah360-api:0.3
+          imagePullPolicy: IfNotPresent
+          envFrom: [{configMapRef: {name: fellah360-config}}]
+          env:
+            - {name: API_JWT_SECRET, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: API_JWT_SECRET}}}
+            - {name: API_MDP_AGRICULTEUR, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: API_MDP_AGRICULTEUR}}}
+            - {name: API_MDP_CONSEILLER, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: API_MDP_CONSEILLER}}}
+            - {name: API_MDP_ADMIN, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: API_MDP_ADMIN}}}
+            - {name: API_KEY_OPENROUTER, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: API_KEY_OPENROUTER, optional: true}}}
+          ports: [{containerPort: 8000}]
+          lifecycle:
+            # Phase 10 (recette) : sans cette pause, ~1 % des requêtes échouaient pendant une mise à jour
+            # (« connexion fermée sans réponse ») : le pod s'arrêtait avant d'être retiré du Service.
+            preStop: {exec: {command: ["sleep", "8"]}}
+          startupProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 200m, memory: 512Mi}
+            limits: {memory: 1536Mi}
+          volumeMounts:
+            - {name: donnees, mountPath: /app/data/processed, readOnly: true}
+            - {name: nasa, mountPath: /app/data/raw/nasa_power, readOnly: true}
+            - {name: nasa-tensift, mountPath: /app/data/raw/nasa_power_tensift, readOnly: true}
+      volumes:
+        - {name: donnees, hostPath: {path: /projet/data/processed, type: Directory}}
+        - {name: nasa, hostPath: {path: /projet/data/raw/nasa_power, type: Directory}}
+        - {name: nasa-tensift, hostPath: {path: /projet/data/raw/nasa_power_tensift, type: Directory}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: fellah360
+spec:
+  type: NodePort
+  selector: {app: api}
+  ports: [{port: 8000, targetPort: 8000, nodePort: 30800}]

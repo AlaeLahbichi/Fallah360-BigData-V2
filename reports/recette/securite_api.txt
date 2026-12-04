@@ -1,0 +1,28 @@
+### sans jeton
+{"detail":"jeton manquant : en-tête « Authorization: Bearer <jeton> » (POST /token)"}
+→ HTTP 401
+
+### jeton invalide
+{"detail":"jeton invalide"}
+→ HTTP 401
+
+### mauvais mot de passe
+{"detail":"identifiant ou mot de passe incorrect"}
+→ HTTP 401
+
+### date de décision invalide (13-45)
+{"erreur":"demande invalide","details":[{"champ":"date_decision","message":"Input should be '11-01', '12-01', '01-01', '02-01' or '03-01'","recu":"13-45"}]}
+→ HTTP 422
+
+### mois invalide (14)
+{"erreur":"demande invalide","details":[{"champ":"barrage","message":"Input should be 'abou_el_abbass_sebti', 'lalla_takerkoust', 'moulay_abderrahmane', 'sidi_m_ben_slimane' or 'yacoub_el_mansour'","recu":"ybt"},{"champ":"mois","message":"Input should be less than or equal to 12","recu":14}]}
+→ HTTP 422
+
+### station inconnue
+{"erreur":"demande invalide","details":[{"champ":"station","message":"Input should be 'agadir', 'ait_melloul', 'talaint' or 'ybt'","recu":"paris"}]}
+→ HTTP 422
+
+### requête valide (témoin)
+
+→ HTTP 200
+

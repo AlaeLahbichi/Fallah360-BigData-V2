@@ -1,0 +1,12 @@
+12:33:21.884 | INFO    | Flow run 'favorite-sawfish' - Beginning flow run 'favorite-sawfish' for flow 'predict_flow'
+12:33:21.888 | INFO    | Flow run 'favorite-sawfish' - View at http://127.0.0.1:4200/runs/flow-run/13d0fdc5-9074-410c-8bdb-c147feda446e
+12:33:24.520 | INFO    | Task run 'prevoir-249' - 8 alertes API, 4 stations, 5 barrages, 0 erreurs
+12:33:24.523 | INFO    | Task run 'prevoir-249' - Finished in state Completed()
+12:33:24.535 | INFO    | Task run 'alerter (Node-RED)-488' - événement alerte_saison (alerte) : Saison sèche prévue
+12:33:24.552 | INFO    | Task run 'alerter (Node-RED)-488' - événement alerte_saison (alerte) : Saison sèche prévue
+12:33:24.566 | INFO    | Task run 'alerter (Node-RED)-488' - événement alerte_saison (alerte) : Saison sèche prévue
+12:33:24.585 | INFO    | Task run 'alerter (Node-RED)-488' - événement alerte_saison (alerte) : Saison sèche prévue
+12:33:24.596 | INFO    | Task run 'alerter (Node-RED)-488' - événement previsions (info) : Prévisions du jour
+12:33:24.633 | INFO    | Task run 'alerter (Node-RED)-488' - Finished in state Completed()
+12:33:24.717 | INFO    | Flow run 'favorite-sawfish' - Finished in state Completed()
+alertes: ['secheresse:agadir', 'secheresse:ait_melloul', 'secheresse:talaint', 'secheresse:ybt'] erreurs: []

@@ -1,0 +1,61 @@
+# Phase 8 · Serveur MLflow du cluster (registre : alias @champion lus par l'API).
+# Même registre que celui de Docker Compose : base PostgreSQL et stockage MinIO du Mac (host.docker.internal).
+# Interface : http://localhost:15000
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+  namespace: fellah360
+  labels: {app: mlflow}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: mlflow}}
+  template:
+    metadata:
+      labels: {app: mlflow}
+    spec:
+      containers:
+        - name: mlflow
+          image: fellah360-mlflow:0.1
+          imagePullPolicy: IfNotPresent
+          envFrom: [{configMapRef: {name: fellah360-config}}]
+          env:
+            - {name: POSTGRES_USER, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: POSTGRES_USER}}}
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: POSTGRES_PASSWORD}}}
+            - {name: POSTGRES_DB, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: POSTGRES_DB}}}
+            - {name: AWS_ACCESS_KEY_ID, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: MINIO_ROOT_USER}}}
+            - {name: AWS_SECRET_ACCESS_KEY, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: MINIO_ROOT_PASSWORD}}}
+            # Exécuteur de jobs de MLflow 3 (évaluations GenAI, inutile ici) : une dizaine de processus de ~150 Mo
+            - {name: MLFLOW_SERVER_ENABLE_JOB_EXECUTION, value: "false"}
+          command: ["mlflow", "server"]
+          args:
+            - --host=0.0.0.0
+            - --port=5000
+            - --workers=1                       # chaque worker charge MLflow (~700 Mo)
+            - --backend-store-uri=postgresql://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(POSTGRES_HOTE)/$(POSTGRES_DB)
+            - --artifacts-destination=s3://mlflow-artifacts
+            - --serve-artifacts
+            - --allowed-hosts=mlflow,mlflow:5000,mlflow.fellah360,mlflow.fellah360:5000,localhost,localhost:15000,127.0.0.1:15000
+          ports: [{containerPort: 5000}]
+          readinessProbe:
+            httpGet: {path: /health, port: 5000, httpHeaders: [{name: Host, value: mlflow}]}  # --allowed-hosts
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 5000, httpHeaders: [{name: Host, value: mlflow}]}  # --allowed-hosts
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 100m, memory: 512Mi}
+            limits: {memory: 1536Mi}            # 1 Gi : OOMKilled au démarrage
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow
+  namespace: fellah360
+spec:
+  type: NodePort
+  selector: {app: mlflow}
+  ports: [{port: 5000, targetPort: 5000, nodePort: 30500}]

@@ -1,0 +1,2595 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Fellah360 · HydroTwin — API de prévision",
+    "description": "Prévisions des modèles champions M1 à M4 (registre MLflow, alias @champion). Obtenir un jeton avec POST /token, puis « Authorize » (Bearer).",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Sante",
+        "operationId": "sante_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Sante Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/token": {
+      "post": {
+        "tags": [
+          "authentification"
+        ],
+        "summary": "Jeton",
+        "operationId": "jeton_token_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Connexion"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Jeton"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stations": {
+      "get": {
+        "tags": [
+          "référentiel"
+        ],
+        "summary": "Stations",
+        "operationId": "stations_stations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Stations Stations Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/predict/saison": {
+      "post": {
+        "tags": [
+          "prévisions"
+        ],
+        "summary": "Predict Saison",
+        "operationId": "predict_saison_predict_saison_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeSaison"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseSaison"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/predict/debit": {
+      "post": {
+        "tags": [
+          "prévisions"
+        ],
+        "summary": "Predict Debit",
+        "operationId": "predict_debit_predict_debit_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeDebit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseDebit"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/predict/rendement": {
+      "post": {
+        "tags": [
+          "prévisions"
+        ],
+        "summary": "Predict Rendement",
+        "operationId": "predict_rendement_predict_rendement_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeRendement"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseRendement"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/predict/rendement/saison-en-cours": {
+      "post": {
+        "tags": [
+          "prévisions"
+        ],
+        "summary": "Predict Rendement En Cours",
+        "operationId": "predict_rendement_en_cours_predict_rendement_saison_en_cours_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeRendementEnCours"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseRendementEnCours"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/predict/saison/saison-en-cours": {
+      "post": {
+        "tags": [
+          "prévisions"
+        ],
+        "summary": "Predict Saison En Cours",
+        "operationId": "predict_saison_en_cours_predict_saison_saison_en_cours_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeSaisonEnCours"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseSaisonEnCours"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/predict/barrages/saison-en-cours": {
+      "post": {
+        "tags": [
+          "prévisions"
+        ],
+        "summary": "Predict Barrages En Cours",
+        "operationId": "predict_barrages_en_cours_predict_barrages_saison_en_cours_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeBarrageEnCours"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseBarrageEnCours"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/predict/barrages": {
+      "post": {
+        "tags": [
+          "prévisions"
+        ],
+        "summary": "Predict Barrages",
+        "operationId": "predict_barrages_predict_barrages_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeBarrage"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseBarrage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/alertes": {
+      "get": {
+        "tags": [
+          "alertes"
+        ],
+        "summary": "Alertes",
+        "operationId": "alertes_alertes_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Alerte"
+                  },
+                  "type": "array",
+                  "title": "Response Alertes Alertes Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/modeles": {
+      "get": {
+        "tags": [
+          "modèles"
+        ],
+        "summary": "Modeles",
+        "operationId": "modeles_modeles_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModeleCharge"
+                  },
+                  "type": "array",
+                  "title": "Response Modeles Modeles Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/modeles/recharger": {
+      "post": {
+        "tags": [
+          "modèles"
+        ],
+        "summary": "Recharger",
+        "operationId": "recharger_modeles_recharger_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModeleCharge"
+                  },
+                  "type": "array",
+                  "title": "Response Recharger Modeles Recharger Post"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/metriques": {
+      "get": {
+        "tags": [
+          "service"
+        ],
+        "summary": "Metriques",
+        "operationId": "metriques_metriques_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Metriques Metriques Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/assistant": {
+      "get": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Etat",
+        "description": "Questions guidées proposées à l'utilisateur, et LLM utilisés (dans l'ordre d'essai).",
+        "operationId": "etat_assistant_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "langue",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "fr",
+                "ar"
+              ],
+              "type": "string",
+              "default": "fr",
+              "title": "Langue"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtatAssistant"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "assistant"
+        ],
+        "summary": "Discuter",
+        "operationId": "discuter_assistant_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemandeAssistant"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReponseAssistant"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Action": {
+        "properties": {
+          "outil": {
+            "type": "string",
+            "title": "Outil",
+            "examples": [
+              "saison_en_cours"
+            ]
+          },
+          "parametres": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parametres",
+            "examples": [
+              {
+                "station": "agadir"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "outil"
+        ],
+        "title": "Action"
+      },
+      "Alerte": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "secheresse",
+              "crue",
+              "reserve_basse",
+              "porte_qualite"
+            ],
+            "title": "Type"
+          },
+          "niveau": {
+            "type": "string",
+            "enum": [
+              "info",
+              "attention",
+              "alerte"
+            ],
+            "title": "Niveau"
+          },
+          "modele": {
+            "type": "string",
+            "title": "Modele"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "niveau",
+          "modele",
+          "message"
+        ],
+        "title": "Alerte"
+      },
+      "ClimatEnCours": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "observe_jusqu_au": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observe Jusqu Au"
+          },
+          "pluie_observee_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pluie Observee Mm"
+          },
+          "pluie_normale_a_date_mm": {
+            "type": "number",
+            "title": "Pluie Normale A Date Mm"
+          },
+          "periodes": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PeriodePluie"
+            },
+            "propertyNames": {
+              "enum": [
+                "automne",
+                "hiver",
+                "printemps"
+              ]
+            },
+            "type": "object",
+            "title": "Periodes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "pluie_normale_a_date_mm",
+          "periodes"
+        ],
+        "title": "ClimatEnCours"
+      },
+      "ClimatProjection": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "observe_jusqu_au": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observe Jusqu Au",
+            "description": "Dernier jour de météo observée utilisé."
+          },
+          "pluie_observee_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pluie Observee Mm",
+            "description": "Pluie NASA POWER du 1er septembre à ce jour."
+          },
+          "pluie_normale_a_date_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pluie Normale A Date Mm",
+            "description": "Pluie NASA moyenne à la même date (saisons d'entraînement)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "source"
+        ],
+        "title": "ClimatProjection"
+      },
+      "Connexion": {
+        "properties": {
+          "utilisateur": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 1,
+            "title": "Utilisateur",
+            "examples": [
+              "agriculteur"
+            ]
+          },
+          "mot_de_passe": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Mot De Passe"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "utilisateur",
+          "mot_de_passe"
+        ],
+        "title": "Connexion"
+      },
+      "DemandeAssistant": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "type": "array",
+            "maxItems": 40,
+            "title": "Messages",
+            "description": "Conversation (le dernier message est la question)."
+          },
+          "action": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Action"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Question guidée : outil et paramètres déjà choisis."
+          },
+          "langue": {
+            "type": "string",
+            "enum": [
+              "fr",
+              "ar"
+            ],
+            "title": "Langue",
+            "default": "fr"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "DemandeAssistant"
+      },
+      "DemandeBarrage": {
+        "properties": {
+          "barrage": {
+            "type": "string",
+            "enum": [
+              "abou_el_abbass_sebti",
+              "lalla_takerkoust",
+              "moulay_abderrahmane",
+              "sidi_m_ben_slimane",
+              "yacoub_el_mansour"
+            ],
+            "title": "Barrage",
+            "examples": [
+              "lalla_takerkoust"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "Jour J : on prévoit la réserve à J+7.",
+            "examples": [
+              "2026-10-10"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "barrage",
+          "date"
+        ],
+        "title": "DemandeBarrage"
+      },
+      "DemandeBarrageEnCours": {
+        "properties": {
+          "barrage": {
+            "type": "string",
+            "enum": [
+              "abou_el_abbass_sebti",
+              "lalla_takerkoust",
+              "moulay_abderrahmane",
+              "sidi_m_ben_slimane",
+              "yacoub_el_mansour"
+            ],
+            "title": "Barrage",
+            "examples": [
+              "lalla_takerkoust"
+            ]
+          },
+          "mois": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Mois",
+            "description": "Mois de la saison 2026-2027 (9 = septembre 2026 … 8 = août 2027) : réserve prévue au dernier jour de ce mois.",
+            "examples": [
+              3
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "barrage",
+          "mois"
+        ],
+        "title": "DemandeBarrageEnCours"
+      },
+      "DemandeDebit": {
+        "properties": {
+          "station": {
+            "type": "string",
+            "enum": [
+              "ait_melloul",
+              "talaint"
+            ],
+            "title": "Station",
+            "examples": [
+              "ait_melloul"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "Jour J : on prévoit le débit de J+1.",
+            "examples": [
+              "2023-02-10"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "station",
+          "date"
+        ],
+        "title": "DemandeDebit"
+      },
+      "DemandeInfo": {
+        "properties": {
+          "outil": {
+            "type": "string",
+            "title": "Outil"
+          },
+          "parametres": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parametres",
+            "description": "Paramètres déjà connus."
+          },
+          "champ": {
+            "type": "string",
+            "title": "Champ",
+            "description": "Paramètre à fournir."
+          },
+          "genre": {
+            "type": "string",
+            "title": "Genre"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/Option"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "minimum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minimum"
+          },
+          "maximum": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maximum"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outil",
+          "parametres",
+          "champ",
+          "genre",
+          "question"
+        ],
+        "title": "DemandeInfo",
+        "description": "Ce qui manque pour lancer le modèle : le client affiche les choix et renvoie l'action complétée."
+      },
+      "DemandeRendement": {
+        "properties": {
+          "produit": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Produit",
+            "examples": [
+              "Blé tendre"
+            ]
+          },
+          "saison": {
+            "type": "integer",
+            "maximum": 2100.0,
+            "minimum": 2010.0,
+            "title": "Saison",
+            "description": "Année de début de la saison agricole.",
+            "examples": [
+              2021
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "produit",
+          "saison"
+        ],
+        "title": "DemandeRendement"
+      },
+      "DemandeRendementEnCours": {
+        "properties": {
+          "produit": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Produit",
+            "examples": [
+              "Blé tendre"
+            ]
+          },
+          "ecart_surface_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 300.0,
+                "minimum": -100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ecart Surface Pct",
+            "description": "Surface semée cette saison par rapport à d'habitude (%).",
+            "examples": [
+              0
+            ]
+          },
+          "ecart_n_1": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": -100.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ecart N 1",
+            "description": "Rendement de la saison passée par rapport à la moyenne (%), si connu.",
+            "examples": [
+              null
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "produit"
+        ],
+        "title": "DemandeRendementEnCours"
+      },
+      "DemandeSaison": {
+        "properties": {
+          "station": {
+            "type": "string",
+            "enum": [
+              "agadir",
+              "ait_melloul",
+              "talaint",
+              "ybt"
+            ],
+            "title": "Station",
+            "examples": [
+              "agadir"
+            ]
+          },
+          "saison": {
+            "type": "integer",
+            "maximum": 2100.0,
+            "minimum": 1967.0,
+            "title": "Saison",
+            "description": "Année de début de la saison (septembre).",
+            "examples": [
+              2022
+            ]
+          },
+          "date_decision": {
+            "type": "string",
+            "enum": [
+              "11-01",
+              "12-01",
+              "01-01",
+              "02-01",
+              "03-01"
+            ],
+            "title": "Date Decision",
+            "description": "Date de décision (mois-jour).",
+            "examples": [
+              "01-01"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "station",
+          "saison",
+          "date_decision"
+        ],
+        "title": "DemandeSaison"
+      },
+      "DemandeSaisonEnCours": {
+        "properties": {
+          "station": {
+            "type": "string",
+            "enum": [
+              "agadir",
+              "ait_melloul",
+              "talaint",
+              "ybt"
+            ],
+            "title": "Station",
+            "examples": [
+              "agadir"
+            ]
+          },
+          "date_decision": {
+            "type": "string",
+            "enum": [
+              "11-01",
+              "12-01",
+              "01-01",
+              "02-01",
+              "03-01"
+            ],
+            "title": "Date Decision",
+            "description": "Date de décision de la saison 2026-2027 (mois-jour).",
+            "examples": [
+              "02-01"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "station",
+          "date_decision"
+        ],
+        "title": "DemandeSaisonEnCours"
+      },
+      "EtalonnageM1": {
+        "properties": {
+          "facteur_sol_nasa": {
+            "type": "number",
+            "title": "Facteur Sol Nasa",
+            "description": "Pluie au sol ÷ pluie NASA (saisons d'entraînement)."
+          },
+          "seuil_jour_pluie_nasa_mm": {
+            "type": "number",
+            "title": "Seuil Jour Pluie Nasa Mm",
+            "description": "Seuil NASA qui redonne le nombre de jours de pluie au sol."
+          }
+        },
+        "type": "object",
+        "required": [
+          "facteur_sol_nasa",
+          "seuil_jour_pluie_nasa_mm"
+        ],
+        "title": "EtalonnageM1"
+      },
+      "EtatAssistant": {
+        "properties": {
+          "llm": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Llm"
+          },
+          "cle_configuree": {
+            "type": "boolean",
+            "title": "Cle Configuree"
+          },
+          "questions": {
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "type": "array",
+            "title": "Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "llm",
+          "cle_configuree",
+          "questions"
+        ],
+        "title": "EtatAssistant"
+      },
+      "Fiche": {
+        "properties": {
+          "outil": {
+            "type": "string",
+            "title": "Outil"
+          },
+          "modele": {
+            "type": "string",
+            "title": "Modele"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "titre": {
+            "type": "string",
+            "title": "Titre"
+          },
+          "sous_titre": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sous Titre"
+          },
+          "lignes": {
+            "items": {
+              "$ref": "#/components/schemas/Ligne"
+            },
+            "type": "array",
+            "title": "Lignes"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "lien": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lien",
+            "description": "Page de la plateforme qui détaille ce résultat."
+          }
+        },
+        "type": "object",
+        "required": [
+          "outil",
+          "modele",
+          "titre",
+          "lignes"
+        ],
+        "title": "Fiche",
+        "description": "Résultat d'un modèle mis en forme pour une petite carte (même rendu sur le web et le mobile)."
+      },
+      "Fourchette": {
+        "properties": {
+          "bas": {
+            "type": "number",
+            "title": "Bas"
+          },
+          "haut": {
+            "type": "number",
+            "title": "Haut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "bas",
+          "haut"
+        ],
+        "title": "Fourchette"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HypothesesRendement": {
+        "properties": {
+          "ecart_surface_pct": {
+            "type": "number",
+            "title": "Ecart Surface Pct"
+          },
+          "ecart_n_1": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ecart N 1"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ecart_surface_pct"
+        ],
+        "title": "HypothesesRendement"
+      },
+      "InfoModele": {
+        "properties": {
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "outil": {
+            "type": "string",
+            "title": "Outil"
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution"
+          },
+          "porte_qualite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Porte Qualite"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nom",
+          "version",
+          "outil"
+        ],
+        "title": "InfoModele"
+      },
+      "Jeton": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "const": "bearer",
+            "title": "Token Type",
+            "default": "bearer"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "agriculteur",
+              "conseiller",
+              "admin"
+            ],
+            "title": "Role"
+          },
+          "expire_dans_s": {
+            "type": "integer",
+            "title": "Expire Dans S"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "role",
+          "expire_dans_s"
+        ],
+        "title": "Jeton"
+      },
+      "Ligne": {
+        "properties": {
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "valeur": {
+            "type": "string",
+            "title": "Valeur"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "ton": {
+            "type": "string",
+            "title": "Ton",
+            "default": "neutre"
+          },
+          "part": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Part",
+            "description": "Barre de 0 à 1."
+          },
+          "segments": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/Segment"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Segments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "libelle",
+          "valeur"
+        ],
+        "title": "Ligne"
+      },
+      "Message": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "contenu": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Contenu"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "contenu"
+        ],
+        "title": "Message"
+      },
+      "ModeleCharge": {
+        "properties": {
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "outil": {
+            "type": "string",
+            "title": "Outil"
+          },
+          "execution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Execution"
+          },
+          "porte_qualite": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Porte Qualite"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service",
+            "description": "« python » (dans l'API) ou « scoreur H2O » (conteneur à part)."
+          },
+          "charge_le": {
+            "type": "string",
+            "title": "Charge Le"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nom",
+          "version",
+          "outil",
+          "service",
+          "charge_le"
+        ],
+        "title": "ModeleCharge"
+      },
+      "ObserveDebit": {
+        "properties": {
+          "debit_m3s": {
+            "type": "number",
+            "title": "Debit M3S"
+          },
+          "crue": {
+            "type": "string",
+            "title": "Crue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "debit_m3s",
+          "crue"
+        ],
+        "title": "ObserveDebit"
+      },
+      "ObserveRendement": {
+        "properties": {
+          "ecart_rendement_pct": {
+            "type": "number",
+            "title": "Ecart Rendement Pct"
+          },
+          "rendement_t_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rendement T Ha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ecart_rendement_pct"
+        ],
+        "title": "ObserveRendement"
+      },
+      "Option": {
+        "properties": {
+          "valeur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Valeur"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valeur",
+          "libelle"
+        ],
+        "title": "Option"
+      },
+      "PeriodePluie": {
+        "properties": {
+          "observe_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observe Mm",
+            "description": "Pluie NASA POWER déjà tombée sur la période."
+          },
+          "part_observee": {
+            "type": "number",
+            "title": "Part Observee",
+            "description": "Part des jours de la période déjà observés (0 à 1)."
+          },
+          "normale_mm": {
+            "type": "number",
+            "title": "Normale Mm",
+            "description": "Pluie d'une saison normale sur toute la période (médiane)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_observee",
+          "normale_mm"
+        ],
+        "title": "PeriodePluie"
+      },
+      "PointReserve": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "reserve_mm3": {
+            "type": "number",
+            "title": "Reserve Mm3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date",
+          "reserve_mm3"
+        ],
+        "title": "PointReserve"
+      },
+      "ProbabilitesSaison": {
+        "properties": {
+          "seche": {
+            "type": "number",
+            "title": "Seche"
+          },
+          "normale": {
+            "type": "number",
+            "title": "Normale"
+          },
+          "humide": {
+            "type": "number",
+            "title": "Humide"
+          }
+        },
+        "type": "object",
+        "required": [
+          "seche",
+          "normale",
+          "humide"
+        ],
+        "title": "ProbabilitesSaison"
+      },
+      "QuantilesDebit": {
+        "properties": {
+          "q10": {
+            "type": "number",
+            "title": "Q10"
+          },
+          "q50": {
+            "type": "number",
+            "title": "Q50"
+          },
+          "q90": {
+            "type": "number",
+            "title": "Q90"
+          }
+        },
+        "type": "object",
+        "required": [
+          "q10",
+          "q50",
+          "q90"
+        ],
+        "title": "QuantilesDebit"
+      },
+      "Question": {
+        "properties": {
+          "outil": {
+            "type": "string",
+            "title": "Outil"
+          },
+          "modele": {
+            "type": "string",
+            "title": "Modele"
+          },
+          "icone": {
+            "type": "string",
+            "title": "Icone"
+          },
+          "titre": {
+            "type": "string",
+            "title": "Titre"
+          },
+          "champs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Champs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outil",
+          "modele",
+          "icone",
+          "titre",
+          "champs"
+        ],
+        "title": "Question"
+      },
+      "ReponseAssistant": {
+        "properties": {
+          "texte": {
+            "type": "string",
+            "title": "Texte"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "llm",
+              "modele"
+            ],
+            "title": "Source",
+            "description": "« llm » : rédigé par le LLM ; « modele » : résumé écrit par le code (LLM indisponible)."
+          },
+          "llm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Llm"
+          },
+          "fiches": {
+            "items": {
+              "$ref": "#/components/schemas/Fiche"
+            },
+            "type": "array",
+            "title": "Fiches"
+          },
+          "demande": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DemandeInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          },
+          "duree_ms": {
+            "type": "number",
+            "title": "Duree Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "texte",
+          "source",
+          "duree_ms"
+        ],
+        "title": "ReponseAssistant"
+      },
+      "ReponseBarrage": {
+        "properties": {
+          "modele": {
+            "$ref": "#/components/schemas/InfoModele"
+          },
+          "barrage": {
+            "type": "string",
+            "title": "Barrage"
+          },
+          "groupe": {
+            "type": "string",
+            "title": "Groupe"
+          },
+          "capacite_mm3": {
+            "type": "number",
+            "title": "Capacite Mm3"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "date_prevue": {
+            "type": "string",
+            "format": "date",
+            "title": "Date Prevue"
+          },
+          "reserve_j_mm3": {
+            "type": "number",
+            "title": "Reserve J Mm3"
+          },
+          "reserve_j7_mm3": {
+            "type": "number",
+            "title": "Reserve J7 Mm3"
+          },
+          "fourchette_mm3": {
+            "$ref": "#/components/schemas/Fourchette"
+          },
+          "taux_remplissage_j7_pct": {
+            "type": "number",
+            "title": "Taux Remplissage J7 Pct"
+          },
+          "reserve_j7_observee_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserve J7 Observee Mm3"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modele",
+          "barrage",
+          "groupe",
+          "capacite_mm3",
+          "date",
+          "date_prevue",
+          "reserve_j_mm3",
+          "reserve_j7_mm3",
+          "fourchette_mm3",
+          "taux_remplissage_j7_pct"
+        ],
+        "title": "ReponseBarrage"
+      },
+      "ReponseBarrageEnCours": {
+        "properties": {
+          "modele": {
+            "$ref": "#/components/schemas/InfoModele"
+          },
+          "barrage": {
+            "type": "string",
+            "title": "Barrage"
+          },
+          "groupe": {
+            "type": "string",
+            "title": "Groupe"
+          },
+          "capacite_mm3": {
+            "type": "number",
+            "title": "Capacite Mm3"
+          },
+          "saison": {
+            "type": "integer",
+            "title": "Saison"
+          },
+          "mois": {
+            "type": "integer",
+            "title": "Mois"
+          },
+          "date_cible": {
+            "type": "string",
+            "format": "date",
+            "title": "Date Cible"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "Jour de la demande."
+          },
+          "etat": {
+            "type": "string",
+            "enum": [
+              "observe",
+              "projection"
+            ],
+            "title": "Etat"
+          },
+          "derniere_reserve": {
+            "$ref": "#/components/schemas/PointReserve",
+            "description": "Dernière réserve réelle publiée (data.gov.ma)."
+          },
+          "climat": {
+            "$ref": "#/components/schemas/ClimatProjection"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioBarrage"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          },
+          "avertissement": {
+            "type": "string",
+            "title": "Avertissement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modele",
+          "barrage",
+          "groupe",
+          "capacite_mm3",
+          "saison",
+          "mois",
+          "date_cible",
+          "date",
+          "etat",
+          "derniere_reserve",
+          "climat",
+          "scenarios",
+          "avertissement"
+        ],
+        "title": "ReponseBarrageEnCours"
+      },
+      "ReponseDebit": {
+        "properties": {
+          "modele": {
+            "$ref": "#/components/schemas/InfoModele"
+          },
+          "station": {
+            "type": "string",
+            "title": "Station"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "date_prevue": {
+            "type": "string",
+            "format": "date",
+            "title": "Date Prevue"
+          },
+          "crue_prevue": {
+            "type": "string",
+            "enum": [
+              "oui",
+              "non"
+            ],
+            "title": "Crue Prevue"
+          },
+          "probabilite_crue": {
+            "type": "number",
+            "title": "Probabilite Crue"
+          },
+          "debit_m3s": {
+            "$ref": "#/components/schemas/QuantilesDebit",
+            "description": "Débit de J+1 : médiane et fourchette 10 %–90 %."
+          },
+          "observe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObserveDebit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "modele",
+          "station",
+          "date",
+          "date_prevue",
+          "crue_prevue",
+          "probabilite_crue",
+          "debit_m3s"
+        ],
+        "title": "ReponseDebit"
+      },
+      "ReponseRendement": {
+        "properties": {
+          "modele": {
+            "$ref": "#/components/schemas/InfoModele"
+          },
+          "produit": {
+            "type": "string",
+            "title": "Produit"
+          },
+          "filiere": {
+            "type": "string",
+            "title": "Filiere"
+          },
+          "type_culture": {
+            "type": "string",
+            "title": "Type Culture"
+          },
+          "saison": {
+            "type": "integer",
+            "title": "Saison"
+          },
+          "ecart_rendement_pct": {
+            "type": "number",
+            "title": "Ecart Rendement Pct",
+            "description": "Écart prévu au rendement moyen du produit (points de %)."
+          },
+          "fourchette_pct": {
+            "$ref": "#/components/schemas/Fourchette"
+          },
+          "observe": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ObserveRendement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "modele",
+          "produit",
+          "filiere",
+          "type_culture",
+          "saison",
+          "ecart_rendement_pct",
+          "fourchette_pct"
+        ],
+        "title": "ReponseRendement"
+      },
+      "ReponseRendementEnCours": {
+        "properties": {
+          "modele": {
+            "$ref": "#/components/schemas/InfoModele"
+          },
+          "produit": {
+            "type": "string",
+            "title": "Produit"
+          },
+          "filiere": {
+            "type": "string",
+            "title": "Filiere"
+          },
+          "type_culture": {
+            "type": "string",
+            "title": "Type Culture"
+          },
+          "saison": {
+            "type": "integer",
+            "title": "Saison",
+            "description": "Saison en cours (année de début, septembre)."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "derniere_saison_connue": {
+            "type": "integer",
+            "title": "Derniere Saison Connue"
+          },
+          "rendement_moyen_t_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rendement Moyen T Ha"
+          },
+          "hypotheses": {
+            "$ref": "#/components/schemas/HypothesesRendement"
+          },
+          "climat": {
+            "$ref": "#/components/schemas/ClimatEnCours"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioRendement"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          },
+          "avertissement": {
+            "type": "string",
+            "title": "Avertissement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modele",
+          "produit",
+          "filiere",
+          "type_culture",
+          "saison",
+          "date",
+          "derniere_saison_connue",
+          "hypotheses",
+          "climat",
+          "scenarios",
+          "avertissement"
+        ],
+        "title": "ReponseRendementEnCours"
+      },
+      "ReponseSaison": {
+        "properties": {
+          "modele": {
+            "$ref": "#/components/schemas/InfoModele"
+          },
+          "station": {
+            "type": "string",
+            "title": "Station"
+          },
+          "saison": {
+            "type": "integer",
+            "title": "Saison"
+          },
+          "date_decision": {
+            "type": "string",
+            "title": "Date Decision"
+          },
+          "classe_prevue": {
+            "type": "string",
+            "enum": [
+              "seche",
+              "normale",
+              "humide"
+            ],
+            "title": "Classe Prevue"
+          },
+          "probabilites": {
+            "$ref": "#/components/schemas/ProbabilitesSaison"
+          },
+          "classe_observee": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classe Observee",
+            "description": "Connue pour les saisons passées."
+          }
+        },
+        "type": "object",
+        "required": [
+          "modele",
+          "station",
+          "saison",
+          "date_decision",
+          "classe_prevue",
+          "probabilites"
+        ],
+        "title": "ReponseSaison"
+      },
+      "ReponseSaisonEnCours": {
+        "properties": {
+          "modele": {
+            "$ref": "#/components/schemas/InfoModele"
+          },
+          "station": {
+            "type": "string",
+            "title": "Station"
+          },
+          "saison": {
+            "type": "integer",
+            "title": "Saison"
+          },
+          "date_decision": {
+            "type": "string",
+            "title": "Date Decision"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date",
+            "description": "Jour de la demande."
+          },
+          "etat": {
+            "type": "string",
+            "enum": [
+              "observe",
+              "projection"
+            ],
+            "title": "Etat"
+          },
+          "climat": {
+            "$ref": "#/components/schemas/ClimatProjection"
+          },
+          "etalonnage": {
+            "$ref": "#/components/schemas/EtalonnageM1"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioSaison"
+            },
+            "type": "array",
+            "title": "Scenarios"
+          },
+          "avertissement": {
+            "type": "string",
+            "title": "Avertissement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modele",
+          "station",
+          "saison",
+          "date_decision",
+          "date",
+          "etat",
+          "climat",
+          "etalonnage",
+          "scenarios",
+          "avertissement"
+        ],
+        "title": "ReponseSaisonEnCours"
+      },
+      "ScenarioBarrage": {
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "observe",
+              "seche",
+              "normale",
+              "humide"
+            ],
+            "title": "Scenario"
+          },
+          "annee_analogue": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annee Analogue"
+          },
+          "pluie_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pluie Mm",
+            "description": "Pluie NASA au barrage après la dernière réserve réelle."
+          },
+          "reserve_mm3": {
+            "type": "number",
+            "title": "Reserve Mm3"
+          },
+          "fourchette_mm3": {
+            "$ref": "#/components/schemas/Fourchette"
+          },
+          "taux_remplissage_pct": {
+            "type": "number",
+            "title": "Taux Remplissage Pct"
+          },
+          "trajectoire": {
+            "items": {
+              "$ref": "#/components/schemas/PointReserve"
+            },
+            "type": "array",
+            "title": "Trajectoire",
+            "description": "Réserve de 7 en 7 jours jusqu'à la date cible."
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario",
+          "reserve_mm3",
+          "fourchette_mm3",
+          "taux_remplissage_pct",
+          "trajectoire"
+        ],
+        "title": "ScenarioBarrage"
+      },
+      "ScenarioRendement": {
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "seche",
+              "normale",
+              "humide"
+            ],
+            "title": "Scenario"
+          },
+          "pluie_saison_mm": {
+            "type": "number",
+            "title": "Pluie Saison Mm",
+            "description": "Pluie NASA de septembre à mai retenue (observée + scénario)."
+          },
+          "ecart_rendement_pct": {
+            "type": "number",
+            "title": "Ecart Rendement Pct"
+          },
+          "fourchette_pct": {
+            "$ref": "#/components/schemas/Fourchette"
+          },
+          "rendement_t_ha": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rendement T Ha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario",
+          "pluie_saison_mm",
+          "ecart_rendement_pct",
+          "fourchette_pct"
+        ],
+        "title": "ScenarioRendement"
+      },
+      "ScenarioSaison": {
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "observe",
+              "seche",
+              "normale",
+              "humide"
+            ],
+            "title": "Scenario"
+          },
+          "annee_analogue": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annee Analogue",
+            "description": "Saison passée qui complète les jours à venir."
+          },
+          "cumul_nasa_mm": {
+            "type": "number",
+            "title": "Cumul Nasa Mm",
+            "description": "Pluie NASA du 1er septembre à la veille de la date de décision."
+          },
+          "classe_prevue": {
+            "type": "string",
+            "enum": [
+              "seche",
+              "normale",
+              "humide"
+            ],
+            "title": "Classe Prevue"
+          },
+          "probabilites": {
+            "$ref": "#/components/schemas/ProbabilitesSaison"
+          }
+        },
+        "type": "object",
+        "required": [
+          "scenario",
+          "cumul_nasa_mm",
+          "classe_prevue",
+          "probabilites"
+        ],
+        "title": "ScenarioSaison"
+      },
+      "Segment": {
+        "properties": {
+          "ton": {
+            "type": "string",
+            "title": "Ton"
+          },
+          "part": {
+            "type": "number",
+            "title": "Part"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ton",
+          "part",
+          "libelle"
+        ],
+        "title": "Segment"
+      },
+      "Suggestion": {
+        "properties": {
+          "outil": {
+            "type": "string",
+            "title": "Outil"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "parametres": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Parametres"
+          }
+        },
+        "type": "object",
+        "required": [
+          "outil",
+          "libelle"
+        ],
+        "title": "Suggestion"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Jeton obtenu par POST /token",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

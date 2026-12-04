@@ -1,0 +1,46 @@
+{
+  "duree_s": 108.6,
+  "requetes": 516,
+  "erreurs": 7,
+  "detail_erreurs": [
+    {
+      "t": 67.8,
+      "chemin": "/predict/barrages/saison-en-cours",
+      "erreur": "Remote end closed connection without response"
+    },
+    {
+      "t": 68.0,
+      "chemin": "/health",
+      "erreur": "Remote end closed connection without response"
+    },
+    {
+      "t": 89.9,
+      "chemin": "/modeles",
+      "erreur": "Remote end closed connection without response"
+    },
+    {
+      "t": 90.3,
+      "chemin": "/predict/barrages/saison-en-cours",
+      "erreur": "Remote end closed connection without response"
+    },
+    {
+      "t": 90.5,
+      "chemin": "/predict/barrages/saison-en-cours",
+      "erreur": "Remote end closed connection without response"
+    },
+    {
+      "t": 90.7,
+      "chemin": "/health",
+      "erreur": "Remote end closed connection without response"
+    },
+    {
+      "t": 90.7,
+      "chemin": "/modeles",
+      "erreur": "timed out"
+    }
+  ],
+  "versions_m4_vues_a_t": {
+    "v1": 0.0,
+    "v2": 57.2
+  }
+}

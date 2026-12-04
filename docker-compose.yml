@@ -1,5 +1,6 @@
-# Services de base du projet : base de données, stockage objet, serveur MLflow.
-# Lancer : docker compose up -d     Arrêter : docker compose down
+# Services du projet : base de données, stockage objet, serveur MLflow (make services) ;
+# phase 6 : API de prévision et scoreur H2O (make docker-api) ; phase 8 : alertes Node-RED, ntfy, Mailpit (make alertes).
+# Arrêter : docker compose down
 services:
   postgres:
     image: postgres:16
@@ -7,7 +8,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-    # Pas de port exposé : seul MLflow (dans Docker) s'y connecte. Évite le conflit avec un PostgreSQL local.
+    # Port 5433 du Mac seulement (127.0.0.1, pas 5432 : évite le conflit avec un PostgreSQL local) : MLflow dans
+    # Docker s'y connecte par le réseau interne ; le MLflow du cluster Kubernetes (phase 8) par host.docker.internal.
+    ports: ["127.0.0.1:5433:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
@@ -52,7 +55,77 @@ services:
       - --backend-store-uri=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       - --artifacts-destination=s3://mlflow-artifacts
       - --serve-artifacts
+      # Noms acceptés dans l'en-tête Host (protection DNS rebinding de MLflow 3) : le Mac, et « mlflow » pour
+      # les conteneurs du même réseau (API, scoreur H2O).
+      - --allowed-hosts=localhost,localhost:5000,127.0.0.1,127.0.0.1:5000,mlflow,mlflow:5000
     ports: ["5000:5000"]
+
+  # Phase 6 · Scoreur H2O : fait tourner les champions H2O (Java + H2O), pour que l'API reste légère.
+  # Réseau interne seulement (aucun port publié) : seule l'API l'appelle.
+  scoreur-h2o:
+    build: {context: ., dockerfile: docker/scoreur-h2o.Dockerfile}
+    image: fellah360-scoreur-h2o:0.1
+    depends_on: [mlflow]
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      H2O_MEMOIRE: 1G
+    expose: ["8001"]
+    restart: unless-stopped
+
+  # Phase 6 · API de prévision : http://localhost:8000/docs
+  # Charge les @champion depuis MLflow au démarrage ; tables de facteurs (DVC) en lecture seule.
+  api:
+    build: .
+    image: fellah360-api:0.1
+    depends_on:
+      mlflow: {condition: service_started}
+      scoreur-h2o: {condition: service_healthy}
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      SCOREUR_H2O_URL: http://scoreur-h2o:8001
+      API_JWT_SECRET: ${API_JWT_SECRET}
+      API_MDP_AGRICULTEUR: ${API_MDP_AGRICULTEUR}
+      API_MDP_CONSEILLER: ${API_MDP_CONSEILLER}
+      API_MDP_ADMIN: ${API_MDP_ADMIN}
+      # assistant (LLM via OpenRouter) : facultatif ; sans clé, l'assistant répond avec les modèles seuls
+      API_KEY_OPENROUTER: ${API_KEY_OPENROUTER:-}
+      ASSISTANT_MODELES: ${ASSISTANT_MODELES:-}
+    # historiques NASA POWER (années analogues de la saison 2026-2027, M1 et M4) : lecture seule aussi
+    volumes: ["./data/processed:/app/data/processed:ro", "./data/raw/nasa_power:/app/data/raw/nasa_power:ro",
+              "./data/raw/nasa_power_tensift:/app/data/raw/nasa_power_tensift:ro"]
+    ports: ["8000:8000"]
+    restart: unless-stopped
+
+  # --- Phase 8 · Alertes (make alertes) -------------------------------------------------------------------------
+  # Node-RED reçoit les événements des flows Prefect (POST http://localhost:1880/evenement) et les répartit :
+  # notification sur le téléphone (ntfy), e-mail (Mailpit) et tableau de bord (http://localhost:1880/tableau).
+  nodered:
+    image: nodered/node-red:4.1
+    environment:
+      TZ: Africa/Casablanca
+      NTFY_URL: http://ntfy:80
+      NTFY_TOPIC: fellah360
+      MAILPIT_URL: http://mailpit:8025/api/v1/send
+    volumes: ["./nodered:/data"]       # flows.json (versionné) ; Node-RED y écrit aussi ses fichiers internes
+    ports: ["1880:1880"]
+    depends_on: [ntfy, mailpit]
+    restart: unless-stopped
+
+  # Notifications sur le téléphone : serveur ntfy LOCAL (rien ne sort du Mac). Application ntfy sur le téléphone,
+  # abonnement « fellah360 » au serveur http://127.0.0.1:8090 (câble USB + adb reverse tcp:8090 tcp:8090).
+  ntfy:
+    image: binwiederhier/ntfy:v2.14.0
+    command: serve
+    environment:
+      NTFY_BASE_URL: http://localhost:8090
+    ports: ["8090:80"]
+    restart: unless-stopped
+
+  # E-mails : Mailpit capture les messages en local (aucun envoi réel) ; boîte de réception http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["8025:8025"]
+    restart: unless-stopped
 
 volumes:
   pgdata:

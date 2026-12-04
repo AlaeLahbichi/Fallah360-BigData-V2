@@ -1,0 +1,119 @@
+{
+  "modele": "m2_debit",
+  "cycle": 1,
+  "date": "2026-12-04 13:18 UTC",
+  "regles": {
+    "jeu_audit": "test",
+    "seuil_equite": 0.15,
+    "effectif_min_groupe": 5,
+    "couverture_cible": 0.8,
+    "tolerance_couverture": 0.1,
+    "tolerance_probabilite": 0.1
+  },
+  "champion_avant": "1",
+  "challenger": "5",
+  "decision": "v5 refusée, @champion reste v1",
+  "champion_apres": "1",
+  "versions": {
+    "5": {
+      "execution": "h2o-300",
+      "outil": "h2o",
+      "statut": "échec : pas meilleur que @champion ; couverture 0.99 hors 0.8 ± 0.1",
+      "pr_auc_crue_validation": 0.7413,
+      "meilleur": false,
+      "equite": {
+        "mesurable": false,
+        "ok": true,
+        "ecart": null,
+        "par_groupe": {
+          "ait_melloul": 0.667,
+          "talaint": 0.0
+        },
+        "effectifs": {
+          "ait_melloul": 6,
+          "talaint": 1
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.992,
+        "ok": false
+      }
+    },
+    "6": {
+      "execution": "flaml-300",
+      "outil": "flaml",
+      "statut": "échec : pas meilleur que @champion ; couverture 0.99 hors 0.8 ± 0.1",
+      "pr_auc_crue_validation": 0.7196,
+      "meilleur": false,
+      "equite": {
+        "mesurable": false,
+        "ok": true,
+        "ecart": null,
+        "par_groupe": {
+          "ait_melloul": 0.667,
+          "talaint": 0.0
+        },
+        "effectifs": {
+          "ait_melloul": 6,
+          "talaint": 1
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.992,
+        "ok": false
+      }
+    },
+    "7": {
+      "execution": "ebm-0_interactions",
+      "outil": "ebm",
+      "statut": "échec : pas meilleur que @champion ; couverture 0.99 hors 0.8 ± 0.1",
+      "pr_auc_crue_validation": 0.691,
+      "meilleur": false,
+      "equite": {
+        "mesurable": false,
+        "ok": true,
+        "ecart": null,
+        "par_groupe": {
+          "ait_melloul": 0.667,
+          "talaint": 0.0
+        },
+        "effectifs": {
+          "ait_melloul": 6,
+          "talaint": 1
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.992,
+        "ok": false
+      }
+    },
+    "8": {
+      "execution": "reference-persistance",
+      "outil": "reference",
+      "statut": "échec : pas meilleur que @champion ; couverture 0.99 hors 0.8 ± 0.1",
+      "pr_auc_crue_validation": 0.3826,
+      "meilleur": false,
+      "equite": {
+        "mesurable": false,
+        "ok": true,
+        "ecart": null,
+        "par_groupe": {
+          "ait_melloul": 0.667,
+          "talaint": 0.0
+        },
+        "effectifs": {
+          "ait_melloul": 6,
+          "talaint": 1
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.992,
+        "ok": false
+      }
+    }
+  }
+}

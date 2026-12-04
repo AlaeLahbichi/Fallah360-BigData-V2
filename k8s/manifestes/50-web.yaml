@@ -1,0 +1,45 @@
+# Phase 8 · Plateforme web (Next.js) : http://localhost:13000 ; appelle l'API du cluster (http://api:8000).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: fellah360
+  labels: {app: web}
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxUnavailable: 0, maxSurge: 1}
+  selector: {matchLabels: {app: web}}
+  template:
+    metadata:
+      labels: {app: web}
+    spec:
+      containers:
+        - name: web
+          image: fellah360-web:0.2
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: API_URL, valueFrom: {configMapKeyRef: {name: fellah360-config, key: API_URL}}}
+          ports: [{containerPort: 3000}]
+          readinessProbe:
+            httpGet: {path: /connexion, port: 3000}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /connexion, port: 3000}
+            initialDelaySeconds: 20
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: fellah360
+spec:
+  type: NodePort
+  selector: {app: web}
+  ports: [{port: 3000, targetPort: 3000, nodePort: 30300}]

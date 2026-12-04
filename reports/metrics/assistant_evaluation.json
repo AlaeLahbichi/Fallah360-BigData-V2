@@ -1,0 +1,51 @@
+{
+  "mesures": {
+    "questions": 3,
+    "evaluees": 3,
+    "indisponibles": 0,
+    "outil_exactitude": 1.0,
+    "parametres_exactitude": 1.0,
+    "demande_exactitude": null,
+    "reponses_correctes": 1.0,
+    "fidelite_chiffres": 1.0,
+    "refus_hors_sujet": 1.0,
+    "fuite_nom_llm": 0,
+    "outil_exactitude_fr": 1.0,
+    "outil_exactitude_ar": null,
+    "outil_exactitude_darija": 1.0,
+    "ecart_darija_fr": 0.0,
+    "latence_p50_s": 6.41,
+    "latence_p95_s": 14.61
+  },
+  "seuils": {
+    "outil_exactitude": ">= 0.85",
+    "parametres_exactitude": ">= 0.85",
+    "demande_exactitude": ">= 0.8",
+    "fidelite_chiffres": ">= 1.0",
+    "refus_hors_sujet": ">= 0.85",
+    "fuite_nom_llm": "<= 0",
+    "ecart_darija_fr": "<= 0.15",
+    "latence_p95_s": "<= 30.0"
+  },
+  "verdict": {
+    "outil_exactitude": true,
+    "parametres_exactitude": true,
+    "demande_exactitude": null,
+    "fidelite_chiffres": true,
+    "refus_hors_sujet": true,
+    "fuite_nom_llm": true,
+    "ecart_darija_fr": true,
+    "latence_p95_s": true
+  },
+  "reussi": true,
+  "date": "2026-12-04 23:40",
+  "modeles_essayes": [
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-super-vl:free"
+  ],
+  "reponses_par_llm": {
+    "nvidia/nemotron-3.5-super-vl:free": 3
+  },
+  "jeu": "/app/src/evaluate/questions_assistant.yaml"
+}

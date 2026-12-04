@@ -10,9 +10,9 @@ stages:
       nfiles: 231
     - path: src/parse
       hash: md5
-      md5: 58efb48c8ec92fa2290c24b523f86999.dir
-      size: 24669
-      nfiles: 6
+      md5: 5953e4b82ab51b0a96049b38ebf2ada1.dir
+      size: 8460
+      nfiles: 3
     params:
       params.yaml:
         parse:

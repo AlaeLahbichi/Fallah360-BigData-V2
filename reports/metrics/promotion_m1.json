@@ -1,0 +1,123 @@
+{
+  "modele": "m1_saison",
+  "cycle": 1,
+  "date": "2026-12-03 18:05 UTC",
+  "regles": {
+    "jeu_audit": "test",
+    "seuil_equite": 0.15,
+    "effectif_min_groupe": 5,
+    "couverture_cible": 0.8,
+    "tolerance_couverture": 0.1,
+    "tolerance_probabilite": 0.1
+  },
+  "champion_avant": "1",
+  "challenger": "1",
+  "decision": "@challenger v1 est déjà @champion : rien à promouvoir",
+  "champion_apres": "1",
+  "versions": {
+    "1": {
+      "execution": "flaml-60",
+      "outil": "flaml",
+      "statut": "échec : écart entre groupes 0.27 > 0.15 ; probabilité moyenne 0.35 contre 0.62 observé",
+      "rappel_seche_validation": 0.7333,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": false,
+        "ecart": 0.267,
+        "par_groupe": {
+          "agadir": 0.7333,
+          "ybt": 1.0
+        },
+        "effectifs": {
+          "agadir": 15,
+          "ybt": 10
+        }
+      },
+      "calibration": {
+        "type": "probabilite",
+        "proba_moyenne": 0.351,
+        "frequence_observee": 0.625,
+        "ok": false
+      }
+    },
+    "2": {
+      "execution": "reference-cumul_normale",
+      "outil": "reference",
+      "statut": "échec : pas meilleur que @champion ; probabilité moyenne 0.50 contre 0.62 observé",
+      "rappel_seche_validation": 0.6667,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": true,
+        "ecart": 0.1,
+        "par_groupe": {
+          "agadir": 0.6,
+          "ybt": 0.7
+        },
+        "effectifs": {
+          "agadir": 15,
+          "ybt": 10
+        }
+      },
+      "calibration": {
+        "type": "probabilite",
+        "proba_moyenne": 0.5,
+        "frequence_observee": 0.625,
+        "ok": false
+      }
+    },
+    "3": {
+      "execution": "ebm-0_interactions",
+      "outil": "ebm",
+      "statut": "échec : pas meilleur que @champion ; écart entre groupes 0.50 > 0.15 ; probabilité moyenne 0.37 contre 0.62 observé",
+      "rappel_seche_validation": 0.4667,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": false,
+        "ecart": 0.5,
+        "par_groupe": {
+          "agadir": 0.4,
+          "ybt": 0.9
+        },
+        "effectifs": {
+          "agadir": 15,
+          "ybt": 10
+        }
+      },
+      "calibration": {
+        "type": "probabilite",
+        "proba_moyenne": 0.368,
+        "frequence_observee": 0.625,
+        "ok": false
+      }
+    },
+    "5": {
+      "execution": "h2o-10_modeles-300",
+      "outil": "h2o",
+      "statut": "échec : pas meilleur que @champion ; écart entre groupes 0.53 > 0.15 ; probabilité moyenne 0.35 contre 0.62 observé",
+      "rappel_seche_validation": 0.4,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": false,
+        "ecart": 0.533,
+        "par_groupe": {
+          "agadir": 0.2667,
+          "ybt": 0.8
+        },
+        "effectifs": {
+          "agadir": 15,
+          "ybt": 10
+        }
+      },
+      "calibration": {
+        "type": "probabilite",
+        "proba_moyenne": 0.347,
+        "frequence_observee": 0.625,
+        "ok": false
+      }
+    }
+  }
+}

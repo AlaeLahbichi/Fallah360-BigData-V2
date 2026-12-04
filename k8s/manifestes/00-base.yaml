@@ -1,0 +1,27 @@
+# Phase 8 · Espace de noms et configuration commune (sans secret : voir k8s/creer-secret.sh).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fellah360
+  labels: {app.kubernetes.io/part-of: fellah360}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fellah360-config
+  namespace: fellah360
+data:
+  # Services du cluster (DNS interne)
+  MLFLOW_TRACKING_URI: http://mlflow:5000
+  SCOREUR_H2O_URL: http://scoreur-h2o:8001
+  API_URL: http://api:8000                       # vu par le serveur Next.js (pod web)
+  # Restent dans Docker Compose sur le Mac (registre MLflow : base PostgreSQL et stockage MinIO)
+  POSTGRES_HOTE: host.docker.internal:5433
+  MLFLOW_S3_ENDPOINT_URL: http://host.docker.internal:9000
+  # API : tables de facteurs (DVC) et historiques NASA POWER montés depuis le dossier du projet
+  API_DONNEES: /app/data/processed
+  API_DONNEES_BRUTES: /app/data/raw
+  MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR: "false"
+  MLFLOW_DISABLE_AGENT_HINT: "1"
+  # Prefect : adresse de l'API vue par le NAVIGATEUR (port du Mac relié au NodePort 30420)
+  PREFECT_UI_API_URL: http://localhost:4200/api

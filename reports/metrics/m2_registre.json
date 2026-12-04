@@ -7,31 +7,31 @@
   },
   "versions": {
     "h2o": {
-      "version": "1",
+      "version": "5",
       "execution": "h2o-300"
     },
     "flaml": {
-      "version": "2",
+      "version": "6",
       "execution": "flaml-300"
     },
     "ebm": {
-      "version": "3",
+      "version": "7",
       "execution": "ebm-0_interactions"
     },
     "reference": {
-      "version": "4",
+      "version": "8",
       "execution": "reference-persistance"
     }
   },
   "champion": {
-    "version": "1",
+    "version": "5",
     "execution": "h2o-300",
     "pr_auc_crue_validation": 0.7413,
     "pr_auc_crue_test": 0.5521,
     "bat_reference_test": true
   },
   "challenger": {
-    "version": "2",
+    "version": "6",
     "execution": "flaml-300"
   }
 }

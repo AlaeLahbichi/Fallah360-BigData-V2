@@ -18,6 +18,7 @@ orange/orange_M*/modeles/
 
 # Journaux d'entraînement (volumineux, recréés à chaque exécution)
 reports/logs/
+reports/latence/
 
 # MLflow / H2O en local
 mlruns/
@@ -30,3 +31,14 @@ graphify-out/
 .idea/
 .vscode/
 node_modules/
+
+# Phase 8 · Automatisation : fichiers déposés, résultats des flows (recréés), état local de la surveillance
+data/depot/
+reports/previsions/
+reports/simulations/
+reports/surveillance/*
+!reports/surveillance/reference_*.json
+# Node-RED : seul flows.json est versionné (la clé des identifiants est dans .config.runtime.json)
+nodered/*
+!nodered/flows.json
+!nodered/.gitkeep

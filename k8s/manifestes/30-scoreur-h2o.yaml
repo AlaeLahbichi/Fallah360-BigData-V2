@@ -1,0 +1,44 @@
+# Phase 8 · Scoreur H2O (Java + H2O) : fait tourner les champions H2O pour l'API. Service interne seulement.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scoreur-h2o
+  namespace: fellah360
+  labels: {app: scoreur-h2o}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: scoreur-h2o}}
+  template:
+    metadata:
+      labels: {app: scoreur-h2o}
+    spec:
+      containers:
+        - name: scoreur-h2o
+          image: fellah360-scoreur-h2o:0.1
+          imagePullPolicy: IfNotPresent
+          envFrom: [{configMapRef: {name: fellah360-config}}]
+          env: [{name: H2O_MEMOIRE, value: 768M}]
+          ports: [{containerPort: 8001}]
+          startupProbe:                      # Java + H2O + champions : jusqu'à 5 minutes au premier démarrage
+            httpGet: {path: /health, port: 8001}
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /health, port: 8001}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8001}
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 200m, memory: 768Mi}
+            limits: {memory: 1536Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scoreur-h2o
+  namespace: fellah360
+spec:
+  selector: {app: scoreur-h2o}
+  ports: [{port: 8001, targetPort: 8001}]

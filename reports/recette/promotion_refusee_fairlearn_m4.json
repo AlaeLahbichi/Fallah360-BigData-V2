@@ -1,0 +1,119 @@
+{
+  "modele": "m4_barrages",
+  "cycle": 1,
+  "date": "2026-12-04 12:25 UTC",
+  "regles": {
+    "jeu_audit": "test",
+    "seuil_equite": 0.15,
+    "effectif_min_groupe": 5,
+    "couverture_cible": 0.8,
+    "tolerance_couverture": 0.1,
+    "tolerance_probabilite": 0.1
+  },
+  "champion_avant": "1",
+  "challenger": "2",
+  "decision": "v2 refusée, @champion reste v1",
+  "champion_apres": "1",
+  "versions": {
+    "1": {
+      "execution": "h2o-10_modeles-300",
+      "outil": "h2o",
+      "statut": "échec : écart entre groupes 0.41 > 0.15",
+      "mae_validation": 0.6809,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": false,
+        "ecart": 0.405,
+        "par_groupe": {
+          "grand": 0.0134,
+          "petit": 0.0088
+        },
+        "effectifs": {
+          "grand": 72,
+          "petit": 48
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.717,
+        "ok": true
+      }
+    },
+    "2": {
+      "execution": "flaml-lgbm-300",
+      "outil": "flaml",
+      "statut": "échec : pas meilleur que @champion ; écart entre groupes 0.36 > 0.15",
+      "mae_validation": 0.718,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": false,
+        "ecart": 0.357,
+        "par_groupe": {
+          "grand": 0.0127,
+          "petit": 0.0087
+        },
+        "effectifs": {
+          "grand": 72,
+          "petit": 48
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.792,
+        "ok": true
+      }
+    },
+    "3": {
+      "execution": "reference-inchangee",
+      "outil": "reference",
+      "statut": "échec : pas meilleur que @champion ; écart entre groupes 0.82 > 0.15 ; couverture 0.64 hors 0.8 ± 0.1",
+      "mae_validation": 0.8193,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": false,
+        "ecart": 0.825,
+        "par_groupe": {
+          "grand": 0.0178,
+          "petit": 0.0068
+        },
+        "effectifs": {
+          "grand": 72,
+          "petit": 48
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.642,
+        "ok": false
+      }
+    },
+    "4": {
+      "execution": "ebm-5_interactions",
+      "outil": "ebm",
+      "statut": "échec : pas meilleur que @champion ; écart entre groupes 0.71 > 0.15 ; couverture 0.93 hors 0.8 ± 0.1",
+      "mae_validation": 0.9952,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": false,
+        "ecart": 0.711,
+        "par_groupe": {
+          "grand": 0.0114,
+          "petit": 0.0227
+        },
+        "effectifs": {
+          "grand": 72,
+          "petit": 48
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.933,
+        "ok": false
+      }
+    }
+  }
+}

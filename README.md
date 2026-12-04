@@ -47,6 +47,8 @@ Les identifiants MinIO de DVC se règlent une fois, sans passer par Git :
 | MLflow | http://localhost:5000 | Suivi des expériences et registre des modèles |
 | Console MinIO | http://localhost:9001 | Stockage des données DVC (`dvc`) et des artefacts MLflow (`mlflow-artifacts`) |
 | PostgreSQL | interne à Docker | Base de MLflow (pas de port exposé) |
+| API de prévision | http://localhost:8000/docs | FastAPI, champions M1 à M4 (`make docker-api`) |
+| Scoreur H2O | interne à Docker | Fait tourner les champions H2O pour l'API (pas de port exposé) |
 
 Les images officielles MinIO ne sont plus publiées librement : le projet utilise `pgsty/minio`,
 une version communautaire maintenue du même serveur, compatible S3.
@@ -54,7 +56,7 @@ une version communautaire maintenue du même serveur, compatible S3.
 ## Commandes utiles
 
 `make help` liste tout : `setup`, `lock` (refiger après une modification de `requirements.in`),
-`services`, `services-down`, `data`, `test`, `lint`.
+`services`, `services-down`, `data`, `test`, `lint`, `docker-api`, `api-verifier`, `charge`.
 
 ## Structure
 
@@ -129,6 +131,137 @@ Prévision faite à 5 dates de décision : 1er novembre, 1er décembre, 1er janv
 L'AutoML doit dépasser 0,64 et atteindre 0,75. Détails : `reports/metrics/m1_reference.json` (`dvc metrics show`).
 
 Pour l'instant, seules les stations longues ont assez de saisons pour des terciles fiables (8 au minimum).
+
+## API de prévision (phase 6)
+
+FastAPI sert le `@champion` de chaque modèle (registre MLflow), chargé une fois au démarrage. Chaque réponse indique
+le modèle et la version utilisés.
+
+```bash
+make docker-api          # images + conteneurs (MLflow doit tourner : make services) → http://localhost:8000/docs
+make api-verifier        # l'API rend les mêmes prévisions qu'à l'entraînement (predictions.csv des champions)
+make charge              # test de charge Locust, 50 utilisateurs pendant 1 minute
+make openapi             # contrat api/openapi.json (clients web et mobile)
+```
+
+Sans Docker : `make scoreur-h2o` dans un terminal, `make api` dans un autre.
+
+| Point d'accès | Rôle | Contenu |
+|---|---|---|
+| `GET /health` | public | état de l'API, modèles et données chargés |
+| `POST /token` | public | `{"utilisateur", "mot_de_passe"}` → jeton JWT (60 min) |
+| `POST /predict/saison` | tous | M1 : saison sèche / normale / humide |
+| `POST /predict/debit` | tous | M2 : débit de J+1 (fourchette 10–90 %) et risque de crue |
+| `POST /predict/rendement` | tous | M3 : écart de rendement d'une culture |
+| `POST /predict/barrages` | tous | M4 : réserve d'un barrage à J+7 |
+| `GET /stations`, `GET /alertes` | tous | valeurs acceptées et périodes ; alertes sur les dernières données |
+| `GET /modeles` | conseiller, admin | champions servis |
+| `POST /modeles/recharger`, `GET /metriques` | admin | recharger après une promotion ; latence p50 / p95 |
+
+- **Sécurité** : 3 comptes de démonstration (`agriculteur`, `conseiller`, `admin`), mots de passe et clé de
+  signature dans `.env` (`API_MDP_*`, `API_JWT_SECRET`). Sans jeton : 401 ; rôle insuffisant : 403.
+- **Validation** : schémas Pydantic. Une station inconnue, une date invalide ou un champ en trop renvoie 422 avec le
+  champ en cause ; une date sans données renvoie 422 avec la période disponible.
+- **H2O hors de l'image de l'API** : depuis H2O 3.46.0.12, l'export MOJO / POJO est réservé à l'offre payante.
+  Les champions H2O (M2, M4) tournent donc dans le conteneur `scoreur-h2o` (Java + H2O, modèle binaire de
+  l'entraînement). L'image de l'API ne contient ni Java ni H2O. `make api-verifier` montre que les prévisions sont
+  identiques à celles de l'entraînement.
+- **Images** : `fellah360-api:0.1` (911 Mo, sans Java) et `fellah360-scoreur-h2o:0.1` (939 Mo). Les dépendances
+  sont installées d'abord et le code ensuite, pour le cache Docker. Les versions sont figées dans
+  `requirements-api.txt` et `requirements-scoreur.txt`, les mêmes qu'à l'entraînement.
+- **Intégration continue** : `.github/workflows/ci.yml` (ruff, pytest, contrat OpenAPI, construction des 2 images).
+
+**Latence mesurée** (Locust : 50 utilisateurs, 1 minute, API dans Docker sur un Mac, 3 décembre 2026) :
+**p95 = 120 ms** sur 2 292 requêtes, 0 échec (objectif < 300 ms).
+
+| Point d'accès | p50 | p95 |
+|---|---|---|
+| `/predict/saison` (M1, FLAML) | 14 ms | 77 ms |
+| `/predict/debit` (M2, H2O) | 42 ms | 120 ms |
+| `/predict/rendement` (M3, FLAML) | 12 ms | 56 ms |
+| `/predict/barrages` (M4, H2O) | 32 ms | 95 ms |
+| `/alertes` (11 prévisions, 3 modèles) | 100 ms | 240 ms |
+
+## Assistant IA (web et mobile)
+
+Un bouton **Assistant IA**, en bas de chaque écran du site et de l'application, ouvre une conversation avec les
+modèles. **Le LLM ne calcule aucun chiffre** : il comprend la question, appelle M1 à M4 par l'API (les mêmes
+fonctions et la même validation que `/predict/*`), puis explique le résultat en mots simples.
+
+- **Questions guidées** : 8 questions prêtes (saison en cours, crue demain, réserve d'un barrage, rendement d'une
+  culture, alertes, saison passée, campagne passée, réserve à J+7). Ce qui manque est demandé un champ à la fois,
+  en boutons : station, barrage, culture (recherche parmi les 100 produits), date ou année (calendrier).
+- **Autre question** : texte libre en français, en arabe ou en darija. Le LLM extrait ce qu'il trouve dans la
+  phrase (« crue à Talaint » → station) ; la plateforme demande le reste en boutons. Les noms lisibles sont
+  ramenés aux clés de l'API (« Aït-Melloul » → `ait_melloul`, « le blé » → Blé dur ou Blé tendre).
+- **Réponse** : un texte court, une fiche (classes sèche / normale / humide, probabilité de crue, remplissage du
+  barrage, fourchette 10–90 %) et un lien vers la page détaillée, puis des questions de suite. Le nom du LLM
+  n'est jamais affiché.
+- **Sans LLM** (clé absente, quota épuisé) : les questions guidées marchent toujours, le texte est alors écrit par
+  le code à partir du résultat du modèle (« Résumé automatique »).
+
+| Réglage (`.env`) | Rôle |
+|---|---|
+| `API_KEY_OPENROUTER` | clé OpenRouter (jamais commitée ; secret Kubernetes `fellah360-secrets`) |
+| `ASSISTANT_MODELES` | modèles essayés dans l'ordre, séparés par des virgules. Par défaut : `google/gemma-4-31b-it:free`, puis `google/gemma-4-26b-a4b-it:free`, puis `nvidia/nemotron-3.5-super-vl:free` (l'offre gratuite de Gemma est souvent saturée) |
+| `ASSISTANT_DELAI_S` | temps maximal par modèle (45 s par défaut) |
+
+| Point d'accès | Rôle | Contenu |
+|---|---|---|
+| `GET /assistant` | tous | questions guidées et leurs modèles |
+| `POST /assistant` | tous | `{"messages": [...]}` (texte libre) ou `{"action": {"outil", "parametres"}}` (question guidée) → texte, fiches, information manquante (`demande`), suggestions |
+
+Code : `api/assistant.py`, `web/src/components/assistant.tsx`, `mobile/lib/ecrans/assistant.dart`. Tests :
+`tests/test_assistant.py` (LLM simulé, aucune clé, tourne dans la CI). Évaluation du LLM : voir plus bas.
+
+## Automatisation et Kubernetes (phase 8)
+
+Les flows Prefect tournent seuls et préviennent par Node-RED. Les services tournent dans un cluster Kubernetes local
+(kind) : MLflow, scoreur H2O, API ×2, web et Prefect.
+
+```bash
+make services alertes                              # PostgreSQL, MinIO, MLflow + Node-RED, ntfy, Mailpit (Docker)
+make k8s-cluster k8s-images k8s-secret k8s-deployer  # cluster « fellah360 » (une fois)
+make flows                                         # inscrit et sert les 9 déploiements Prefect (laisser tourner)
+```
+
+| Adresse | Service |
+|---|---|
+| http://localhost:4200 | Prefect (exécutions, planifications) |
+| http://localhost:1880 · `/tableau` | Node-RED (flux) · tableau des événements |
+| http://localhost:8025 · http://localhost:8090 | Mailpit (e-mails reçus) · ntfy (notifications téléphone, sujet `fellah360`) |
+| http://localhost:18000 · 13000 · 15000 | API · site web · MLflow du cluster |
+
+**Quand les flows se lancent** (heure du Maroc) :
+
+| Déploiement | Déclenchement | Ce qu'il fait |
+|---|---|---|
+| `ingest_flow/quotidien` | 06:00 chaque jour | data.gov.ma → DVC ; si changement : `dvc repro`, puis `predict_flow` |
+| `ingest_flow/hebdomadaire` | dimanche 05:00 | la même chose, avec NASA POWER |
+| `ingest_flow/depot` | dès qu'un fichier arrive dans `data/depot/<jeu>/` (≤ 20 s) | le fichier passe dans les données brutes, puis comme ci-dessus |
+| `simulate_flow/quotidien` | 06:30 | Monte-Carlo de la saison 2026-2027 : Job Kubernetes indexé (8 pods, 4 en parallèle, 256 Mi) |
+| `predict_flow/quotidien` | 07:00 | prévisions M1 à M4 par l'API ; seules les alertes **nouvelles** partent |
+| `monitor_flow/quotidien` | 07:30 | dérive (PSI) des données arrivées depuis l'entraînement ; PSI > 0,2 → `train_flow/cycle-complet` |
+| `train_flow/cycle-complet` | lancé par `monitor_flow` (au plus une fois par version des données) | entraîne, porte de qualité, promotion → `deploy_flow` |
+| `train_flow/promotion-seule` | à la main | porte de qualité et alias, sans entraînement |
+| `deploy_flow/nouvelle-image` | lancé par `train_flow` après un nouveau champion | image `fellah360-api:champ-<date>` → rolling update, sans coupure |
+
+**Événements Node-RED** (`POST http://localhost:1880/evenement`, 13 types) :
+- `alerte_saison`, `crue`, `reserve_basse` et `simulation` : notification ntfy aux agriculteurs, et e-mail aux conseillers ;
+- `derive`, `reentrainement`, `promotion`, `promotion_refusee`, `deploiement`, `retour_arriere` et `echec_flow` : e-mail à l'équipe MLOps, plus une notification ntfy `fellah360-equipe` pour le niveau « alerte » ;
+- `nouvelles_donnees` et `previsions` : tableau de bord seulement.
+
+Captures : `screens/phase8_nodered/`.
+
+**Mesures** (4 décembre 2026) :
+
+| Mesure | Résultat |
+|---|---|
+| Fichier déposé → alerte | 1 min 23 s (objectif < 5 min). Le flow démarre au bout de 42 s, `nouvelles_donnees` arrive au bout de 47 s, puis l'API est rechargée et les prévisions sont refaites. |
+| Retour arrière de l'image (`make retour-arriere-image`) | 16,5 s, et les 34 sondes `/health` ont répondu 200 : aucune coupure. |
+| Job Monte-Carlo | 20 000 saisons en 6 s. |
+
+Dérive : `make monitor-flow` mesure la dérive réelle. `make derive-demo MODELE_DERIVE=m2` simule une dérive de 2 écarts-types : l'alerte part, sans entraînement. Après un réentraînement, `make surveillance-reference` enregistre la nouvelle référence. Pour revenir à un ancien champion : `make retour-arriere MODELE=m2 [VERSION=N]`.
 
 ## Données et licence
 

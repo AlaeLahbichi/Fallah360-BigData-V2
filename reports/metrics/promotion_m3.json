@@ -1,0 +1,119 @@
+{
+  "modele": "m3_rendement",
+  "cycle": 1,
+  "date": "2026-12-03 18:05 UTC",
+  "regles": {
+    "jeu_audit": "test",
+    "seuil_equite": 0.15,
+    "effectif_min_groupe": 5,
+    "couverture_cible": 0.8,
+    "tolerance_couverture": 0.1,
+    "tolerance_probabilite": 0.1
+  },
+  "champion_avant": "1",
+  "challenger": "1",
+  "decision": "@challenger v1 est déjà @champion : rien à promouvoir",
+  "champion_apres": "1",
+  "versions": {
+    "1": {
+      "execution": "flaml-lgbm-300",
+      "outil": "flaml",
+      "statut": "échec : écart entre groupes 0.31 > 0.15",
+      "mae_validation": 22.4638,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": false,
+        "ecart": 0.31,
+        "par_groupe": {
+          "irriguee": 26.3162,
+          "pluviale": 35.2405
+        },
+        "effectifs": {
+          "irriguee": 144,
+          "pluviale": 56
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.74,
+        "ok": true
+      }
+    },
+    "2": {
+      "execution": "h2o-300",
+      "outil": "h2o",
+      "statut": "échec : pas meilleur que @champion ; écart entre groupes 0.37 > 0.15",
+      "mae_validation": 22.5364,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": false,
+        "ecart": 0.373,
+        "par_groupe": {
+          "irriguee": 24.7743,
+          "pluviale": 35.0907
+        },
+        "effectifs": {
+          "irriguee": 144,
+          "pluviale": 56
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.75,
+        "ok": true
+      }
+    },
+    "3": {
+      "execution": "ebm-0_interactions",
+      "outil": "ebm",
+      "statut": "échec : pas meilleur que @champion ; écart entre groupes 0.46 > 0.15",
+      "mae_validation": 22.8837,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": false,
+        "ecart": 0.458,
+        "par_groupe": {
+          "irriguee": 24.6262,
+          "pluviale": 37.5514
+        },
+        "effectifs": {
+          "irriguee": 144,
+          "pluviale": 56
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.745,
+        "ok": true
+      }
+    },
+    "4": {
+      "execution": "reference-moyenne",
+      "outil": "reference",
+      "statut": "échec : pas meilleur que @champion ; écart entre groupes 0.44 > 0.15",
+      "mae_validation": 23.1776,
+      "meilleur": false,
+      "equite": {
+        "mesurable": true,
+        "ok": false,
+        "ecart": 0.436,
+        "par_groupe": {
+          "irriguee": 25.2,
+          "pluviale": 37.7186
+        },
+        "effectifs": {
+          "irriguee": 144,
+          "pluviale": 56
+        }
+      },
+      "calibration": {
+        "type": "fourchette",
+        "couverture": 0.73,
+        "ok": true
+      }
+    }
+  }
+}

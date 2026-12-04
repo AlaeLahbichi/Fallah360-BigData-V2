@@ -1,0 +1,12 @@
+{
+  "deploye": true,
+  "image": "fellah360-api:champ-20261204-123653",
+  "champions": {
+    "m1_saison": "1",
+    "m2_debit": "1",
+    "m3_rendement": "1",
+    "m4_barrages": "2"
+  },
+  "duree_s": 20.9,
+  "duree_totale_s": 55.6
+}

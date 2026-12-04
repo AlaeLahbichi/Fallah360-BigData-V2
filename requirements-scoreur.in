@@ -1,0 +1,11 @@
+# Image du scoreur H2O (docker/scoreur-h2o.Dockerfile) : H2O (même version que l'entraînement : un modèle binaire
+# H2O ne se relit qu'avec sa version) et de quoi télécharger les modèles depuis MLflow.
+-c requirements.txt
+h2o
+fastapi
+uvicorn[standard]
+pydantic
+mlflow-skinny
+pandas
+numpy
+pyyaml

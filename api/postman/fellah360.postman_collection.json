@@ -1,0 +1,391 @@
+{
+  "info": {
+    "name": "Fellah360 · API de prévision (phase 6)",
+    "description": "1) Remplir la variable « mot_de_passe » (API_MDP_ADMIN dans .env). 2) Lancer « 1. Jeton ». Le jeton est gardé dans {{token}} et envoyé automatiquement (Bearer) à toutes les requêtes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "utilisateur",
+      "value": "admin"
+    },
+    {
+      "key": "mot_de_passe",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Santé",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "1. Jeton",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/token",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "token"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"utilisateur\": \"{{utilisateur}}\",\n  \"mot_de_passe\": \"{{mot_de_passe}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const j = pm.response.json();",
+              "pm.collectionVariables.set('token', j.access_token);",
+              "pm.test('jeton reçu', () => pm.expect(j.access_token).to.be.a('string'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. M1 · saison",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/predict/saison",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict",
+            "saison"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"station\": \"agadir\",\n  \"saison\": 2022,\n  \"date_decision\": \"01-01\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3. M2 · débit et crue",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/predict/debit",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict",
+            "debit"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"station\": \"ait_melloul\",\n  \"date\": \"2023-02-10\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4. M3 · rendement",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/predict/rendement",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict",
+            "rendement"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"produit\": \"Blé tendre\",\n  \"saison\": 2021\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5. M4 · barrages",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/predict/barrages",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "predict",
+            "barrages"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"barrage\": \"lalla_takerkoust\",\n  \"date\": \"2026-10-10\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6. Stations et périodes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/stations",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "stations"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Alertes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/alertes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "alertes"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8. Modèles servis (conseiller, admin)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/modeles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "modeles"
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. Latence p50 / p95 (admin)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/metriques",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "metriques"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Erreurs attendues",
+      "item": [
+        {
+          "name": "422 · station et date invalides",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict/debit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict",
+                "debit"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station\": \"casablanca\",\n  \"date\": \"2023-13-45\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "422 · date sans données",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict/debit",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict",
+                "debit"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station\": \"ait_melloul\",\n  \"date\": \"2030-01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "401 · sans jeton",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/predict/saison",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "predict",
+                "saison"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"station\": \"agadir\",\n  \"saison\": 2022,\n  \"date_decision\": \"01-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

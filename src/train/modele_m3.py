@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from src.train.modele import _Base
+from src.train.modele import _Base, charger_h2o, predire_h2o
 
 
 def preparer_m3(X: pd.DataFrame, categories: dict[str, list[str]]) -> pd.DataFrame:
@@ -45,11 +45,8 @@ def prevoir(outil: str, modele, X: pd.DataFrame, categories: dict[str, list[str]
     if outil == "reference":
         return modele.predict(X)
     if outil == "h2o":
-        import h2o
-
         types = {c: ("enum" if c in categories else "real") for c in X.columns}
-        hf = h2o.H2OFrame(X.astype({c: str for c in categories if c in X}), column_types=types)
-        return modele.predict(hf).as_data_frame(use_multi_thread=False)["predict"].to_numpy(dtype=float)
+        return predire_h2o(modele, X, types)["predict"].to_numpy(dtype=float)
     return np.asarray(modele.predict(preparer_m3(X, categories)), dtype=float)
 
 
@@ -87,12 +84,7 @@ class ModeleM3(_Base):
         import joblib
 
         if self.outil == "h2o":
-            import h2o
-
-            # garder le serveur déjà connecté (entraînement : 54323) ; sinon h2o.init() irait sur 54321 (Flow)
-            if h2o.connection() is None or not h2o.connection().connected:
-                h2o.init(verbose=False)
-            self._modele = h2o.load_model(context.artifacts["modele"])
+            self._modele = charger_h2o(context.artifacts["modele"], getattr(context, "source", None))
         else:
             self._modele = joblib.load(context.artifacts["modele"])
 

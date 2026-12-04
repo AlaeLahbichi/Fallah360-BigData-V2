@@ -1,0 +1,14 @@
+{
+  "scenario": "fichier data.gov.ma (Talaint 2023-2024, réenregistré : mêmes valeurs, octets différents) posé dans data/depot/<jeu>/",
+  "depose_a": "13:20:08",
+  "pris_en_charge_par_la_surveillance_a": "13:20:54",
+  "ingest_flow": {"run": "belligerent-kittiwake", "etat": "Completed", "debut": "13:20:54", "fin": "13:21:25",
+                  "taches": {"depot": "13:20:54", "versionner (dvc add)": "13:20:54 → 13:20:55",
+                             "recalculer (dvc repro + push)": "13:20:55 → 13:20:59"}},
+  "predict_flow": {"run": "popular-cockatoo", "etat": "Completed", "recharger_api": "13:20:59 → 13:21:20",
+                   "prevoir": "13:21:20 → 13:21:25", "alerter": "13:21:25"},
+  "evenements_node_red": ["13:20:59 nouvelles_donnees (info)", "13:21:25 previsions (info) : 4 alerte(s) dont 0 nouvelle(s)"],
+  "duree_depot_a_previsions": "1 min 17 s",
+  "intervention_humaine": "aucune",
+  "remise_en_etat": "fichier d'origine, data/raw/datagov.dvc et dvc.lock restaurés ; dvc status : à jour"
+}

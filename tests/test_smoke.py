@@ -22,7 +22,8 @@ def test_env_example_complet():
     cles = {ligne.split("=")[0] for ligne in (RACINE / ".env.example").read_text().splitlines()
             if "=" in ligne and not ligne.startswith("#")}
     attendues = {"POSTGRES_USER", "POSTGRES_PASSWORD", "MINIO_ROOT_USER", "MINIO_ROOT_PASSWORD",
-                 "MLFLOW_TRACKING_URI", "MLFLOW_S3_ENDPOINT_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"}
+                 "MLFLOW_TRACKING_URI", "MLFLOW_S3_ENDPOINT_URL", "AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY",
+                 "API_JWT_SECRET", "API_MDP_AGRICULTEUR", "API_MDP_CONSEILLER", "API_MDP_ADMIN"}
     assert attendues <= cles
 
 

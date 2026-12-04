@@ -1,0 +1,18 @@
+# Phase 8 · Cluster Kubernetes local (kind : Kubernetes dans Docker).   make k8s-cluster
+# - Ports du Mac → services du cluster (NodePort) : API 18000, web 13000, MLflow 15000, Prefect 4200.
+#   (8000, 3000 et 5000 restent à Docker Compose et au serveur web de développement.)
+# - Le dossier du projet est monté dans le nœud (/projet) : l'API lit data/processed (tables de facteurs, DVC)
+#   et les Jobs Monte-Carlo écrivent dans reports/simulations.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: fellah360
+nodes:
+  - role: control-plane
+    extraMounts:
+      - hostPath: .
+        containerPath: /projet
+    extraPortMappings:
+      - {containerPort: 30800, hostPort: 18000, listenAddress: "127.0.0.1"}   # API
+      - {containerPort: 30300, hostPort: 13000, listenAddress: "127.0.0.1"}   # web
+      - {containerPort: 30500, hostPort: 15000, listenAddress: "127.0.0.1"}   # MLflow
+      - {containerPort: 30420, hostPort: 4200, listenAddress: "127.0.0.1"}    # Prefect

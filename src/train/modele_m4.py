@@ -10,7 +10,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from src.train.modele import _Base
+from src.train.modele import _Base, charger_h2o
 from src.train.modele_m3 import Fourchette, prevoir
 
 
@@ -55,12 +55,7 @@ class ModeleM4(_Base):
         import joblib
 
         if self.outil == "h2o":
-            import h2o
-
-            # garder le serveur déjà connecté (entraînement : 54323) ; sinon h2o.init() irait sur 54321 (Flow)
-            if h2o.connection() is None or not h2o.connection().connected:
-                h2o.init(verbose=False)
-            self._modele = h2o.load_model(context.artifacts["modele"])
+            self._modele = charger_h2o(context.artifacts["modele"], getattr(context, "source", None))
         else:
             self._modele = joblib.load(context.artifacts["modele"])
 

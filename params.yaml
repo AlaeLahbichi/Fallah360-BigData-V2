@@ -350,6 +350,16 @@ m4:
     ebm-5_interactions:       {outil: ebm, interactions: 5}
     ebm-10_interactions:      {outil: ebm, interactions: 10}
 
+# Phase 5 · Porte de qualité (src/train/promote.py) : un @challenger ne devient @champion que s'il passe les
+# 3 contrôles. Seuils du cahier des charges, « à confirmer après l'exploration des données ».
+promotion:
+  jeu_audit: test                     # équité et calibration mesurées sur des données jamais vues
+  seuil_equite: 0.15                  # écart entre les 2 groupes (rappel ; MAE relative pour M3 et M4)
+  effectif_min_groupe: 5              # classification : moins de cas positifs dans un groupe → non mesurable
+  couverture_cible: 0.80              # fourchette 10 %–90 %
+  tolerance_couverture: 0.10          # couverture réelle acceptée entre 0,70 et 0,90
+  tolerance_probabilite: 0.10         # M1 : |probabilité moyenne de « sèche » − fréquence observée|
+
 # M0 : générateur stochastique de pluie (chaîne de Markov pluie oui/non + loi gamma pour la quantité)
 m0:
   seuil_jour_pluie_mm: 0.5            # en dessous : jour sec
@@ -368,3 +378,45 @@ sentinel2:
     souss_aval:  [-9.35, 30.30, -9.05, 30.45]    # plaine du Souss, Ouled Teima, près d'Aït Melloul
     chtouka:     [-9.50, 30.05, -9.25, 30.25]    # Chtouka (Biougra), maraîchage irrigué
     taroudant:   [-8.95, 30.40, -8.70, 30.52]    # Souss amont, agrumes et céréales
+
+# Phase 8 · Surveillance de la dérive (src/monitor/derive.py, monitor_flow chaque jour à 07:30)
+# PSI par variable entre la RÉFÉRENCE (données connues à l'entraînement : lignes jusqu'à la coupure enregistrée
+# dans reports/surveillance/reference_<m>.json) et les lignes ARRIVÉES DEPUIS.
+#   PSI < 0,1 : stable ; 0,1 à 0,2 : à surveiller ; > 0,2 : dérive → réentraînement automatique (train_flow,
+#   déploiement « cycle-complet », ce modèle seulement), une seule fois par version des données.
+surveillance:
+  seuil_surveiller: 0.1
+  seuil_reentrainer: 0.2
+  classes: 10                          # déciles de la référence
+  min_lignes: 30                       # moins de lignes nouvelles : on attend (PSI trop bruité)
+  reentrainement_auto: true
+  modeles:
+    m1:
+      fichier: data/processed/m1_features.parquet
+      temps: saison                    # nouvelles saisons
+      exclure: [saison, mois_saison, complete, part_manquante, ratio_normale, ecart_jours_pluie, ratio_nasa_normale]
+    m2:
+      fichier: data/processed/m2_features.parquet
+      temps: date
+      meme_mois: true                  # référence = mêmes mois de l'année (le débit est saisonnier)
+      exclure: [saison, mois_saison, debit_j1, crue]
+    m3:
+      fichier: data/processed/m3_features.parquet
+      temps: saison
+      exclure: [saison, rendement_t_ha, ecart_rendement_pct]
+    m4:
+      fichier: data/processed/m4_features.parquet
+      temps: date
+      meme_mois: true
+      reference_reelle: true           # la référence = barrages réels (l'entraînement est surtout simulé)
+      exclure: [capacite_mm3, mois, annee, variation_future_7j, reserve_j7]
+
+# Phase 8 · simulate_flow (06:30) : Monte-Carlo de la fin de la saison 2026-2027 avec M0, en Jobs Kubernetes
+simulation:
+  lots_par_station: 4                  # un pod par lot (Job indexé)
+  n_par_lot: 2500                      # 10 000 fins de saison par station
+  parallelisme: 4                      # pods en même temps
+  memoire: 256Mi                       # limite par pod (sans limite, minikube / kind sature)
+  cpu: 500m
+  image: fellah360-api:0.2             # image de l'API (numpy + code du projet)
+  attente_s: 600

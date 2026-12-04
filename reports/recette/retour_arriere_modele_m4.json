@@ -1,0 +1,13 @@
+{
+  "type": "modele",
+  "modele": "m4_barrages",
+  "de": "2",
+  "vers": "1",
+  "rechargement": {
+    "kubernetes_s": 12.3,
+    "compose": "rechargée"
+  },
+  "duree_s": 17.7,
+  "date": "2026-12-04T12:38:21+00:00",
+  "sous_5_minutes": true
+}

@@ -11,7 +11,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from src.train.modele import STATIONS, _Base, preparer
+from src.train.modele import STATIONS, _Base, charger_h2o, predire_h2o, preparer
 
 
 class Persistance:
@@ -49,11 +49,8 @@ def proba_crue(outil: str, modele, X: pd.DataFrame) -> np.ndarray:
     if outil == "reference":
         return modele.predict_proba_crue(X)
     if outil == "h2o":
-        import h2o
-
         types = {c: ("enum" if c == "station" else "real") for c in X.columns}  # jamais deviné (lignes vides)
-        hf = h2o.H2OFrame(X.assign(station=X.station.astype(str)), column_types=types)
-        return modele.predict(hf).as_data_frame(use_multi_thread=False)["oui"].to_numpy(dtype=float)
+        return predire_h2o(modele, X, types)["oui"].to_numpy(dtype=float)
     p = np.asarray(modele.predict_proba(preparer(X)), dtype=float)
     classes = [str(c) for c in getattr(modele, "classes_", ["non", "oui"])]
     return p[:, classes.index("oui")]
@@ -107,12 +104,7 @@ class ModeleM2(_Base):
         import joblib
 
         if self.outil == "h2o":
-            import h2o
-
-            # garder le serveur déjà connecté (entraînement : 54323) ; sinon h2o.init() irait sur 54321 (Flow)
-            if h2o.connection() is None or not h2o.connection().connected:
-                h2o.init(verbose=False)
-            self._modele = h2o.load_model(context.artifacts["modele"])
+            self._modele = charger_h2o(context.artifacts["modele"], getattr(context, "source", None))
         else:
             self._modele = joblib.load(context.artifacts["modele"])
         self._quantiles = joblib.load(context.artifacts["quantiles"])

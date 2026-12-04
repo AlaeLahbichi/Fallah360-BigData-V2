@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+/* Fellah360 · thème « terre, eau, végétal » : crème et sable pour le fond, vert forêt pour la structure,
+   bleu eau pour l'hydrologie, ocre blé pour la sécheresse. */
+@theme {
+  --color-creme: #faf7f0;
+  --color-sable-50: #f8f4ea;
+  --color-sable-100: #f1e9d6;
+  --color-sable-200: #e5d7b5;
+  --color-sable-300: #d6c08f;
+
+  --color-foret-50: #eef7f1;
+  --color-foret-100: #d6ecdd;
+  --color-foret-200: #aed8bc;
+  --color-foret-300: #7cbd95;
+  --color-foret-400: #4d9e70;
+  --color-foret-500: #2f8155;
+  --color-foret-600: #216744;
+  --color-foret-700: #1b5237;
+  --color-foret-800: #16412d;
+  --color-foret-900: #0f2e20;
+  --color-foret-950: #081a12;
+
+  --color-eau-50: #ecf7fc;
+  --color-eau-100: #d3edf8;
+  --color-eau-200: #a7dbf1;
+  --color-eau-300: #6cc2e6;
+  --color-eau-400: #34a3d4;
+  --color-eau-500: #1684b8;
+  --color-eau-600: #0f6a97;
+  --color-eau-700: #10557a;
+  --color-eau-800: #134864;
+  --color-eau-900: #143c54;
+
+  --color-ble-400: #f0a83a;
+  --color-ble-500: #d97706;
+  --color-ble-600: #b45f05;
+
+  /* catégories de saison (validées : séparation daltonisme ΔE ≥ 12, contraste ≥ 3:1) */
+  --color-seche: #d97706;
+  --color-normale: #0d9488;
+  --color-humide: #1d4ed8;
+
+  --color-alerte: #b42318;
+  --color-attention: #b54708;
+  --color-info: #1d5fa8;
+
+  --font-sans: var(--font-corps), var(--font-arabe), ui-sans-serif, system-ui, sans-serif;
+  --font-titre: var(--font-titre-latin), var(--font-arabe), ui-sans-serif, system-ui, sans-serif;
+
+  --animate-vague-lente: vague 18s linear infinite;
+  --animate-vague-rapide: vague 11s linear infinite;
+  --animate-flotte: flotte 6s ease-in-out infinite;
+  --animate-pousse: pousse 2.4s ease-in-out infinite;
+  --animate-brille: brille 1.6s ease-in-out infinite;
+
+  @keyframes vague {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes flotte {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes pousse {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+  @keyframes brille {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+}
+
+html {
+  background: var(--color-creme);
+  color: var(--color-foret-950);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, .titre {
+  font-family: var(--font-titre);
+  letter-spacing: -0.02em;
+}
+
+/* Halo léger sur le fond : vert en haut à gauche, eau en haut à droite, blé en bas */
+.fond-grain {
+  background-image:
+    radial-gradient(circle at 12% 8%, rgb(47 129 85 / 0.07), transparent 40%),
+    radial-gradient(circle at 88% 0%, rgb(22 132 184 / 0.08), transparent 38%),
+    radial-gradient(circle at 50% 100%, rgb(217 119 6 / 0.05), transparent 45%);
+}
+
+.squelette {
+  background: linear-gradient(90deg, var(--color-sable-100) 25%, var(--color-sable-50) 50%, var(--color-sable-100) 75%);
+  background-size: 200% 100%;
+  animation: var(--animate-brille);
+}
+
+/* Leaflet : coins arrondis et contrôles assortis */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-eau-50);
+}
+/* tuiles OpenStreetMap adoucies pour rester dans les tons du thème */
+.tuiles-douces {
+  filter: saturate(0.65) sepia(0.12) brightness(1.03);
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 14px;
+  box-shadow: 0 12px 32px rgb(15 46 32 / 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-eau-500);
+  outline-offset: 2px;
+}

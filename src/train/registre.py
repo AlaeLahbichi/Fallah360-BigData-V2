@@ -1,4 +1,5 @@
-"""Registre MLflow de M1 (et M0) : le meilleur modèle de chaque outil devient une version, le meilleur de tous @champion.
+"""Registre MLflow de M1 (et M0) : le meilleur modèle de chaque outil devient une version, le meilleur de
+tous est PROPOSÉ comme champion (les alias sont posés par src/train/promote.py, après la porte de qualité).
 
 Règles (option B de la feuille de route : on garde une version par outil et par cycle) :
 - on ne regarde que les exécutions complètes (pas le mode développement) du cycle en cours, la plus récente
@@ -122,9 +123,7 @@ def main() -> None:
         par_exec = {v["execution"]: v for v in versions.values()}
         champion = par_exec[ordre.iloc[0].execution]
         challenger = par_exec[ordre.iloc[1].execution] if len(ordre) > 1 else versions["reference"]
-    client.set_registered_model_alias(MODELE_M1, "champion", champion["version"])
-    if challenger:
-        client.set_registered_model_alias(MODELE_M1, "challenger", challenger["version"])
+    # les alias @champion / @challenger ne sont posés que par src/train/promote.py (porte de qualité)
 
     resume = {"cycle": cycle, "versions": {o: {"version": v["version"], "execution": v["execution"]}
                                            for o, v in versions.items()},

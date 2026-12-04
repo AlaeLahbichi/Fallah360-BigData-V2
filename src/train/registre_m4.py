@@ -1,5 +1,6 @@
 """Registre MLflow de M4 (« m4_barrages ») : le meilleur modèle de chaque outil devient une version, le meilleur
-de tous @champion.
+de tous est PROPOSÉ comme champion
+(les alias sont posés par src/train/promote.py, après la porte de qualité).
 
 Règles (les mêmes que M1 à M3, avec la métrique de M4) :
 - on ne regarde que les exécutions complètes (pas le mode développement) du cycle en cours, la plus récente
@@ -97,9 +98,7 @@ def main() -> None:
     else:
         champion = candidats[0]
         challenger = candidats[1] if len(candidats) > 1 else versions["reference"]
-    client.set_registered_model_alias(MODELE, "champion", champion["version"])
-    if challenger:
-        client.set_registered_model_alias(MODELE, "challenger", challenger["version"])
+    # les alias @champion / @challenger ne sont posés que par src/train/promote.py (porte de qualité)
 
     c = champion["ligne"]
     resume = {"cycle": cycle,

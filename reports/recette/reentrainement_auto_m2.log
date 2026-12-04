@@ -1,0 +1,18 @@
+12:20:02.987 | INFO    | Flow run 'furious-swine' - Downloading flow code from storage at '.'
+12:20:03.042 | INFO    | Flow run 'furious-swine' - Beginning subflow run 'furious-swine' for flow 'train_flow'
+12:20:03.042 | INFO    | Flow run 'furious-swine' - View at http://127.0.0.1:4200/runs/flow-run/add292b4-da93-461d-8914-68f27174aa6f
+12:20:04.334 | INFO    | Task run 'donnees (dvc repro)-021' - Finished in state Completed()
+13:18:53.071 | INFO    | Task run 'entrainer-6f2' - Finished in state Completed()
+13:18:53.086 | INFO    | Task run 'comparer (registre)-c50' - → /Users/alaethelegend/Desktop/Projets.nosync/Projet_MLOPS/.venv/bin/python -m src.train.registre_m2
+13:18:56.540 | INFO    | Task run 'comparer (registre)-c50' - INFO h2o        → m2_debit v5 (h2o-300, PR-AUC val 0.741)
+13:18:56.540 | INFO    | Task run 'comparer (registre)-c50' - INFO flaml      → m2_debit v6 (flaml-300, PR-AUC val 0.720)
+13:18:56.541 | INFO    | Task run 'comparer (registre)-c50' - INFO ebm        → m2_debit v7 (ebm-0_interactions, PR-AUC val 0.691)
+13:18:56.542 | INFO    | Task run 'comparer (registre)-c50' - INFO reference  → m2_debit v8 (reference-persistance, PR-AUC val 0.383)
+13:18:56.542 | INFO    | Task run 'comparer (registre)-c50' - INFO @champion = m2_debit v5 (h2o-300) : PR-AUC crue val 0.741 / test 0.552 (persistance 0.383 / 0.483)
+13:18:56.543 | INFO    | Task run 'comparer (registre)-c50' - Finished in state Completed()
+13:18:58.691 | WARNING | promote - ALERTE promotion : m2_debit : challenger v5 refusé (échec : pas meilleur que @champion ; couverture 0.99 hors 0.8 ± 0.1)
+13:18:58.692 | INFO    | Task run 'promouvoir (porte de qualité)-adc' - événement promotion_refusee (alerte) : Promotion refusée
+13:18:58.749 | INFO    | Task run 'promouvoir (porte de qualité)-adc' - m2_debit : v5 refusée, @champion reste v1
+13:18:58.752 | INFO    | Task run 'promouvoir (porte de qualité)-adc' - Finished in state Completed()
+13:18:58.783 | INFO    | Task run 'apres la promotion (Node-RED, référence de dérive, déploiement)-986' - Finished in state Completed()
+13:18:58.836 | INFO    | Flow run 'furious-swine' - Finished in state Completed()

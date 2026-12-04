@@ -1,0 +1,4 @@
+SKIPPED [1] tests/test_api_integration.py:65: API_URL non défini : lancer l'API (make api) pour ce test
+SKIPPED [1] tests/test_api_integration.py:74: API_URL non défini : lancer l'API (make api) pour ce test
+122 passed, 4 skipped, 4 warnings in 12.80s
+4 passed in 15.06s

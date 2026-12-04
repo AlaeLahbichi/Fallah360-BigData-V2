@@ -7,6 +7,8 @@
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import pandas as pd
 
@@ -62,12 +64,40 @@ def _reordonner(p: np.ndarray, classes) -> np.ndarray:
     return np.column_stack([p[:, classes.index(c)] if c in classes else np.zeros(len(p)) for c in CLASSES])
 
 
+def charger_h2o(chemin: str, source: str | None = None):
+    """Modèle H2O d'une enveloppe MLflow.
+
+    - API (variable SCOREUR_H2O_URL) : le modèle reste dans le conteneur « scoreur H2O » (api/scoreur_h2o.py),
+      qui garde Java hors de l'image de l'API ; `source` = models:/<nom>/<version> l'identifie ;
+    - entraînement et rapports : serveur H2O local."""
+    url = os.getenv("SCOREUR_H2O_URL")
+    if url and source:
+        from src.serve.h2o_distant import ModeleH2ODistant
+
+        return ModeleH2ODistant(url, source)
+    import h2o
+
+    # garder le serveur déjà connecté (entraînement : 54323) ; sinon h2o.init() irait sur 54321 (Flow)
+    if h2o.connection() is None or not h2o.connection().connected:
+        h2o.init(verbose=False)
+    return h2o.load_model(chemin)
+
+
+def predire_h2o(modele, X: pd.DataFrame, types: dict[str, str]) -> pd.DataFrame:
+    """Prédiction H2O (tableau de H2O : « predict », puis une probabilité par classe) : dans le serveur H2O local,
+    ou par le scoreur H2O (même modèle, mêmes types de colonnes, donc mêmes prédictions)."""
+    if hasattr(modele, "predict_frame"):
+        return modele.predict_frame(X, types)
+    import h2o
+
+    texte = {c: str for c, t in types.items() if t == "enum" and c in X}
+    hf = h2o.H2OFrame(X.astype(texte), column_types=types)
+    return modele.predict(hf).as_data_frame(use_multi_thread=False)
+
+
 def probabilites(outil: str, modele, X: pd.DataFrame) -> np.ndarray:
     if outil == "h2o":
-        import h2o
-
-        hf = h2o.H2OFrame(X.assign(station=X.station.astype(str)), column_types={"station": "enum"})
-        pred = modele.predict(hf).as_data_frame(use_multi_thread=False)
+        pred = predire_h2o(modele, X, {"station": "enum"})
         return pred[CLASSES].to_numpy(dtype=float)
     X = preparer(X)
     p = modele.predict_proba(X)
@@ -92,12 +122,7 @@ class ModeleM1(_Base):
 
     def load_context(self, context):
         if self.outil == "h2o":
-            import h2o
-
-            # garder le serveur déjà connecté (entraînement : 54323) ; sinon h2o.init() irait sur 54321 (Flow)
-            if h2o.connection() is None or not h2o.connection().connected:
-                h2o.init(verbose=False)
-            self._modele = h2o.load_model(context.artifacts["modele"])
+            self._modele = charger_h2o(context.artifacts["modele"], getattr(context, "source", None))
         else:
             import joblib
 

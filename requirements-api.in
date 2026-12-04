@@ -1,0 +1,23 @@
+# Image de l'API (Dockerfile) : seulement ce qu'il faut pour servir les champions, aux MÊMES versions que
+# l'entraînement (contrainte requirements.txt : un modèle picklé doit être relu par les versions qui l'ont écrit).
+# Ni H2O ni Java : les champions H2O passent par le scoreur H2O (requirements-scoreur.in).
+-c requirements.txt
+fastapi
+uvicorn[standard]
+pydantic
+pyjwt
+httpx
+mlflow-skinny                     # registre et téléchargement des modèles (sans le serveur MLflow)
+cloudpickle
+pandas
+numpy
+pyarrow
+pyyaml
+scikit-learn
+scipy
+flaml                             # classes des modèles FLAML
+lightgbm
+xgboost
+interpret-core                    # modèles EBM (si un EBM devient champion)
+mapie                             # quantiles du débit (M2)
+joblib

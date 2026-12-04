@@ -1,0 +1,13 @@
+# Liste blanche : on exclut tout, puis on n'ajoute que ce que les images utilisent.
+# .env (secrets), .venv, données, rapports et captures n'entrent JAMAIS dans une image : les secrets arrivent par
+# les variables d'environnement (docker compose), les tables de facteurs par un volume en lecture seule.
+*
+!requirements-api.txt
+!requirements-scoreur.txt
+!src/
+!api/
+!docker/mlflow.Dockerfile
+!docker/scoreur-h2o.Dockerfile
+**/__pycache__
+**/*.pyc
+api/openapi.json

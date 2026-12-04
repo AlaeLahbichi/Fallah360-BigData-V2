@@ -1,0 +1,1021 @@
+[
+    {
+        "id": "tab_reception",
+        "type": "tab",
+        "label": "1 · Réception et diffusion",
+        "disabled": false,
+        "info": "Les flows Prefect (et la porte de qualité) envoient leurs événements à POST /evenement.\nChaque événement est mémorisé (tableau de bord), puis diffusé selon son type."
+    },
+    {
+        "id": "tab_tableau",
+        "type": "tab",
+        "label": "2 · Tableau de bord",
+        "disabled": false,
+        "info": "http://localhost:1880/tableau (page) et http://localhost:1880/evenements (JSON)."
+    },
+    {
+        "id": "tab_demo",
+        "type": "tab",
+        "label": "3 · Les 13 événements (démonstration)",
+        "disabled": false,
+        "info": "Un bouton par événement : cliquer sur le carré à gauche envoie un exemple dans la chaîne."
+    },
+    {
+        "id": "c_titre",
+        "type": "comment",
+        "z": "tab_reception",
+        "x": 330,
+        "y": 40,
+        "name": "Fellah360 · les flows Prefect envoient leurs événements ici (POST http://localhost:1880/evenement)",
+        "info": "Format : {type, niveau (info | attention | alerte), titre, message, source, date, details}.\nÉmetteurs : ingest_flow, simulate_flow, predict_flow, monitor_flow, train_flow, deploy_flow, rollback, promote (porte de qualité), et tout flow en échec."
+    },
+    {
+        "id": "in_evt",
+        "type": "http in",
+        "z": "tab_reception",
+        "x": 130,
+        "y": 120,
+        "name": "POST /evenement",
+        "url": "/evenement",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "wires": [
+            [
+                "valider"
+            ]
+        ]
+    },
+    {
+        "id": "valider",
+        "type": "function",
+        "z": "tab_reception",
+        "x": 340,
+        "y": 120,
+        "name": "Valider et normaliser",
+        "func": "// Contrôle et normalisation d'un événement reçu (format : src/flows/commun.py)\nconst e = Object.assign({}, msg.payload || {});\n// ancien format de la porte de qualité (phase 5) : {source: \"promotion\", message}\nif (!e.type && e.source === \"promotion\") { e.type = \"promotion_refusee\"; e.niveau = \"alerte\"; e.titre = \"Promotion refusée\"; }\nconst reponse = { req: msg.req, res: msg.res };\nif (!e.type || !e.message) {\n    reponse.statusCode = 400;\n    reponse.payload = { erreur: \"champs « type » et « message » obligatoires\" };\n    return [null, reponse];\n}\ne.niveau = [\"info\", \"attention\", \"alerte\"].includes(e.niveau) ? e.niveau : \"info\";\ne.titre = e.titre || e.type;\ne.source = e.source || \"inconnue\";\ne.recu_le = new Date().toISOString();\nreponse.statusCode = 202;\nreponse.payload = { recu: true, type: e.type };\nreturn [{ payload: e, topic: e.type }, reponse];\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "memoriser"
+            ],
+            [
+                "rep_evt"
+            ]
+        ]
+    },
+    {
+        "id": "rep_evt",
+        "type": "http response",
+        "z": "tab_reception",
+        "x": 560,
+        "y": 160,
+        "name": "202 reçu (400 si invalide)",
+        "statusCode": "",
+        "headers": {},
+        "wires": []
+    },
+    {
+        "id": "lien_demo_in",
+        "type": "link in",
+        "z": "tab_reception",
+        "x": 215,
+        "y": 220,
+        "name": "événements de démonstration",
+        "links": [
+            "lien_demo_out"
+        ],
+        "wires": [
+            [
+                "memoriser"
+            ]
+        ]
+    },
+    {
+        "id": "memoriser",
+        "type": "function",
+        "z": "tab_reception",
+        "x": 580,
+        "y": 100,
+        "name": "Mémoriser (100 derniers)",
+        "func": "// Les 100 derniers événements (contexte global, lu par le tableau de bord) + compteurs par type\nconst liste = global.get(\"evenements\") || [];\nliste.unshift(msg.payload);\nglobal.set(\"evenements\", liste.slice(0, 100));\nconst compte = global.get(\"compteurs\") || {};\ncompte[msg.payload.type] = (compte[msg.payload.type] || 0) + 1;\nglobal.set(\"compteurs\", compte);\nnode.status({ fill: \"green\", shape: \"dot\", text: `${liste.length} événement(s) · dernier : ${msg.payload.type}` });\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "aiguiller"
+            ]
+        ]
+    },
+    {
+        "id": "aiguiller",
+        "type": "switch",
+        "z": "tab_reception",
+        "x": 820,
+        "y": 100,
+        "name": "Qui prévenir ? (selon le type)",
+        "property": "payload.type",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "regex",
+                "v": "^(alerte_saison|crue|reserve_basse|simulation)$",
+                "vt": "str",
+                "case": false
+            },
+            {
+                "t": "regex",
+                "v": "^(derive|reentrainement|promotion|promotion_refusee|deploiement|retour_arriere|echec_flow)$",
+                "vt": "str",
+                "case": false
+            },
+            {
+                "t": "else"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 3,
+        "outputLabels": [
+            "agricole",
+            "MLOps",
+            "information"
+        ],
+        "wires": [
+            [
+                "vers_agri_tel",
+                "vers_agri_mail"
+            ],
+            [
+                "vers_equipe_mail",
+                "vers_equipe_tel"
+            ],
+            [
+                "journal_info"
+            ]
+        ]
+    },
+    {
+        "id": "c_agri",
+        "type": "comment",
+        "z": "tab_reception",
+        "x": 1130,
+        "y": 200,
+        "name": "Agricole : alerte_saison · crue · reserve_basse · simulation → téléphone des agriculteurs + e-mail conseillers"
+    },
+    {
+        "id": "vers_agri_tel",
+        "type": "function",
+        "z": "tab_reception",
+        "x": 1090,
+        "y": 240,
+        "name": "sujet « fellah360 » (agriculteurs)",
+        "func": "msg.destinataires = { Email: \"agriculteurs@fellah360.local\", Name: \"Agriculteurs\" };\nmsg.sujet = \"fellah360\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "ntfy"
+            ]
+        ]
+    },
+    {
+        "id": "vers_agri_mail",
+        "type": "function",
+        "z": "tab_reception",
+        "x": 1090,
+        "y": 280,
+        "name": "e-mail : conseillers agricoles",
+        "func": "msg.destinataires = { Email: \"conseillers@fellah360.local\", Name: \"Conseillers agricoles\" };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "mail"
+            ]
+        ]
+    },
+    {
+        "id": "c_equipe",
+        "type": "comment",
+        "z": "tab_reception",
+        "x": 1160,
+        "y": 340,
+        "name": "MLOps : derive · reentrainement · promotion(_refusee) · deploiement · retour_arriere · echec_flow → e-mail équipe (+ téléphone si alerte)"
+    },
+    {
+        "id": "vers_equipe_mail",
+        "type": "function",
+        "z": "tab_reception",
+        "x": 1090,
+        "y": 380,
+        "name": "e-mail : équipe MLOps",
+        "func": "msg.destinataires = { Email: \"equipe-mlops@fellah360.local\", Name: \"Équipe MLOps\" };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "mail"
+            ]
+        ]
+    },
+    {
+        "id": "vers_equipe_tel",
+        "type": "function",
+        "z": "tab_reception",
+        "x": 1090,
+        "y": 420,
+        "name": "sujet « fellah360-equipe »",
+        "func": "msg.destinataires = { Email: \"equipe-mlops@fellah360.local\", Name: \"Équipe MLOps\" };\nmsg.sujet = \"fellah360-equipe\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "seulement_alerte"
+            ]
+        ]
+    },
+    {
+        "id": "seulement_alerte",
+        "type": "switch",
+        "z": "tab_reception",
+        "x": 1310,
+        "y": 420,
+        "name": "niveau = alerte ?",
+        "property": "payload.niveau",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "alerte",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "wires": [
+            [
+                "ntfy"
+            ]
+        ]
+    },
+    {
+        "id": "c_info",
+        "type": "comment",
+        "z": "tab_reception",
+        "x": 1100,
+        "y": 480,
+        "name": "Information : nouvelles_donnees · previsions → tableau de bord seulement"
+    },
+    {
+        "id": "journal_info",
+        "type": "debug",
+        "z": "tab_reception",
+        "x": 1090,
+        "y": 520,
+        "name": "information (tableau de bord)",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "payload.titre",
+        "targetType": "msg",
+        "statusVal": "payload.titre",
+        "statusType": "msg",
+        "wires": []
+    },
+    {
+        "id": "ntfy",
+        "type": "function",
+        "z": "tab_reception",
+        "x": 1560,
+        "y": 260,
+        "name": "Notification téléphone (ntfy)",
+        "func": "const tags = {\n    alerte_saison: [\"sunny\", \"warning\"], crue: [\"ocean\", \"rotating_light\"], reserve_basse: [\"droplet\", \"warning\"],\n    simulation: [\"game_die\"], derive: [\"chart_with_downwards_trend\"], reentrainement: [\"arrows_counterclockwise\"],\n    promotion: [\"trophy\"], promotion_refusee: [\"no_entry\"], deploiement: [\"rocket\"],\n    retour_arriere: [\"leftwards_arrow_with_hook\"], echec_flow: [\"x\"], nouvelles_donnees: [\"inbox_tray\"],\n    previsions: [\"calendar\"]\n};\n// Notification sur le téléphone (application ntfy, serveur LOCAL) : seulement « attention » et « alerte »\nconst e = msg.payload;\nif (e.niveau === \"info\") { return null; }\nconst sujet = msg.sujet || env.get(\"NTFY_TOPIC\") || \"fellah360\";\nmsg.url = env.get(\"NTFY_URL\") || \"http://ntfy:80\";\nmsg.method = \"POST\";\nmsg.headers = { \"Content-Type\": \"application/json\" };\nmsg.payload = {\n    topic: sujet, title: e.titre, message: e.message,\n    priority: e.niveau === \"alerte\" ? 5 : 3,\n    tags: tags[e.type] || [\"bell\"]\n};\nnode.status({ fill: e.niveau === \"alerte\" ? \"red\" : \"yellow\", shape: \"dot\", text: `${sujet} : ${e.titre}` });\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "post_ntfy"
+            ]
+        ]
+    },
+    {
+        "id": "mail",
+        "type": "function",
+        "z": "tab_reception",
+        "x": 1540,
+        "y": 340,
+        "name": "E-mail (Mailpit)",
+        "func": "// E-mail via Mailpit (capture locale, aucun envoi réel) : http://localhost:8025\nconst e = msg.payload;\nconst dest = msg.destinataires;\nconst details = JSON.stringify(e.details || {}, null, 2);\nmsg.url = env.get(\"MAILPIT_URL\") || \"http://mailpit:8025/api/v1/send\";\nmsg.method = \"POST\";\nmsg.headers = { \"Content-Type\": \"application/json\" };\nconst couleur = { info: \"#1d5fa8\", attention: \"#b54708\", alerte: \"#b42318\" }[e.niveau];\nmsg.payload = {\n    From: { Email: \"alertes@fellah360.local\", Name: \"Fellah360 · alertes\" },\n    To: [dest],\n    Subject: `[Fellah360][${e.niveau.toUpperCase()}] ${e.titre}`,\n    Text: `${e.message}\\n\\nType : ${e.type}\\nSource : ${e.source}\\nDate : ${e.date || e.recu_le}\\n\\nDétails :\\n${details}`,\n    HTML: `<div style=\"font-family:sans-serif\"><p style=\"color:${couleur};font-weight:bold\">${e.niveau.toUpperCase()} · ${e.titre}</p>`\n        + `<p>${e.message}</p><p style=\"color:#4b5b52\">Type : <b>${e.type}</b> · source : ${e.source} · ${e.date || e.recu_le}</p>`\n        + `<pre style=\"background:#f8f4ea;padding:8px\">${details.replace(/</g, \"&lt;\")}</pre></div>`\n};\nnode.status({ fill: \"blue\", shape: \"dot\", text: `${dest.Email} : ${e.titre}` });\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "post_mail"
+            ]
+        ]
+    },
+    {
+        "id": "post_ntfy",
+        "type": "http request",
+        "z": "tab_reception",
+        "x": 1790,
+        "y": 260,
+        "name": "POST ntfy",
+        "method": "use",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "wires": [
+            [
+                "resultat"
+            ]
+        ]
+    },
+    {
+        "id": "post_mail",
+        "type": "http request",
+        "z": "tab_reception",
+        "x": 1790,
+        "y": 340,
+        "name": "POST Mailpit",
+        "method": "use",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "wires": [
+            [
+                "resultat"
+            ]
+        ]
+    },
+    {
+        "id": "resultat",
+        "type": "debug",
+        "z": "tab_reception",
+        "x": 1990,
+        "y": 300,
+        "name": "réponse du service",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": true,
+        "complete": "statusCode",
+        "targetType": "msg",
+        "statusVal": "statusCode",
+        "statusType": "msg",
+        "wires": []
+    },
+    {
+        "id": "attraper",
+        "type": "catch",
+        "z": "tab_reception",
+        "x": 130,
+        "y": 300,
+        "name": "erreurs (ntfy ou Mailpit arrêté…)",
+        "scope": null,
+        "uncaught": false,
+        "wires": [
+            [
+                "erreurs"
+            ]
+        ]
+    },
+    {
+        "id": "erreurs",
+        "type": "debug",
+        "z": "tab_reception",
+        "x": 380,
+        "y": 300,
+        "name": "journal des erreurs",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "error",
+        "targetType": "msg",
+        "wires": []
+    },
+    {
+        "id": "c_tab",
+        "type": "comment",
+        "z": "tab_tableau",
+        "x": 260,
+        "y": 40,
+        "name": "Tableau de bord : http://localhost:1880/tableau · JSON : /evenements"
+    },
+    {
+        "id": "in_tab",
+        "type": "http in",
+        "z": "tab_tableau",
+        "x": 130,
+        "y": 100,
+        "name": "GET /tableau",
+        "url": "/tableau",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "wires": [
+            [
+                "html"
+            ]
+        ]
+    },
+    {
+        "id": "html",
+        "type": "function",
+        "z": "tab_tableau",
+        "x": 340,
+        "y": 100,
+        "name": "Page des derniers événements",
+        "func": "// Page HTML : les derniers événements, du plus récent au plus ancien (rafraîchie toutes les 30 s)\nconst liste = global.get(\"evenements\") || [];\nconst compte = global.get(\"compteurs\") || {};\nconst couleur = { info: \"#1d5fa8\", attention: \"#b54708\", alerte: \"#b42318\" };\nconst echap = s => String(s ?? \"\").replace(/[&<>\"]/g, c => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\" }[c]));\nconst lignes = liste.map(e => `<tr><td>${echap((e.date || e.recu_le || \"\").replace(\"T\", \" \").slice(0, 19))}</td>`\n    + `<td><span class=\"pastille\" style=\"background:${couleur[e.niveau]}\">${echap(e.niveau)}</span></td>`\n    + `<td><code>${echap(e.type)}</code></td><td>${echap(e.source)}</td>`\n    + `<td><b>${echap(e.titre)}</b><br>${echap(e.message)}</td></tr>`).join(\"\");\nconst resume = Object.entries(compte).sort().map(([t, k]) => `<span class=\"compte\"><code>${echap(t)}</code> ${k}</span>`).join(\"\");\nmsg.payload = `<!doctype html><html lang=\"fr\"><head><meta charset=\"utf-8\"><meta http-equiv=\"refresh\" content=\"30\">\n<title>Fellah360 · événements</title><style>\nbody{font-family:system-ui,sans-serif;background:#faf7f0;color:#081a12;margin:24px}\nh1{color:#216744;margin:0 0 4px}p.sous{color:#4b5b52;margin:0 0 16px}\ntable{border-collapse:collapse;width:100%;background:#fff;border-radius:12px;overflow:hidden}\ntd,th{padding:8px 10px;border-bottom:1px solid #f1e9d6;text-align:left;vertical-align:top;font-size:14px}\nth{background:#eef7f1;color:#16412d}.pastille{color:#fff;border-radius:999px;padding:2px 8px;font-size:12px}\n.compte{display:inline-block;background:#fff;border:1px solid #e5d7b5;border-radius:999px;padding:3px 10px;margin:0 6px 6px 0;font-size:13px}\n</style></head><body><h1>Fellah360 · événements</h1>\n<p class=\"sous\">${liste.length} dernier(s) événement(s) reçu(s) par Node-RED (flows Prefect, porte de qualité, retour arrière).</p>\n<div>${resume}</div><table><tr><th>Date</th><th>Niveau</th><th>Type</th><th>Source</th><th>Message</th></tr>\n${lignes || '<tr><td colspan=\"5\">Aucun événement pour l\\'instant.</td></tr>'}</table></body></html>`;\nmsg.headers = { \"Content-Type\": \"text/html; charset=utf-8\" };\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "rep_tab"
+            ]
+        ]
+    },
+    {
+        "id": "rep_tab",
+        "type": "http response",
+        "z": "tab_tableau",
+        "x": 560,
+        "y": 100,
+        "name": "page HTML",
+        "statusCode": "",
+        "headers": {},
+        "wires": []
+    },
+    {
+        "id": "in_json",
+        "type": "http in",
+        "z": "tab_tableau",
+        "x": 140,
+        "y": 160,
+        "name": "GET /evenements",
+        "url": "/evenements",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "wires": [
+            [
+                "json"
+            ]
+        ]
+    },
+    {
+        "id": "json",
+        "type": "function",
+        "z": "tab_tableau",
+        "x": 340,
+        "y": 160,
+        "name": "100 derniers (JSON)",
+        "func": "msg.payload = { compteurs: global.get(\"compteurs\") || {}, evenements: global.get(\"evenements\") || [] };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "rep_json"
+            ]
+        ]
+    },
+    {
+        "id": "rep_json",
+        "type": "http response",
+        "z": "tab_tableau",
+        "x": 560,
+        "y": 160,
+        "name": "JSON",
+        "statusCode": "",
+        "headers": {},
+        "wires": []
+    },
+    {
+        "id": "c_demo",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 420,
+        "y": 40,
+        "name": "Les 13 événements : qui les envoie, quand, et qui est prévenu (cliquer sur un bouton = un exemple)"
+    },
+    {
+        "id": "demo_nouvelles_donnees",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 100,
+        "name": " 1. nouvelles_donnees (info)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"nouvelles_donnees\", \"niveau\": \"info\", \"titre\": \"Nouvelles données\", \"message\": \"Données mises à jour : datagov (1 fichier déposé à la main). Prévisions relancées.\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_nouvelles_donnees",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 100,
+        "name": "ingest_flow · 06:00 ou dès qu'un fichier arrive dans data/depot/  →  tableau de bord"
+    },
+    {
+        "id": "demo_simulation",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 160,
+        "name": " 2. simulation (attention)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"simulation\", \"niveau\": \"attention\", \"titre\": \"Simulation Monte-Carlo de la saison 2026-2027\", \"message\": \"20000 fins de saison simulées (kubernetes). agadir : sèche 55 %, normale 30 %, humide 15 %.\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_simulation",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 160,
+        "name": "simulate_flow · 06:30 · Jobs Kubernetes Monte-Carlo  →  téléphone + conseillers"
+    },
+    {
+        "id": "demo_previsions",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 220,
+        "name": " 3. previsions (info)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"previsions\", \"niveau\": \"info\", \"titre\": \"Prévisions du jour\", \"message\": \"3 alerte(s) dont 1 nouvelle(s). Saison 2026-2027 au 01-01 (scénario normal) : agadir: normale.\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_previsions",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 220,
+        "name": "predict_flow · 07:00 · résumé du jour  →  tableau de bord"
+    },
+    {
+        "id": "demo_alerte_saison",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 280,
+        "name": " 4. alerte_saison (alerte)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"alerte_saison\", \"niveau\": \"alerte\", \"titre\": \"Saison sèche prévue\", \"message\": \"agadir : saison 2026-2027 sèche probable au 01-01 (probabilité 41 %, normale)\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_alerte_saison",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 280,
+        "name": "predict_flow · M1 prévoit une saison sèche  →  téléphone + conseillers"
+    },
+    {
+        "id": "demo_crue",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 340,
+        "name": " 5. crue (alerte)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"crue\", \"niveau\": \"alerte\", \"titre\": \"Risque de crue demain\", \"message\": \"ait_melloul : crue prévue demain (probabilité 72 %)\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_crue",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 340,
+        "name": "predict_flow · M2 prévoit une crue demain  →  téléphone + conseillers"
+    },
+    {
+        "id": "demo_reserve_basse",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 400,
+        "name": " 6. reserve_basse (attention)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"reserve_basse\", \"niveau\": \"attention\", \"titre\": \"Réserve de barrage basse\", \"message\": \"abdelmoumen : réserve prévue à 14 % de la capacité fin 2026-12-31 (30.1 Mm³)\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_reserve_basse",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 400,
+        "name": "predict_flow · M4 : réserve < 20 % de la capacité  →  téléphone + conseillers"
+    },
+    {
+        "id": "demo_derive",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 460,
+        "name": " 7. derive (alerte)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"derive\", \"niveau\": \"alerte\", \"titre\": \"Dérive des données de M2\", \"message\": \"PSI max 0.34 sur 120 lignes nouvelles ; en dérive : debit_moy_30j, pluie_nasa_30j.\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_derive",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 460,
+        "name": "monitor_flow · 07:30 · PSI > 0,2  →  équipe MLOps"
+    },
+    {
+        "id": "demo_reentrainement",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 520,
+        "name": " 8. reentrainement (attention)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"reentrainement\", \"niveau\": \"attention\", \"titre\": \"Réentraînement de M2 lancé\", \"message\": \"Dérive des données (PSI max 0.34) : train_flow déclenché pour M2.\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_reentrainement",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 520,
+        "name": "monitor_flow · déclenche train_flow/cycle-complet  →  équipe MLOps"
+    },
+    {
+        "id": "demo_promotion",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 580,
+        "name": " 9. promotion (info)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"promotion\", \"niveau\": \"info\", \"titre\": \"Nouveau champion pour m2_debit\", \"message\": \"m2_debit : @champion bascule de v3 à v5 (porte de qualité passée).\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_promotion",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 580,
+        "name": "train_flow · la porte de qualité est passée  →  équipe MLOps"
+    },
+    {
+        "id": "demo_promotion_refusee",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 640,
+        "name": "10. promotion_refusee (alerte)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"promotion_refusee\", \"niveau\": \"alerte\", \"titre\": \"Promotion refusée\", \"message\": \"m4_barrages : challenger v6 refusé (échec : calibration 0.62 hors 0.70–0.90)\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_promotion_refusee",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 640,
+        "name": "train_flow / promote · la porte de qualité refuse  →  équipe MLOps"
+    },
+    {
+        "id": "demo_deploiement",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 700,
+        "name": "11. deploiement (info)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"deploiement\", \"niveau\": \"info\", \"titre\": \"Nouvelle version de l'API en service\", \"message\": \"fellah360-api:champ-20261205-0812 déployée sans coupure en 48 s (m2_debit=v5).\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_deploiement",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 700,
+        "name": "deploy_flow · nouveau champion → rolling update  →  équipe MLOps"
+    },
+    {
+        "id": "demo_retour_arriere",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 760,
+        "name": "12. retour_arriere (attention)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"retour_arriere\", \"niveau\": \"attention\", \"titre\": \"Retour arrière effectué\", \"message\": \"m2_debit : @champion v5 → v3, en 41 s (moins de 5 minutes).\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_retour_arriere",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 760,
+        "name": "make retour-arriere · @champion ou kubectl rollout undo  →  équipe MLOps"
+    },
+    {
+        "id": "demo_echec_flow",
+        "type": "inject",
+        "z": "tab_demo",
+        "x": 160,
+        "y": 820,
+        "name": "13. echec_flow (alerte)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"type\": \"echec_flow\", \"niveau\": \"alerte\", \"titre\": \"predict_flow en échec\", \"message\": \"Le flow predict_flow (exécution calm-otter) s'est arrêté : API injoignable.\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payloadType": "json",
+        "wires": [
+            [
+                "demo_horodater"
+            ]
+        ]
+    },
+    {
+        "id": "demo_c_echec_flow",
+        "type": "comment",
+        "z": "tab_demo",
+        "x": 1000,
+        "y": 820,
+        "name": "n'importe quel flow qui s'arrête en erreur  →  équipe MLOps"
+    },
+    {
+        "id": "demo_horodater",
+        "type": "function",
+        "z": "tab_demo",
+        "x": 420,
+        "y": 460,
+        "name": "horodater",
+        "func": "msg.payload.date = new Date().toISOString();\nmsg.payload.recu_le = msg.payload.date;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "wires": [
+            [
+                "lien_demo_out"
+            ]
+        ]
+    },
+    {
+        "id": "lien_demo_out",
+        "type": "link out",
+        "z": "tab_demo",
+        "x": 545,
+        "y": 460,
+        "name": "vers la réception",
+        "mode": "link",
+        "links": [
+            "lien_demo_in"
+        ]
+    }
+]

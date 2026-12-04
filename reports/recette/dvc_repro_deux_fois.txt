@@ -1,0 +1,29 @@
+### dvc repro n°1
+'data/raw/datagov.dvc' didn't change, skipping
+Stage 'parse' didn't change, skipping
+Stage 'cible' didn't change, skipping
+'data/raw/nasa_power.dvc' didn't change, skipping
+Stage 'features_m1' didn't change, skipping
+Stage 'features_m2' didn't change, skipping
+Stage 'features_m3' didn't change, skipping
+'data/raw/nasa_power_tensift.dvc' didn't change, skipping
+Stage 'features_m4' didn't change, skipping
+Stage 'reference' didn't change, skipping
+Data and pipelines are up to date.
+durée : .958799000 s
+### dvc repro n°2
+'data/raw/datagov.dvc' didn't change, skipping
+Stage 'parse' didn't change, skipping
+Stage 'cible' didn't change, skipping
+'data/raw/nasa_power.dvc' didn't change, skipping
+Stage 'features_m1' didn't change, skipping
+Stage 'features_m2' didn't change, skipping
+Stage 'features_m3' didn't change, skipping
+'data/raw/nasa_power_tensift.dvc' didn't change, skipping
+Stage 'features_m4' didn't change, skipping
+Stage 'reference' didn't change, skipping
+Data and pipelines are up to date.
+durée : .857902000 s
+Data and pipelines are up to date.
+--- après correction .dvcignore (__pycache__/, *.pyc) : dvc status + dvc repro sur le clone
+Data and pipelines are up to date. (0 étape rejouée)
