@@ -510,6 +510,37 @@
         ]
       }
     },
+    "/explication": {
+      "get": {
+        "tags": [
+          "modèles"
+        ],
+        "summary": "Explication",
+        "description": "Ce qui compte pour chaque champion (SHAP sur le jeu de test), calculé par `make shap`.",
+        "operationId": "explication_explication_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Explication"
+                  },
+                  "type": "array",
+                  "title": "Response Explication Explication Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/metriques": {
       "get": {
         "tags": [
@@ -715,6 +746,30 @@
         ],
         "title": "Alerte"
       },
+      "CibleExpliquee": {
+        "properties": {
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "unite": {
+            "type": "string",
+            "title": "Unite",
+            "description": "« pts » = points de pourcentage, « % », « Mm³ »"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nom",
+          "libelle",
+          "unite"
+        ],
+        "title": "CibleExpliquee"
+      },
       "ClimatEnCours": {
         "properties": {
           "source": {
@@ -846,6 +901,43 @@
           "mot_de_passe"
         ],
         "title": "Connexion"
+      },
+      "ContributionShap": {
+        "properties": {
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "valeur": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valeur"
+          },
+          "contribution": {
+            "type": "number",
+            "title": "Contribution"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nom",
+          "libelle",
+          "contribution"
+        ],
+        "title": "ContributionShap"
       },
       "DemandeAssistant": {
         "properties": {
@@ -1269,6 +1361,148 @@
           "questions"
         ],
         "title": "EtatAssistant"
+      },
+      "ExempleShap": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "valeur_moyenne": {
+            "type": "number",
+            "title": "Valeur Moyenne"
+          },
+          "valeur_prevue": {
+            "type": "number",
+            "title": "Valeur Prevue"
+          },
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/ContributionShap"
+            },
+            "type": "array",
+            "title": "Contributions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "valeur_moyenne",
+          "valeur_prevue",
+          "contributions"
+        ],
+        "title": "ExempleShap"
+      },
+      "Explication": {
+        "properties": {
+          "modele": {
+            "$ref": "#/components/schemas/InfoModele"
+          },
+          "disponible": {
+            "type": "boolean",
+            "title": "Disponible"
+          },
+          "cible": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CibleExpliquee"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "methode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Methode"
+          },
+          "n": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "N"
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date"
+          },
+          "valeur_moyenne": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valeur Moyenne"
+          },
+          "variables": {
+            "items": {
+              "$ref": "#/components/schemas/VariableShap"
+            },
+            "type": "array",
+            "title": "Variables",
+            "default": []
+          },
+          "exemple": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExempleShap"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "avertissement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avertissement"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "modele",
+          "disponible"
+        ],
+        "title": "Explication"
       },
       "Fiche": {
         "properties": {
@@ -2582,6 +2816,48 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "VariableShap": {
+        "properties": {
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "importance": {
+            "type": "number",
+            "title": "Importance",
+            "description": "moyenne de |SHAP| sur le jeu de test, dans l'unité de la cible"
+          },
+          "part_pct": {
+            "type": "number",
+            "title": "Part Pct",
+            "description": "part de l'importance totale"
+          },
+          "sens": {
+            "type": "string",
+            "enum": [
+              "hausse",
+              "baisse",
+              "variable",
+              "categorie"
+            ],
+            "title": "Sens",
+            "description": "hausse : une valeur haute fait monter la prévision ; baisse : la fait baisser"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nom",
+          "libelle",
+          "importance",
+          "part_pct",
+          "sens"
+        ],
+        "title": "VariableShap"
       }
     },
     "securitySchemes": {

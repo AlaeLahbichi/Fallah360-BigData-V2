@@ -177,6 +177,11 @@ final alertesProvider = FutureProvider<List<Alerte>>((ref) async {
   return l.map((e) => Alerte.fromJson(e as Json)).toList()..sort((a, b) => a.rang.compareTo(b.rang));
 });
 
+final explicationProvider = FutureProvider<List<Explication>>((ref) async {
+  final l = await ref.watch(apiProvider).get('/explication') as List;
+  return l.map((e) => Explication.fromJson(e as Json)).toList();
+});
+
 final modelesProvider = FutureProvider<List<ModeleCharge>>((ref) async {
   final l = await ref.watch(apiProvider).get('/modeles') as List;
   return l.map((e) => ModeleCharge.fromJson(e as Json)).toList();

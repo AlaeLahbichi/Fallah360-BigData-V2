@@ -14,6 +14,7 @@ Points d'accès :
   GET  /alertes              sécheresse, crue, réserve basse, porte de qualité        (tous les rôles)
   GET  /modeles              champions servis (version, outil, porte de qualité)      (conseiller, admin)
   POST /modeles/recharger    recharge les @champion après une promotion               (admin)
+  GET  /explication          ce qui compte pour chaque champion (SHAP)                (admin)
   GET  /metriques            latence par point d'accès (p50, p95)                     (admin)
   GET  /assistant            questions guidées de l'assistant et LLM utilisé          (tous les rôles)
   POST /assistant            discussion : le LLM (OpenRouter) interroge M1 à M4       (tous les rôles)
@@ -208,6 +209,23 @@ def creer_app(chargeur: Callable[[FastAPI], None] = charger_tout) -> FastAPI:
     def recharger() -> list[dict]:
         app.state.chargeur(app)
         return modeles()
+
+    @app.get("/explication", response_model=list[s.Explication], tags=["modèles"],
+             dependencies=[Depends(exiger("admin"))])
+    def explication() -> list[dict]:
+        """Ce qui compte pour chaque champion (SHAP sur le jeu de test), calculé par `make shap`."""
+        out = []
+        for m in app.state.modeles.values():
+            e = m.explication
+            if e and str(e.get("version")) == m.version:
+                champs = {k: e.get(k) for k in ("cible", "methode", "n", "date", "valeur_moyenne", "variables",
+                                                 "exemple", "avertissement")}
+                out.append({"modele": m.info(), "disponible": True, **champs})
+            else:
+                out.append({"modele": m.info(), "disponible": False,
+                            "message": f"pas encore calculé pour {m.nom} v{m.version} : lancer make shap, "
+                                       "puis recharger les modèles"})
+        return out
 
     @app.get("/metriques", tags=["service"], dependencies=[Depends(exiger("admin"))])
     def metriques() -> dict:

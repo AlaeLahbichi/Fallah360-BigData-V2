@@ -322,6 +322,37 @@ def test_recharger_admin(client):
     assert r.status_code == 200 and {m["service"] for m in r.json()} == {"python", "scoreur H2O"}
 
 
+def test_explication_reservee_admin_et_liee_a_la_version(client):
+    shap = {"version": "3", "cible": {"nom": "p_crue", "libelle": "Probabilité de crue", "unite": "pts"},
+            "methode": "SHAP", "n": 200, "date": "2026-12-05", "valeur_moyenne": 6.0,
+            "variables": [{"nom": "debit_j", "libelle": "Débit du jour", "importance": 3.2, "part_pct": 32.0,
+                           "sens": "hausse"}],
+            "exemple": {"description": "ait_melloul", "valeur_moyenne": 6.0, "valeur_prevue": 80.0,
+                        "contributions": [{"nom": "debit_j", "libelle": "Débit du jour", "valeur": 358.0,
+                                           "contribution": 74.0}]},
+            "avertissement": "pas une cause"}
+    client.app.state.modeles["debit"].explication = shap
+    client.app.state.modeles["saison"].explication = {**shap, "version": "2"}    # ancienne version : ignorée
+    for role in ("agriculteur", "conseiller"):
+        assert client.get("/explication", headers=entete(client, role)).status_code == 403
+    r = {e["modele"]["nom"]: e for e in client.get("/explication", headers=entete(client, "admin")).json()}
+    assert r["m2_debit"]["disponible"] and r["m2_debit"]["variables"][0]["sens"] == "hausse"
+    assert not r["m1_saison"]["disponible"] and "make shap" in r["m1_saison"]["message"]
+
+
+def test_resume_shap_additif():
+    import numpy as np
+
+    from src.evaluate.explication import resumer
+    test = pd.DataFrame({"station": ["agadir", "ybt"], "cumul_mm": [50.0, 300.0], "saison": [2020, 2021],
+                         "date_decision": ["01-01", "01-01"]})
+    valeurs, base = np.array([[1.0, 20.0], [-0.5, -10.0]]), np.array([30.0, 30.0])
+    r, i = resumer("m1", ["station", "cumul_mm"], ["station"], test, valeurs, base)
+    assert i == 0 and r["variables"][0]["nom"] == "cumul_mm" and r["variables"][1]["sens"] == "categorie"
+    e = r["exemple"]
+    assert e["valeur_prevue"] == 51.0 and e["valeur_moyenne"] + sum(c["contribution"] for c in e["contributions"]) == 51.0
+
+
 def test_sans_cle_de_signature_503(client, monkeypatch):
     monkeypatch.setenv("API_JWT_SECRET", "courte")
     assert client.post("/token", json={"utilisateur": "admin", "mot_de_passe": MDP["admin"]}).status_code == 503

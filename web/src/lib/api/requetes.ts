@@ -171,6 +171,10 @@ export function useModeles(actif: boolean) {
   return useQuery({ queryKey: ["modeles"], queryFn: () => deballer(api.GET("/modeles")), enabled: actif });
 }
 
+export function useExplication(actif: boolean) {
+  return useQuery({ queryKey: ["explication"], queryFn: () => deballer(api.GET("/explication")), enabled: actif });
+}
+
 export type Metriques = Record<string, { n: number; p50_ms: number; p95_ms: number; max_ms: number }>;
 export function useMetriques(actif: boolean) {
   return useQuery({

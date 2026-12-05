@@ -8,7 +8,7 @@ VENV_BIN := .venv/bin
 
 ADB ?= $(HOME)/Library/Android/sdk/platform-tools/adb
 
-.PHONY: help setup lock services services-down ingest data reference orange orange-m1 m1-dev m1 m0 registre rapport h2o-flow h2o-classement phase3 orange-m2 m2-dev m2 registre-m2 phase4-m2 orange-m3 m3-dev m3 registre-m3 phase4-m3 orange-m4 m4-dev m4 registre-m4 phase4-m4 promote promote-demo prefect-serveur train-flow-servir scoreur-h2o api api-verifier charge openapi docker-api docker-api-down eval-assistant web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes flows ingest-flow predict-flow simulate-flow monitor-flow surveillance-reference derive-demo retour-arriere retour-arriere-image test lint
+.PHONY: help setup lock services services-down ingest data reference orange orange-m1 m1-dev m1 m0 registre rapport h2o-flow h2o-classement phase3 orange-m2 m2-dev m2 registre-m2 phase4-m2 orange-m3 m3-dev m3 registre-m3 phase4-m3 orange-m4 m4-dev m4 registre-m4 phase4-m4 promote promote-demo prefect-serveur train-flow-servir scoreur-h2o api api-verifier charge openapi docker-api docker-api-down eval-assistant shap web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes flows ingest-flow predict-flow simulate-flow monitor-flow surveillance-reference derive-demo retour-arriere retour-arriere-image test lint
 
 help:            ## Affiche cette aide
 	@grep -hE '^[a-z0-9-]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -143,6 +143,9 @@ docker-api:      ## Construit et lance l'API et le scoreur H2O dans Docker (avec
 	docker compose up -d --build api
 docker-api-down: ## Arrête l'API et le scoreur H2O (MLflow reste en marche)
 	docker compose stop api scoreur-h2o
+shap:            ## Explicabilité : SHAP sur chaque @champion (test) → reports/explication/ + MLflow ; puis recharger l'API
+	$(PY) -W ignore -m src.evaluate.explication
+
 EVAL_ARGS ?=
 eval-assistant:  ## Évalue l'assistant LLM (52 questions FR/AR/darija) dans le conteneur de l'API → MLflow + reports/
 	mkdir -p reports/assistant

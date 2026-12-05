@@ -265,3 +265,53 @@ class Catalogue {
 
   List<String> get produits => (_rendement['produits'] as List).cast<String>();
 }
+
+/// Explicabilité (SHAP) d'un champion : GET /explication, réservé à l'admin.
+class VariableShap {
+  VariableShap.fromJson(Json j)
+    : nom = j['nom'] as String,
+      libelle = j['libelle'] as String,
+      partPct = _d(j['part_pct']),
+      sens = j['sens'] as String;
+  final String nom, libelle, sens;
+  final double partPct;
+}
+
+class ContributionShap {
+  ContributionShap.fromJson(Json j)
+    : nom = j['nom'] as String,
+      libelle = j['libelle'] as String,
+      valeur = j['valeur'],
+      contribution = _d(j['contribution']);
+  final String nom, libelle;
+  final Object? valeur;
+  final double contribution;
+}
+
+class Explication {
+  Explication.fromJson(Json j)
+    : modele = InfoModele.fromJson(j['modele'] as Json),
+      disponible = j['disponible'] as bool,
+      cible = (j['cible'] as Json?)?['libelle'] as String?,
+      unite = ((j['cible'] as Json?)?['unite'] as String?) ?? '',
+      methode = j['methode'] as String?,
+      n = j['n'] as int?,
+      date = j['date'] as String?,
+      variables = [for (final v in (j['variables'] as List? ?? [])) VariableShap.fromJson(v as Json)],
+      exempleDescription = (j['exemple'] as Json?)?['description'] as String?,
+      exempleMoyenne = _dn((j['exemple'] as Json?)?['valeur_moyenne']),
+      exemplePrevue = _dn((j['exemple'] as Json?)?['valeur_prevue']),
+      contributions = [
+        for (final c in ((j['exemple'] as Json?)?['contributions'] as List? ?? [])) ContributionShap.fromJson(c as Json),
+      ],
+      avertissement = j['avertissement'] as String?,
+      message = j['message'] as String?;
+  final InfoModele modele;
+  final bool disponible;
+  final String unite;
+  final String? cible, methode, date, exempleDescription, avertissement, message;
+  final int? n;
+  final double? exempleMoyenne, exemplePrevue;
+  final List<VariableShap> variables;
+  final List<ContributionShap> contributions;
+}

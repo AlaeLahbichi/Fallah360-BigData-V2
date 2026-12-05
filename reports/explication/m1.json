@@ -1,0 +1,174 @@
+{
+  "modele": "m1_saison",
+  "cle": "saison",
+  "version": "1",
+  "outil": "flaml",
+  "execution": "flaml-60",
+  "cible": {
+    "nom": "p_seche",
+    "libelle": "Probabilité d'une saison sèche",
+    "unite": "pts"
+  },
+  "jeu": "test",
+  "n": 80,
+  "date": "2026-12-05 00:06 UTC",
+  "valeur_moyenne": 33.155,
+  "variables": [
+    {
+      "nom": "ratio_normale",
+      "libelle": "Pluie cumulée / normale",
+      "importance": 2.8247,
+      "part_pct": 42.1,
+      "sens": "baisse"
+    },
+    {
+      "nom": "cumul_nasa_mm",
+      "libelle": "Pluie cumulée (satellite)",
+      "importance": 1.2139,
+      "part_pct": 18.1,
+      "sens": "baisse"
+    },
+    {
+      "nom": "t2m_moy",
+      "libelle": "Température moyenne",
+      "importance": 0.6723,
+      "part_pct": 10.0,
+      "sens": "baisse"
+    },
+    {
+      "nom": "bilan_mm",
+      "libelle": "Bilan pluie − évaporation",
+      "importance": 0.5115,
+      "part_pct": 7.6,
+      "sens": "baisse"
+    },
+    {
+      "nom": "max_jour_mm",
+      "libelle": "Plus forte pluie en un jour",
+      "importance": 0.3363,
+      "part_pct": 5.0,
+      "sens": "baisse"
+    },
+    {
+      "nom": "ratio_nasa_normale",
+      "libelle": "Pluie satellite / normale",
+      "importance": 0.219,
+      "part_pct": 3.3,
+      "sens": "hausse"
+    },
+    {
+      "nom": "mois_saison",
+      "libelle": "Mois de la saison",
+      "importance": 0.2154,
+      "part_pct": 3.2,
+      "sens": "hausse"
+    },
+    {
+      "nom": "rh2m_moy",
+      "libelle": "Humidité de l'air",
+      "importance": 0.2052,
+      "part_pct": 3.1,
+      "sens": "hausse"
+    },
+    {
+      "nom": "jours_depuis_pluie",
+      "libelle": "Jours depuis la dernière pluie",
+      "importance": 0.1867,
+      "part_pct": 2.8,
+      "sens": "hausse"
+    },
+    {
+      "nom": "nb_jours_pluie",
+      "libelle": "Jours de pluie",
+      "importance": 0.1348,
+      "part_pct": 2.0,
+      "sens": "variable"
+    },
+    {
+      "nom": "ecart_jours_pluie",
+      "libelle": "Écart de jours de pluie / normale",
+      "importance": 0.1012,
+      "part_pct": 1.5,
+      "sens": "baisse"
+    },
+    {
+      "nom": "pluie_recente_mm",
+      "libelle": "Pluie récente",
+      "importance": 0.0488,
+      "part_pct": 0.7,
+      "sens": "baisse"
+    },
+    {
+      "nom": "cumul_mm",
+      "libelle": "Pluie cumulée depuis septembre",
+      "importance": 0.0372,
+      "part_pct": 0.6,
+      "sens": "baisse"
+    },
+    {
+      "nom": "station",
+      "libelle": "Station",
+      "importance": 0.0,
+      "part_pct": 0.0,
+      "sens": "categorie"
+    },
+    {
+      "nom": "et0_mm",
+      "libelle": "Évaporation (ET0)",
+      "importance": 0.0,
+      "part_pct": 0.0,
+      "sens": "variable"
+    }
+  ],
+  "exemple": {
+    "description": "ybt, saison 2021-2022, décision au 02-01",
+    "valeur_moyenne": 33.155,
+    "valeur_prevue": 41.14,
+    "contributions": [
+      {
+        "nom": "ratio_normale",
+        "libelle": "Pluie cumulée / normale",
+        "valeur": 0.3,
+        "contribution": 5.124
+      },
+      {
+        "nom": "t2m_moy",
+        "libelle": "Température moyenne",
+        "valeur": 18.97,
+        "contribution": 0.918
+      },
+      {
+        "nom": "cumul_nasa_mm",
+        "libelle": "Pluie cumulée (satellite)",
+        "valeur": 40.95,
+        "contribution": 0.877
+      },
+      {
+        "nom": "bilan_mm",
+        "libelle": "Bilan pluie − évaporation",
+        "valeur": -579.32,
+        "contribution": 0.705
+      },
+      {
+        "nom": "ecart_jours_pluie",
+        "libelle": "Écart de jours de pluie / normale",
+        "valeur": -8.02,
+        "contribution": 0.404
+      },
+      {
+        "nom": "mois_saison",
+        "libelle": "Mois de la saison",
+        "valeur": 5.0,
+        "contribution": 0.257
+      },
+      {
+        "nom": "autres",
+        "libelle": "9 autres variables",
+        "valeur": null,
+        "contribution": -0.299
+      }
+    ]
+  },
+  "avertissement": "SHAP décrit ce que le modèle a appris à regarder, pas une cause physique : une variable importante est liée à la prévision dans les données passées, elle ne la provoque pas forcément.",
+  "methode": "SHAP par permutation (80 lignes du test, fond de 50 lignes d'entraînement)"
+}

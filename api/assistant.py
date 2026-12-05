@@ -558,10 +558,16 @@ def resume(f: Fiche, langue: Langue) -> str:
 
 
 def pour_llm(r: Any) -> str:
-    """Résultat compact pour le LLM : sans les trajectoires (longues), 6 000 caractères au plus."""
+    """Résultat compact pour le LLM : sans les trajectoires (longues), 6 000 caractères au plus. Les probabilités
+    arrivent déjà en pourcentage arrondi (0.3349 → "33 %") : le LLM les recopie, il n'a rien à calculer."""
+    def pct(v):
+        return f"{round(100 * v)} %" if isinstance(v, (int, float)) and not isinstance(v, bool) else v
+
     def couper(x):
         if isinstance(x, dict):
-            return {k: couper(v) for k, v in x.items() if k not in ("trajectoire", "etalonnage")}
+            return {k: ({c: pct(p) for c, p in v.items()} if k == "probabilites" and isinstance(v, dict)
+                        else pct(v) if k == "probabilite_crue" else couper(v))
+                    for k, v in x.items() if k not in ("trajectoire", "etalonnage")}
         if isinstance(x, list):
             return [couper(v) for v in x[:12]]
         return x
@@ -640,7 +646,8 @@ d'apprentissage automatique, entraînés sur les données ouvertes data.gov.ma, 
 
 Règles, sans exception :
 1. Tu n'inventes et ne calcules JAMAIS une prévision : chaque chiffre vient d'un outil. Pour toute question de \
-prévision, appelle l'outil adapté (tu peux en appeler plusieurs).
+prévision, appelle l'outil adapté (tu peux en appeler plusieurs). Recopie les chiffres tels que l'outil les \
+donne (les probabilités sont déjà en pourcentage arrondi) : ne les arrondis pas et n'en fais pas la moyenne.
 2. Appelle l'outil MÊME S'IL MANQUE des paramètres : laisse vides ceux que l'utilisateur n'a pas donnés, ne les \
 devine pas, et ne lui demande JAMAIS toi-même une information (station, date, culture…) : la plateforme lui \
 proposera les choix possibles en boutons. Traduis par contre ce qu'il a dit : « décembre » → 12-01, « oued Souss » → ait_melloul, \

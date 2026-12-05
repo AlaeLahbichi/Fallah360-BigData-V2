@@ -1,0 +1,167 @@
+{
+  "modele": "m4_barrages",
+  "cle": "barrages",
+  "version": "1",
+  "outil": "h2o",
+  "execution": "h2o-10_modeles-300",
+  "cible": {
+    "nom": "variation_7j",
+    "libelle": "Variation de la réserve dans 7 jours",
+    "unite": "Mm³"
+  },
+  "jeu": "test",
+  "n": 120,
+  "date": "2026-12-05 00:14 UTC",
+  "valeur_moyenne": -0.069,
+  "variables": [
+    {
+      "nom": "variation_1j",
+      "libelle": "Variation sur 1 jour",
+      "importance": 0.3633,
+      "part_pct": 33.6,
+      "sens": "hausse"
+    },
+    {
+      "nom": "mois",
+      "libelle": "Mois",
+      "importance": 0.1124,
+      "part_pct": 10.4,
+      "sens": "variable"
+    },
+    {
+      "nom": "bilan_30j",
+      "libelle": "Bilan pluie − évaporation 30 jours",
+      "importance": 0.1087,
+      "part_pct": 10.1,
+      "sens": "hausse"
+    },
+    {
+      "nom": "variation_3j",
+      "libelle": "Variation sur 3 jours",
+      "importance": 0.0942,
+      "part_pct": 8.7,
+      "sens": "hausse"
+    },
+    {
+      "nom": "taux_j",
+      "libelle": "Taux de remplissage",
+      "importance": 0.076,
+      "part_pct": 7.0,
+      "sens": "variable"
+    },
+    {
+      "nom": "variation_7j",
+      "libelle": "Variation sur 7 jours",
+      "importance": 0.0635,
+      "part_pct": 5.9,
+      "sens": "variable"
+    },
+    {
+      "nom": "pluie_nasa_7j",
+      "libelle": "Pluie 7 jours (satellite)",
+      "importance": 0.0594,
+      "part_pct": 5.5,
+      "sens": "hausse"
+    },
+    {
+      "nom": "barrage",
+      "libelle": "Barrage",
+      "importance": 0.0476,
+      "part_pct": 4.4,
+      "sens": "categorie"
+    },
+    {
+      "nom": "et0_7j",
+      "libelle": "Évaporation 7 jours",
+      "importance": 0.047,
+      "part_pct": 4.3,
+      "sens": "baisse"
+    },
+    {
+      "nom": "pluie_nasa_30j",
+      "libelle": "Pluie 30 jours (satellite)",
+      "importance": 0.043,
+      "part_pct": 4.0,
+      "sens": "variable"
+    },
+    {
+      "nom": "t2m_j",
+      "libelle": "Température du jour",
+      "importance": 0.0274,
+      "part_pct": 2.5,
+      "sens": "variable"
+    },
+    {
+      "nom": "reserve_j",
+      "libelle": "Réserve du jour",
+      "importance": 0.0234,
+      "part_pct": 2.2,
+      "sens": "hausse"
+    },
+    {
+      "nom": "capacite_mm3",
+      "libelle": "Capacité",
+      "importance": 0.0075,
+      "part_pct": 0.7,
+      "sens": "hausse"
+    },
+    {
+      "nom": "groupe",
+      "libelle": "Taille du barrage",
+      "importance": 0.0063,
+      "part_pct": 0.6,
+      "sens": "categorie"
+    }
+  ],
+  "exemple": {
+    "description": "lalla_takerkoust, le 2026-10-24",
+    "valeur_moyenne": -0.069,
+    "valeur_prevue": 3.733,
+    "contributions": [
+      {
+        "nom": "variation_1j",
+        "libelle": "Variation sur 1 jour",
+        "valeur": 0.12,
+        "contribution": 1.539
+      },
+      {
+        "nom": "mois",
+        "libelle": "Mois",
+        "valeur": 10.0,
+        "contribution": 0.889
+      },
+      {
+        "nom": "barrage",
+        "libelle": "Barrage",
+        "valeur": "lalla_takerkoust",
+        "contribution": 0.644
+      },
+      {
+        "nom": "bilan_30j",
+        "libelle": "Bilan pluie − évaporation 30 jours",
+        "valeur": -78.35,
+        "contribution": 0.354
+      },
+      {
+        "nom": "pluie_nasa_7j",
+        "libelle": "Pluie 7 jours (satellite)",
+        "valeur": 7.72,
+        "contribution": 0.249
+      },
+      {
+        "nom": "et0_7j",
+        "libelle": "Évaporation 7 jours",
+        "valeur": 21.2,
+        "contribution": 0.165
+      },
+      {
+        "nom": "autres",
+        "libelle": "8 autres variables",
+        "valeur": null,
+        "contribution": -0.037
+      }
+    ]
+  },
+  "avertissement": "SHAP décrit ce que le modèle a appris à regarder, pas une cause physique : une variable importante est liée à la prévision dans les données passées, elle ne la provoque pas forcément.",
+  "methode": "SHAP par permutation (120 lignes du test, fond de 50 lignes d'entraînement)"
+}

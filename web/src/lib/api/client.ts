@@ -15,6 +15,7 @@ export type ReponseBarrageEnCours = S["ReponseBarrageEnCours"];
 export type ReponseBarrage = S["ReponseBarrage"];
 export type Alerte = S["Alerte"];
 export type ModeleCharge = S["ModeleCharge"];
+export type Explication = S["Explication"];
 
 type Periode = { debut: string; fin: string };
 /** Réponse de GET /stations (non typée dans le contrat OpenAPI). */

@@ -42,6 +42,7 @@ ICI = Path(__file__).parent
 QUESTIONS = ICI / "questions_assistant.yaml"
 SORTIE_JSON = Path("reports/metrics/assistant_evaluation.json")
 SORTIE_CSV = Path("reports/assistant/evaluation_questions.csv")
+SORTIE_LIGNES = Path("reports/assistant/evaluation_lignes.json")   # pour --reprendre (types exacts)
 
 SEUILS = {"outil_exactitude": (">=", 0.85), "parametres_exactitude": (">=", 0.85),
           "demande_exactitude": (">=", 0.80), "fidelite_chiffres": (">=", 1.0),
@@ -195,7 +196,7 @@ def journaliser_mlflow(resume: dict, usages: dict[str, int]) -> None:
                                "modeles_essayes": ",".join(resume["modeles_essayes"]), "jeu": QUESTIONS.name})
             mlflow.log_metrics({k: float(v) for k, v in resume["mesures"].items()
                                 if isinstance(v, (int, float)) and not isinstance(v, bool)})
-            mlflow.set_tags({"reussi": str(resume["reussi"]), **{f"usage.{k}": str(v) for k, v in usages.items()}})
+            mlflow.set_tags({"reussi": str(resume["reussi"]), "partiel": str(resume["partiel"]), **{f"usage.{k}": str(v) for k, v in usages.items()}})
             try:
                 mlflow.log_artifact(str(SORTIE_CSV))
                 mlflow.log_artifact(str(SORTIE_JSON))
@@ -210,6 +211,8 @@ def principal() -> None:
     a = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     a.add_argument("--limite", type=int, default=0, help="nombre de questions (0 = toutes)")
     a.add_argument("--ids", default="", help="identifiants séparés par des virgules (ex. fr01,da03)")
+    a.add_argument("--reprendre", action="store_true",
+                   help="garder les réponses déjà obtenues (evaluation_lignes.json) et poser seulement les autres")
     a.add_argument("--pause", type=float, default=float(os.getenv("EVAL_PAUSE_S", "4")),
                    help="secondes entre deux questions (débit limité de l'offre gratuite)")
     args = a.parse_args()
@@ -220,6 +223,14 @@ def principal() -> None:
         questions = [q for q in questions if q["id"] in garder]
     if args.limite:
         questions = questions[:args.limite]
+    ids = [q["id"] for q in questions]
+    acquises = []
+    if args.reprendre and SORTIE_LIGNES.exists():
+        acquises = [x for x in json.loads(SORTIE_LIGNES.read_text(encoding="utf-8"))
+                    if x["disponible"] and x["id"] in ids]
+        faites = {x["id"] for x in acquises}
+        questions = [q for q in questions if q["id"] not in faites]
+        print(f"Reprise : {len(acquises)} réponses déjà obtenues, {len(questions)} questions à poser")
     if not os.getenv("API_KEY_OPENROUTER"):
         raise SystemExit("API_KEY_OPENROUTER absente : l'évaluation du LLM n'a pas de sens sans lui.")
 
@@ -252,20 +263,27 @@ def principal() -> None:
             print(f"[{i:>2}/{len(questions)}] {q['id']} {etat:<12} outil={ligne['outil_obtenu'] or '—':<20} "
                   f"{ligne['duree_s']:>5} s{alerte}", flush=True)
             if len(lignes) >= 3 and not any(lg["disponible"] for lg in lignes[-3:]):
-                reste = ",".join(x["id"] for x in questions[i - 3:])
-                raise SystemExit("\nLLM indisponible 3 fois de suite (quota gratuit du jour épuisé ?) : arrêt sans "
-                                 "écrire de rapport partiel.\nReprendre plus tard : "
-                                 f"make eval-assistant EVAL_ARGS=\"--ids {reste}\"")
+                print("\nLLM indisponible 3 fois de suite (quota gratuit du jour épuisé ?) : arrêt, les réponses "
+                      "obtenues sont gardées.")
+                break
             time.sleep(args.pause)
 
+    tout = {x["id"]: x for x in acquises}
+    tout.update({x["id"]: x for x in lignes})
+    lignes = [tout[i] for i in ids if i in tout]
+    restantes = [i for i in ids if i not in tout or not tout[i]["disponible"]]
+    if not any(x["disponible"] for x in lignes):
+        raise SystemExit("aucune réponse du LLM : rien à écrire")
     SORTIE_CSV.parent.mkdir(parents=True, exist_ok=True)
+    SORTIE_LIGNES.write_text(json.dumps(lignes, ensure_ascii=False, indent=1), encoding="utf-8")
     with SORTIE_CSV.open("w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=list(lignes[0]))
         w.writeheader()
         w.writerows(lignes)
     resume = resumer(lignes)
     resume.update({"date": time.strftime("%Y-%m-%d %H:%M"), "modeles_essayes": assistant.modeles_llm(),
-                   "reponses_par_llm": usages, "jeu": str(QUESTIONS)})
+                   "reponses_par_llm": usages, "jeu": str(QUESTIONS),
+                   "partiel": bool(restantes), "restantes": restantes})
     SORTIE_JSON.parent.mkdir(parents=True, exist_ok=True)
     SORTIE_JSON.write_text(json.dumps(resume, ensure_ascii=False, indent=2), encoding="utf-8")
     journaliser_mlflow(resume, usages)
@@ -275,6 +293,9 @@ def principal() -> None:
         etat = {True: "✓", False: "✗", None: " "}[resume["verdict"].get(k)] if k in SEUILS else " "
         print(f"  {etat} {k:<26} {v}" + (f"   (seuil {resume['seuils'][k]})" if k in SEUILS else ""))
     print(f"\n{'RÉUSSI' if resume['reussi'] else 'SEUILS NON ATTEINTS'} · détail : {SORTIE_CSV}")
+    if restantes:
+        print(f"PARTIEL : {len(restantes)} questions sans réponse ({','.join(restantes)}).\n"
+              "Continuer plus tard : make eval-assistant EVAL_ARGS=--reprendre")
 
 
 if __name__ == "__main__":

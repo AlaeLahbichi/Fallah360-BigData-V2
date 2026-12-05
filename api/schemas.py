@@ -282,3 +282,47 @@ class Alerte(BaseModel):
 class ModeleCharge(InfoModele):
     service: str = Field(description="« python » (dans l'API) ou « scoreur H2O » (conteneur à part).")
     charge_le: str
+
+
+# --- explicabilité (SHAP, admin) --------------------------------------------------------------------------------
+class CibleExpliquee(BaseModel):
+    nom: str
+    libelle: str
+    unite: str = Field(description="« pts » = points de pourcentage, « % », « Mm³ »")
+
+
+class VariableShap(BaseModel):
+    nom: str
+    libelle: str
+    importance: float = Field(description="moyenne de |SHAP| sur le jeu de test, dans l'unité de la cible")
+    part_pct: float = Field(description="part de l'importance totale")
+    sens: Literal["hausse", "baisse", "variable", "categorie"] = Field(
+        description="hausse : une valeur haute fait monter la prévision ; baisse : la fait baisser")
+
+
+class ContributionShap(BaseModel):
+    nom: str
+    libelle: str
+    valeur: str | float | None = None
+    contribution: float
+
+
+class ExempleShap(BaseModel):
+    description: str
+    valeur_moyenne: float
+    valeur_prevue: float
+    contributions: list[ContributionShap]
+
+
+class Explication(BaseModel):
+    modele: InfoModele
+    disponible: bool
+    cible: CibleExpliquee | None = None
+    methode: str | None = None
+    n: int | None = None
+    date: str | None = None
+    valeur_moyenne: float | None = None
+    variables: list[VariableShap] = []
+    exemple: ExempleShap | None = None
+    avertissement: str | None = None
+    message: str | None = None

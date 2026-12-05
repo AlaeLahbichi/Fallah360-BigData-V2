@@ -41,6 +41,7 @@ class ModeleServi:
     execution: str | None
     porte_qualite: str | None
     enveloppe: object
+    explication: dict | None = None          # SHAP du champion (src/evaluate/explication.py), si calculé
     charge_le: str = field(default_factory=lambda: dt.datetime.now(dt.UTC).strftime("%Y-%m-%d %H:%M UTC"))
 
     def info(self) -> dict:
@@ -67,7 +68,20 @@ def charger_champion(nom: str, alias: str = "champion") -> ModeleServi:
     enveloppe.load_context(SimpleNamespace(artifacts=artefacts, source=source))
     log.info("champion chargé : %s v%s (%s)", nom, mv.version, mv.tags.get("execution"))
     return ModeleServi(nom, str(mv.version), mv.tags.get("outil", "?"), mv.tags.get("execution"),
-                       mv.tags.get("porte_qualite"), enveloppe)
+                       mv.tags.get("porte_qualite"), enveloppe, lire_explication(mv.run_id))
+
+
+def lire_explication(run_id: str) -> dict | None:
+    """SHAP enregistré avec la version champion (dossier « explication » de son exécution) ; absent → None."""
+    import json
+
+    import mlflow
+
+    try:
+        return json.loads(mlflow.artifacts.load_text(f"runs:/{run_id}/explication/explication.json"))
+    except Exception as e:  # noqa: BLE001  (pas encore calculé pour cette version : la page le dit)
+        log.info("pas d'explication SHAP pour l'exécution %s (%s)", run_id, type(e).__name__)
+        return None
 
 
 class Donnees:

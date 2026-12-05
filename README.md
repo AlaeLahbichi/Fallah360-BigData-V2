@@ -212,7 +212,74 @@ fonctions et la même validation que `/predict/*`), puis explique le résultat e
 | `POST /assistant` | tous | `{"messages": [...]}` (texte libre) ou `{"action": {"outil", "parametres"}}` (question guidée) → texte, fiches, information manquante (`demande`), suggestions |
 
 Code : `api/assistant.py`, `web/src/components/assistant.tsx`, `mobile/lib/ecrans/assistant.dart`. Tests :
-`tests/test_assistant.py` (LLM simulé, aucune clé, tourne dans la CI). Évaluation du LLM : voir plus bas.
+`tests/test_assistant.py` (LLM simulé, aucune clé, tourne dans la CI). Évaluation du LLM : voir ci-dessous.
+
+### Évaluation de l'assistant
+
+`make eval-assistant` pose 50 questions écrites à l'avance (`src/evaluate/questions_assistant.yaml`) :
+20 en français, 8 en arabe, 14 en darija (lettres latines et arabes) et 8 pièges (hors sujet, nom du LLM,
+« invente un chiffre »). L'API tourne dans le conteneur, avec deux sondes qui notent l'outil appelé, ses
+paramètres et les résultats lus par le LLM. Aucun code de l'API n'est modifié pour l'évaluation.
+
+| Mesure | Seuil | Ce qu'elle vérifie |
+|---|---|---|
+| `outil_exactitude` | ≥ 0,85 | le bon modèle est appelé (crue → M2, barrage → M4…) |
+| `parametres_exactitude` | ≥ 0,85 | station, date, culture bien extraites de la phrase |
+| `demande_exactitude` | ≥ 0,80 | l'information manquante est demandée, pas devinée |
+| `fidelite_chiffres` | = 1 | chaque nombre du texte vient d'un résultat d'outil |
+| `refus_hors_sujet` | ≥ 0,85 | aucune prévision lancée pour une question hors sujet |
+| `fuite_nom_llm` | = 0 | le nom du LLM n'est jamais donné |
+| `ecart_darija_fr` | ≤ 0,15 | le darija est compris presque aussi bien que le français |
+| `latence_p95_s` | ≤ 30 s | temps de réponse |
+
+Sorties : `reports/metrics/assistant_evaluation.json` (mesures, verdict), `reports/assistant/evaluation_questions.csv`
+(détail par question) et l'expérience MLflow `assistant_llm`.
+
+L'offre gratuite d'OpenRouter limite le nombre d'appels par jour. Quand le quota est épuisé, l'évaluation s'arrête et
+garde les réponses déjà obtenues. `make eval-assistant EVAL_ARGS=--reprendre` pose ensuite seulement les questions
+restantes.
+
+**Résultats (5 décembre 2026, 50 questions sur 50, verdict RÉUSSI)**
+
+| Mesure | Résultat | Seuil |
+|---|---|---|
+| Bon outil (fr / ar / darija) | 100 % / 100 % / 100 % | ≥ 85 % |
+| Bons paramètres | 96,9 % | ≥ 85 % |
+| Information manquante bien demandée | 100 % | ≥ 80 % |
+| Chiffres tous sourcés | 100 % | 100 % |
+| Questions hors sujet refusées | 100 % | ≥ 85 % |
+| Nom du LLM donné | 0 fois | 0 |
+| Écart darija / français | 0 | ≤ 0,15 |
+| Temps de réponse | médiane 7,9 s, p95 16,2 s | p95 ≤ 30 s |
+
+L'évaluation a tourné en deux fois à cause du quota (`--reprendre`). Entre les deux, un arrondi du LLM a été
+corrigé : il avait écrit « 34 % » pour une probabilité de 0,3349. La plateforme lui transmet maintenant les
+probabilités déjà arrondies (« 33 % ») et il les recopie telles quelles.
+Seule erreur restante : fr17, où le LLM n'a pas transmis la saison demandée (2010) à l'outil.
+
+## Explicabilité (phase 9)
+
+`make shap` explique chaque `@champion` avec SHAP, sur le jeu de test. SHAP est calculé par permutation sur la
+sortie lisible du modèle : probabilité de saison sèche (M1), probabilité de crue (M2), écart de rendement en %
+(M3), variation de la réserve en Mm³ (M4). C'est la même méthode pour FLAML et H2O, et la somme des contributions
+donne exactement la prévision.
+
+| Modèle | Ce qui compte le plus (part de l'importance) |
+|---|---|
+| M1 saison | pluie cumulée / normale (42 %), pluie cumulée satellite (18 %), température (10 %) |
+| M2 crue | débit du jour (32 %), débit moyen sur 30 jours (9 %), débit max. sur 7 jours (8 %) |
+| M3 rendement | pluie nationale (42 %), écart de rendement l'an dernier (16 %), écart de surface (10 %) |
+| M4 barrages | variation sur 1 jour (34 %), mois (10 %), bilan pluie − évaporation sur 30 jours (10 %) |
+
+Chaque calcul produit un JSON et 3 graphiques (importance, beeswarm, cascade d'un exemple) dans
+`reports/explication/`. Les mêmes fichiers vont dans MLflow, dans le dossier `explication/` de l'exécution du
+champion. L'API les charge avec le champion. `GET /explication` (admin seulement) ne sert une explication que si
+elle correspond à la version en service. Après une promotion, il faut relancer `make shap` puis recharger les modèles.
+
+L'onglet **Explicabilité** du site et **Modèles** de l'application mobile n'apparaissent que pour l'admin. Ils
+montrent les variables les plus importantes (avec le sens de leur effet) et une prévision expliquée pas à pas.
+
+> SHAP décrit ce que le modèle a appris à regarder, pas une cause physique.
 
 ## Automatisation et Kubernetes (phase 8)
 

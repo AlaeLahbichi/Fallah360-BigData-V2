@@ -21,6 +21,7 @@ Connexion avec les comptes de l'API (`agriculteur`, `conseiller`, `admin` ; mots
 | `/rendement` | M3 | écart de rendement prévu par produit, fourchette, historique |
 | `/alertes` | M1, M2, M4 | toutes les alertes, filtrées par niveau |
 | `/modeles` | registre | champions chargés ; admin : rechargement et temps de réponse |
+| `/explication` | SHAP (admin) | ce qui compte pour chaque champion : variables les plus importantes, une prévision expliquée |
 
 Sur toutes les pages, le bouton **Assistant IA** (en bas à droite) ouvre la conversation : questions guidées ou
 question libre, réponses avec une fiche colorée et un lien vers la page détaillée

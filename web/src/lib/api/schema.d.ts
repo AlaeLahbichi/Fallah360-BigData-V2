@@ -225,6 +225,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/explication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explication
+         * @description Ce qui compte pour chaque champion (SHAP sur le jeu de test), calculé par `make shap`.
+         */
+        get: operations["explication_explication_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/metriques": {
         parameters: {
             query?: never;
@@ -303,6 +323,18 @@ export interface components {
             /** Date */
             date?: string | null;
         };
+        /** CibleExpliquee */
+        CibleExpliquee: {
+            /** Nom */
+            nom: string;
+            /** Libelle */
+            libelle: string;
+            /**
+             * Unite
+             * @description « pts » = points de pourcentage, « % », « Mm³ »
+             */
+            unite: string;
+        };
         /** ClimatEnCours */
         ClimatEnCours: {
             /** Source */
@@ -347,6 +379,17 @@ export interface components {
             utilisateur: string;
             /** Mot De Passe */
             mot_de_passe: string;
+        };
+        /** ContributionShap */
+        ContributionShap: {
+            /** Nom */
+            nom: string;
+            /** Libelle */
+            libelle: string;
+            /** Valeur */
+            valeur?: string | number | null;
+            /** Contribution */
+            contribution: number;
         };
         /** DemandeAssistant */
         DemandeAssistant: {
@@ -534,6 +577,42 @@ export interface components {
             cle_configuree: boolean;
             /** Questions */
             questions: components["schemas"]["Question"][];
+        };
+        /** ExempleShap */
+        ExempleShap: {
+            /** Description */
+            description: string;
+            /** Valeur Moyenne */
+            valeur_moyenne: number;
+            /** Valeur Prevue */
+            valeur_prevue: number;
+            /** Contributions */
+            contributions: components["schemas"]["ContributionShap"][];
+        };
+        /** Explication */
+        Explication: {
+            modele: components["schemas"]["InfoModele"];
+            /** Disponible */
+            disponible: boolean;
+            cible?: components["schemas"]["CibleExpliquee"] | null;
+            /** Methode */
+            methode?: string | null;
+            /** N */
+            n?: number | null;
+            /** Date */
+            date?: string | null;
+            /** Valeur Moyenne */
+            valeur_moyenne?: number | null;
+            /**
+             * Variables
+             * @default []
+             */
+            variables: components["schemas"]["VariableShap"][];
+            exemple?: components["schemas"]["ExempleShap"] | null;
+            /** Avertissement */
+            avertissement?: string | null;
+            /** Message */
+            message?: string | null;
         };
         /**
          * Fiche
@@ -1050,6 +1129,29 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /** VariableShap */
+        VariableShap: {
+            /** Nom */
+            nom: string;
+            /** Libelle */
+            libelle: string;
+            /**
+             * Importance
+             * @description moyenne de |SHAP| sur le jeu de test, dans l'unité de la cible
+             */
+            importance: number;
+            /**
+             * Part Pct
+             * @description part de l'importance totale
+             */
+            part_pct: number;
+            /**
+             * Sens
+             * @description hausse : une valeur haute fait monter la prévision ; baisse : la fait baisser
+             * @enum {string}
+             */
+            sens: "hausse" | "baisse" | "variable" | "categorie";
+        };
     };
     responses: never;
     parameters: never;
@@ -1423,6 +1525,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModeleCharge"][];
+                };
+            };
+        };
+    };
+    explication_explication_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Explication"][];
                 };
             };
         };

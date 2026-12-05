@@ -68,7 +68,7 @@ def test_action_guidee_redigee_par_le_llm(client, monkeypatch):  # noqa: F811
         "station": "ait_melloul", "date": "2023-02-10"}}}).json()
     assert r["source"] == "llm" and r["llm"] == "faux/llm" and r["texte"].startswith("Selon M2")
     assert r["fiches"][0]["lignes"][0]["ton"] == "alerte"
-    assert '"probabilite_crue": 0.8' in llm.recus[0][-1]["content"]   # le LLM rédige à partir du vrai résultat
+    assert '"probabilite_crue": "80 %"' in llm.recus[0][-1]["content"]   # vrai résultat, déjà en % arrondi
 
 
 def test_texte_libre_le_llm_extrait_les_parametres(client, monkeypatch):  # noqa: F811
