@@ -281,6 +281,47 @@ montrent les variables les plus importantes (avec le sens de leur effet) et une 
 
 > SHAP décrit ce que le modèle a appris à regarder, pas une cause physique.
 
+### LIME et EBM, pour contrôler SHAP
+
+`make shap` calcule aussi **LIME** sur 10 lignes du test, puis le compare à SHAP. Il relit aussi le meilleur
+**EBM** (InterpretML) de la phase 4 dans MLflow. L'EBM n'est pas réentraîné. Il est comparé au champion et ses
+courbes d'effet sont tracées (`mX_lime.png`, `mX_ebm.png`).
+
+| Modèle | LIME : mêmes 3 variables que SHAP | LIME : même sens | R² local LIME | EBM face au champion |
+|---|---|---|---|---|
+| M1 saison | 90 % | 10 % | 0,23 | moins bon (−36 % de rappel sèche) |
+| M2 crue | 30 % | 10 % | 0,46 | moins bon (−6,8 % de PR-AUC) |
+| M3 rendement | 80 % | 23 % | 0,07 | **presque aussi bon** (+1,9 % de MAE en validation, meilleur en test) |
+| M4 barrages | 53 % | 10 % | 0,14 | moins bon (+46 % de MAE) |
+
+- **LIME** désigne en général les mêmes variables que SHAP, mais ses poids sont instables : son R² local est
+  faible. SHAP fait donc foi.
+- **EBM** : pour M3, un EBM lisible tel quel ferait presque aussi bien que le champion. Le promouvoir reste une
+  décision à prendre, après les portes d'équité et de calibration.
+
+### « Pourquoi ? » sous chaque prévision
+
+Chaque réponse de prévision de l'API porte un champ `pourquoi`. C'est une phrase qui cite les 3 variables qui ont
+le plus pesé sur cette prévision, par rapport à une situation moyenne. Exemple : « la pluie cumulée fait baisser la
+probabilité d'une saison sèche de N points ».
+
+- **Calcul :** SHAP approché, avec 6 permutations sur 20 lignes d'entraînement et un seul appel au modèle. Il prend
+  moins d'une seconde.
+- **Affichage :** le site et l'application mobile la montrent sous la prévision, avec les facteurs en pastilles.
+- **Exceptions :** le réservoir en cours n'a pas de « Pourquoi ? ». L'assistant IA ne reçoit pas ce champ.
+
+### Fiches modèles
+
+`make fiches`, à lancer après `make shap`, écrit une fiche par champion dans `reports/fiches/mX.md`. Elle est
+aussi jointe à l'exécution MLflow, et la version du registre reçoit le tag `fiche`. Une fiche contient :
+
+- l'usage prévu et ce qui est hors usage ;
+- les données ;
+- les performances, globales et par période ;
+- l'équité (Fairlearn) et la calibration ;
+- l'explicabilité (SHAP, LIME, EBM) ;
+- les limites.
+
 ## Automatisation et Kubernetes (phase 8)
 
 Les flows Prefect tournent seuls et préviennent par Node-RED. Les services tournent dans un cluster Kubernetes local

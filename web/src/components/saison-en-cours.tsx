@@ -308,7 +308,7 @@ export function SaisonEnCours({
               <div className="mt-4">
                 <BlocAide>{t("saison.aideEnCours")}</BlocAide>
               </div>
-              <PiedModele modele={d.modele} />
+              <PiedModele modele={d.modele} pourquoi={d.pourquoi} />
             </>
           )
         )}

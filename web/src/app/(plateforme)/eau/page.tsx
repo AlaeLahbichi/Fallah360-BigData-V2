@@ -189,7 +189,7 @@ function OngletDebit() {
                     </b>
                   </p>
                 )}
-                <PiedModele modele={d.modele} />
+                <PiedModele modele={d.modele} pourquoi={d.pourquoi} />
               </>
             )
           )}
@@ -405,7 +405,7 @@ function BarragesPasses({
                     )}
                   </div>
                 </div>
-                <PiedModele modele={d.modele} />
+                <PiedModele modele={d.modele} pourquoi={d.pourquoi} />
               </>
             )
           )}

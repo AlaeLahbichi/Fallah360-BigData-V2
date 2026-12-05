@@ -47,6 +47,8 @@ const fr = {
   "commun.aucun": "Rien à afficher",
   "commun.commentLire": "Comment lire ?",
   "commun.porteOk": "Porte de qualité passée",
+  "pourquoi.titre": "Pourquoi ?",
+  "pourquoi.note": "Les 3 variables qui ont le plus pesé sur cette prévision (SHAP). Ce n'est pas une cause physique.",
   "commun.porteEchec": "Porte de qualité non passée",
   "commun.horsLigne": "Pas de connexion à l'API : vérifiez qu'elle est lancée (port 8000).",
 
@@ -285,6 +287,8 @@ const ar: Record<Cle, string> = {
   "commun.aucun": "لا شيء للعرض",
   "commun.commentLire": "كيف أقرأ هذا؟",
   "commun.porteOk": "اجتاز بوابة الجودة",
+  "pourquoi.titre": "لماذا؟",
+  "pourquoi.note": "المتغيرات الثلاثة الأكثر تأثيرًا في هذا التوقع (SHAP). ليست سببًا فيزيائيًا.",
   "commun.porteEchec": "لم يجتز بوابة الجودة",
   "commun.horsLigne": "لا اتصال بالواجهة البرمجية: تحقق من تشغيلها (المنفذ 8000).",
 

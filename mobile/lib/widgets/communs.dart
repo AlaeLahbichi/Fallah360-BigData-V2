@@ -209,20 +209,61 @@ class Pastille extends StatelessWidget {
 
 /// Pied de carte : quel modèle a répondu (nom, version, outil) et sa porte de qualité.
 class PiedModele extends ConsumerWidget {
-  const PiedModele(this.info, {super.key});
+  const PiedModele(this.info, {this.pourquoi, super.key});
   final InfoModele info;
+  final Pourquoi? pourquoi;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(trProvider);
     final ok = !(info.porteQualite ?? '').startsWith('échec');
+    final p = pourquoi;
     return Padding(
       padding: const EdgeInsets.only(top: 14),
-      child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (p != null) BlocPourquoi(p),
+        Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
         const Icon(Icons.memory_rounded, size: 16, color: C.texteDoux),
         Text('${info.nom} · ${t('commun.version')} ${info.version} · ${info.outil}',
             textDirection: TextDirection.ltr, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: C.texteDoux)),
         if (info.porteQualite != null)
           Pastille(ok ? t('commun.porteOk') : t('commun.porteEchec'), couleur: ok ? C.foret600 : C.attention, icone: ok ? Icons.verified_rounded : Icons.warning_amber_rounded),
+        ]),
+      ]),
+    );
+  }
+}
+
+/// « Pourquoi ? » : phrase (en français) et les 3 variables avec leur effet sur la prévision.
+class BlocPourquoi extends ConsumerWidget {
+  const BlocPourquoi(this.p, {super.key});
+  final Pourquoi p;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(trProvider);
+    final txt = Theme.of(context).textTheme;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: C.sable50, borderRadius: BorderRadius.circular(16)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          const Icon(Icons.lightbulb_outline_rounded, size: 18, color: C.eau700),
+          const SizedBox(width: 6),
+          Text(t('pourquoi.titre'), style: txt.labelLarge?.copyWith(fontWeight: FontWeight.w700)),
+        ]),
+        if (!t.rtl) ...[
+          const SizedBox(height: 6),
+          Text(p.phrase.replaceFirst('Pourquoi ? ', ''), style: txt.bodySmall?.copyWith(height: 1.45)),
+        ],
+        const SizedBox(height: 8),
+        Wrap(spacing: 6, runSpacing: 6, children: [
+          for (final f in p.facteurs)
+            Pastille('${f.libelle} ${f.contribution > 0 ? '+' : ''}${t.nombre(f.contribution, decimales: p.unite == 'Mm³' ? 2 : 1)} ${p.unite}',
+                couleur: f.contribution > 0 ? C.eau700 : C.attention,
+                icone: f.contribution > 0 ? Icons.north_east_rounded : Icons.south_east_rounded),
+        ]),
+        const SizedBox(height: 6),
+        Text(t('pourquoi.note'), style: txt.bodySmall?.copyWith(color: C.texteDoux, fontSize: 11)),
       ]),
     );
   }

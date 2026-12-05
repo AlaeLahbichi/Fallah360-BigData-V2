@@ -11,7 +11,7 @@
   },
   "jeu": "test",
   "n": 200,
-  "date": "2026-12-05 00:19 UTC",
+  "date": "2026-12-05 05:16 UTC",
   "valeur_moyenne": 0.059,
   "variables": [
     {
@@ -212,5 +212,113 @@
     ]
   },
   "avertissement": "SHAP décrit ce que le modèle a appris à regarder, pas une cause physique : une variable importante est liée à la prévision dans les données passées, elle ne la provoque pas forcément.",
-  "methode": "SHAP par permutation (200 lignes du test, fond de 50 lignes d'entraînement)"
+  "methode": "SHAP par permutation (200 lignes du test, fond de 50 lignes d'entraînement)",
+  "lime": {
+    "methode": "LIME tabulaire (5000 voisins, variables continues découpées en quartiles)",
+    "n_lignes": 10,
+    "accord_top3_pct": 30.0,
+    "meme_sens_pct": 10.0,
+    "r2_local_moyen": 0.455,
+    "exemple": [
+      {
+        "nom": "debit_j",
+        "libelle": "Débit du jour",
+        "condition": "debit_j > 0.00",
+        "poids": -6.827,
+        "shap": 37.674
+      },
+      {
+        "nom": "montee_j",
+        "libelle": "Montée du débit",
+        "condition": "montee_j > 0.00",
+        "poids": -4.171,
+        "shap": 5.112
+      },
+      {
+        "nom": "pluie_ybt_j",
+        "libelle": "Pluie du jour (Y. B. Tachfine)",
+        "condition": "pluie_ybt_j > 0.00",
+        "poids": -1.245,
+        "shap": 0.931
+      },
+      {
+        "nom": "debit_moy_30j",
+        "libelle": "Débit moyen sur 30 jours",
+        "condition": "debit_moy_30j > 0.00",
+        "poids": -1.054,
+        "shap": 10.667
+      },
+      {
+        "nom": "debit_max_7j",
+        "libelle": "Débit max. sur 7 jours",
+        "condition": "debit_max_7j > 0.00",
+        "poids": -0.905,
+        "shap": 4.093
+      },
+      {
+        "nom": "pluie_nasa_j",
+        "libelle": "Pluie du jour (satellite)",
+        "condition": "pluie_nasa_j > 0.05",
+        "poids": -0.796,
+        "shap": 4.027
+      }
+    ],
+    "lecture": "accord = part des 3 variables SHAP les plus fortes que LIME place aussi dans ses 3 premières ; sens = même signe d'effet ; R² local = part de la sortie du modèle que la droite de LIME reproduit autour de la ligne (faible → LIME peu fiable ici). SHAP, lui, est additif et exact."
+  },
+  "ebm": {
+    "disponible": true,
+    "execution": "ebm-0_interactions",
+    "run_id": "0d5ba4e17dd44cd3963b089b82a60b03",
+    "metrique": "pr_auc_crue_validation",
+    "ebm": 0.691,
+    "champion": 0.7413,
+    "ebm_test": 0.5972,
+    "champion_test": 0.5521,
+    "ecart_pct": 6.8,
+    "presque_aussi_bon": false,
+    "conclusion": "EBM nettement moins bon (+6.8 % sur pr_auc_crue_validation) : on garde le champion, expliqué par SHAP ; les courbes EBM servent de contrôle.",
+    "termes": [
+      {
+        "terme": "debit_j",
+        "libelle": "Débit du jour",
+        "part_pct": 23.9
+      },
+      {
+        "terme": "pluie_nasa_j",
+        "libelle": "Pluie du jour (satellite)",
+        "part_pct": 12.8
+      },
+      {
+        "terme": "debit_max_7j",
+        "libelle": "Débit max. sur 7 jours",
+        "part_pct": 6.8
+      },
+      {
+        "terme": "montee_j",
+        "libelle": "Montée du débit",
+        "part_pct": 6.1
+      },
+      {
+        "terme": "debit_j_1",
+        "libelle": "Débit d'hier",
+        "part_pct": 5.6
+      },
+      {
+        "terme": "debit_moy_30j",
+        "libelle": "Débit moyen sur 30 jours",
+        "part_pct": 5.4
+      },
+      {
+        "terme": "pluie_ybt_j",
+        "libelle": "Pluie du jour (Y. B. Tachfine)",
+        "part_pct": 5.0
+      },
+      {
+        "terme": "pluie_nasa_3j",
+        "libelle": "Pluie 3 jours (satellite)",
+        "part_pct": 4.7
+      }
+    ],
+    "note": "Un terme « A × B » est une interaction : l'effet de A dépend de B."
+  }
 }

@@ -194,7 +194,7 @@ class _EcranRendementState extends ConsumerState<EcranRendement> {
                                 ],
                               ),
                             ],
-                            PiedModele(r.modele),
+                            PiedModele(r.modele, pourquoi: r.pourquoi),
                           ],
                         ),
                       );

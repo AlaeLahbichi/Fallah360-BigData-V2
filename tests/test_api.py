@@ -375,3 +375,21 @@ def test_schemas_conformes_a_params():
     assert (pj.SEUIL_GRAND_MM3, pj.HORIZON_J) == (p["m4"]["seuil_grand_mm3"], p["m4"]["horizon_j"])
     assert pj.FENETRE_RECENTE_J == p["m1"]["facteurs"]["fenetre_recente_j"]
     assert dt.date(2023, 1, 1) == schemas.DemandeDebit(station="talaint", date="2023-01-01").date
+
+
+def test_pourquoi_additif_et_trie():
+    """« Pourquoi ? » : les contributions s'additionnent exactement à prévue − moyenne ; modèle linéaire → effets exacts."""
+    import numpy as np
+    import pandas as pd
+
+    from api import pourquoi
+
+    fond = pd.DataFrame({"a": [0.0, 1.0, 2.0, 3.0], "b": [10.0, 10.0, 12.0, 8.0], "c": ["x", "y", "x", "y"]})
+    x = pd.Series({"a": 4.0, "b": 9.0, "c": "y"})
+
+    def f(X):
+        return 3 * X.a.to_numpy() - X.b.to_numpy() + np.where(X.c == "y", 5.0, 0.0)
+
+    phi, moyenne, prevue = pourquoi.contributions(f, x, fond, ["a", "b", "c"])
+    assert np.isclose(phi.sum(), prevue - moyenne)
+    assert np.allclose(phi, [3 * (4 - 1.5), -(9 - 10), 5 * 0.5])        # linéaire : coefficient × (x − moyenne)

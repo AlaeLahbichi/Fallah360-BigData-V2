@@ -205,7 +205,7 @@ export function RendementEnCours({
               <div className="mt-4">
                 <BlocAide>{t("rendement.aide")}</BlocAide>
               </div>
-              <PiedModele modele={d.modele} />
+              <PiedModele modele={d.modele} pourquoi={d.pourquoi} />
             </>
           )
         )}

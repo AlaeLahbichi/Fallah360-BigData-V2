@@ -173,7 +173,7 @@ class _DebitState extends ConsumerState<_Debit> {
                       ),
                     ),
                   ],
-                  PiedModele(d.modele),
+                  PiedModele(d.modele, pourquoi: d.pourquoi),
                 ],
               ),
             );
@@ -329,7 +329,7 @@ class _BarragesState extends ConsumerState<_Barrages> {
                       child: Pastille('${t('commun.observe')} : ${t.nombre(b.observeJ7!)} Mm³', couleur: C.foret700, icone: Icons.check_circle_rounded),
                     ),
                   ],
-                  PiedModele(b.modele),
+                  PiedModele(b.modele, pourquoi: b.pourquoi),
                 ],
               ),
             );

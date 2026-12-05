@@ -614,6 +614,20 @@ export interface components {
             /** Message */
             message?: string | null;
         };
+        /** FacteurPourquoi */
+        FacteurPourquoi: {
+            /** Nom */
+            nom: string;
+            /** Libelle */
+            libelle: string;
+            /** Valeur */
+            valeur?: number | string | null;
+            /**
+             * Contribution
+             * @description effet sur la prévision (points, points de % ou Mm³) ; > 0 = vers le haut
+             */
+            contribution: number;
+        };
         /**
          * Fiche
          * @description Résultat d'un modèle mis en forme pour une petite carte (même rendu sur le web et le mobile).
@@ -789,6 +803,24 @@ export interface components {
             /** Reserve Mm3 */
             reserve_mm3: number;
         };
+        /**
+         * Pourquoi
+         * @description Les 3 variables qui ont le plus pesé sur cette prévision (SHAP approché), en une phrase.
+         */
+        Pourquoi: {
+            /** Phrase */
+            phrase: string;
+            /** Valeur Moyenne */
+            valeur_moyenne: number;
+            /** Valeur Prevue */
+            valeur_prevue: number;
+            /** Unite */
+            unite: string;
+            /** Facteurs */
+            facteurs: components["schemas"]["FacteurPourquoi"][];
+            /** Methode */
+            methode: string;
+        };
         /** ProbabilitesSaison */
         ProbabilitesSaison: {
             /** Seche */
@@ -843,6 +875,7 @@ export interface components {
         /** ReponseBarrage */
         ReponseBarrage: {
             modele: components["schemas"]["InfoModele"];
+            pourquoi?: components["schemas"]["Pourquoi"] | null;
             /** Barrage */
             barrage: string;
             /** Groupe */
@@ -909,6 +942,7 @@ export interface components {
         /** ReponseDebit */
         ReponseDebit: {
             modele: components["schemas"]["InfoModele"];
+            pourquoi?: components["schemas"]["Pourquoi"] | null;
             /** Station */
             station: string;
             /**
@@ -935,6 +969,7 @@ export interface components {
         /** ReponseRendement */
         ReponseRendement: {
             modele: components["schemas"]["InfoModele"];
+            pourquoi?: components["schemas"]["Pourquoi"] | null;
             /** Produit */
             produit: string;
             /** Filiere */
@@ -954,6 +989,7 @@ export interface components {
         /** ReponseRendementEnCours */
         ReponseRendementEnCours: {
             modele: components["schemas"]["InfoModele"];
+            pourquoi?: components["schemas"]["Pourquoi"] | null;
             /** Produit */
             produit: string;
             /** Filiere */
@@ -984,6 +1020,7 @@ export interface components {
         /** ReponseSaison */
         ReponseSaison: {
             modele: components["schemas"]["InfoModele"];
+            pourquoi?: components["schemas"]["Pourquoi"] | null;
             /** Station */
             station: string;
             /** Saison */
@@ -1005,6 +1042,7 @@ export interface components {
         /** ReponseSaisonEnCours */
         ReponseSaisonEnCours: {
             modele: components["schemas"]["InfoModele"];
+            pourquoi?: components["schemas"]["Pourquoi"] | null;
             /** Station */
             station: string;
             /** Saison */

@@ -132,7 +132,7 @@ class _RendementEnCoursState extends ConsumerState<RendementEnCours> {
                   ),
                 ),
                 BlocAide(t('rendement.aide')),
-                PiedModele(r.modele),
+                PiedModele(r.modele, pourquoi: r.pourquoi),
               ],
             );
           }),

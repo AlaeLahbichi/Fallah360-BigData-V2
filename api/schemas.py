@@ -93,8 +93,26 @@ class ProbabilitesSaison(BaseModel):
     humide: float
 
 
+class FacteurPourquoi(BaseModel):
+    nom: str
+    libelle: str
+    valeur: float | str | None = None
+    contribution: float = Field(description="effet sur la prévision (points, points de % ou Mm³) ; > 0 = vers le haut")
+
+
+class Pourquoi(BaseModel):
+    """Les 3 variables qui ont le plus pesé sur cette prévision (SHAP approché), en une phrase."""
+    phrase: str
+    valeur_moyenne: float
+    valeur_prevue: float
+    unite: str
+    facteurs: list[FacteurPourquoi]
+    methode: str
+
+
 class ReponseSaison(BaseModel):
     modele: InfoModele
+    pourquoi: Pourquoi | None = None
     station: str
     saison: int
     date_decision: str
@@ -116,6 +134,7 @@ class ObserveDebit(BaseModel):
 
 class ReponseDebit(BaseModel):
     modele: InfoModele
+    pourquoi: Pourquoi | None = None
     station: str
     date: dt.date
     date_prevue: dt.date
@@ -137,6 +156,7 @@ class ObserveRendement(BaseModel):
 
 class ReponseRendement(BaseModel):
     modele: InfoModele
+    pourquoi: Pourquoi | None = None
     produit: str
     filiere: str
     type_culture: str
@@ -175,6 +195,7 @@ class HypothesesRendement(BaseModel):
 
 class ReponseRendementEnCours(BaseModel):
     modele: InfoModele
+    pourquoi: Pourquoi | None = None
     produit: str
     filiere: str
     type_culture: str
@@ -190,6 +211,7 @@ class ReponseRendementEnCours(BaseModel):
 
 class ReponseBarrage(BaseModel):
     modele: InfoModele
+    pourquoi: Pourquoi | None = None
     barrage: str
     groupe: str
     capacite_mm3: float
@@ -229,6 +251,7 @@ class ScenarioSaison(BaseModel):
 
 class ReponseSaisonEnCours(BaseModel):
     modele: InfoModele
+    pourquoi: Pourquoi | None = None
     station: str
     saison: int
     date_decision: str

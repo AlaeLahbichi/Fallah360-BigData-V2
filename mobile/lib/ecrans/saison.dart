@@ -217,7 +217,7 @@ class _Resultat extends ConsumerWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),
             ),
-            PiedModele(s.modele),
+            PiedModele(s.modele, pourquoi: s.pourquoi),
           ],
         ),
       );

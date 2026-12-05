@@ -102,7 +102,7 @@ class BarrageEnCours extends ConsumerWidget {
                     const SizedBox(height: 8),
                   ],
                 ],
-                PiedModele(r.modele),
+                PiedModele(r.modele, pourquoi: r.pourquoi),
               ],
             ),
           );

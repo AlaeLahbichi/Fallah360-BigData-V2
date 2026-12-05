@@ -15,9 +15,30 @@ class InfoModele {
   final String? execution, porteQualite;
 }
 
+class FacteurPourquoi {
+  FacteurPourquoi.fromJson(Json j)
+    : nom = j['nom'] as String,
+      libelle = j['libelle'] as String,
+      contribution = _d(j['contribution']);
+  final String nom, libelle;
+  final double contribution;
+}
+
+/// « Pourquoi ? » : les 3 variables qui ont le plus pesé sur une prévision (SHAP approché par l'API).
+class Pourquoi {
+  Pourquoi.fromJson(Json j)
+    : phrase = j['phrase'] as String,
+      unite = j['unite'] as String,
+      facteurs = [for (final f in j['facteurs'] as List) FacteurPourquoi.fromJson(f as Json)];
+  static Pourquoi? depuis(Object? j) => j == null ? null : Pourquoi.fromJson(j as Json);
+  final String phrase, unite;
+  final List<FacteurPourquoi> facteurs;
+}
+
 class ReponseSaison {
   ReponseSaison.fromJson(Json j)
     : modele = InfoModele.fromJson(j['modele'] as Json),
+      pourquoi = Pourquoi.depuis(j['pourquoi']),
       station = j['station'] as String,
       saison = j['saison'] as int,
       dateDecision = j['date_decision'] as String,
@@ -25,6 +46,7 @@ class ReponseSaison {
       probabilites = (j['probabilites'] as Json).map((k, v) => MapEntry(k, _d(v))),
       classeObservee = j['classe_observee'] as String?;
   final InfoModele modele;
+  final Pourquoi? pourquoi;
   final String station, dateDecision, classePrevue;
   final int saison;
   final Map<String, double> probabilites;
@@ -34,6 +56,7 @@ class ReponseSaison {
 class ReponseDebit {
   ReponseDebit.fromJson(Json j)
     : modele = InfoModele.fromJson(j['modele'] as Json),
+      pourquoi = Pourquoi.depuis(j['pourquoi']),
       station = j['station'] as String,
       date = j['date'] as String,
       datePrevue = j['date_prevue'] as String,
@@ -44,6 +67,7 @@ class ReponseDebit {
       q90 = _d((j['debit_m3s'] as Json)['q90']),
       observe = _dn((j['observe'] as Json?)?['debit_m3s']);
   final InfoModele modele;
+  final Pourquoi? pourquoi;
   final String station, date, datePrevue;
   final bool crue;
   final double probabiliteCrue, q10, q50, q90;
@@ -53,6 +77,7 @@ class ReponseDebit {
 class ReponseRendement {
   ReponseRendement.fromJson(Json j)
     : modele = InfoModele.fromJson(j['modele'] as Json),
+      pourquoi = Pourquoi.depuis(j['pourquoi']),
       produit = j['produit'] as String,
       filiere = j['filiere'] as String,
       typeCulture = j['type_culture'] as String,
@@ -63,6 +88,7 @@ class ReponseRendement {
       ecartObserve = _dn((j['observe'] as Json?)?['ecart_rendement_pct']),
       rendementObserve = _dn((j['observe'] as Json?)?['rendement_t_ha']);
   final InfoModele modele;
+  final Pourquoi? pourquoi;
   final String produit, filiere, typeCulture;
   final int saison;
   final double ecart, bas, haut;
@@ -93,6 +119,7 @@ class ScenarioRendement {
 class ReponseRendementEnCours {
   ReponseRendementEnCours.fromJson(Json j)
     : modele = InfoModele.fromJson(j['modele'] as Json),
+      pourquoi = Pourquoi.depuis(j['pourquoi']),
       produit = j['produit'] as String,
       saison = j['saison'] as int,
       date = j['date'] as String,
@@ -103,6 +130,7 @@ class ReponseRendementEnCours {
       periodes = ((j['climat'] as Json)['periodes'] as Json).map((k, v) => MapEntry(k, PeriodePluie.fromJson(v as Json))),
       scenarios = [for (final s in j['scenarios'] as List) ScenarioRendement.fromJson(s as Json)];
   final InfoModele modele;
+  final Pourquoi? pourquoi;
   final String produit, date;
   final int saison;
   final double? rendementMoyen, pluieObservee;
@@ -130,6 +158,7 @@ class ScenarioSaison {
 class ReponseSaisonEnCours {
   ReponseSaisonEnCours.fromJson(Json j)
     : modele = InfoModele.fromJson(j['modele'] as Json),
+      pourquoi = Pourquoi.depuis(j['pourquoi']),
       station = j['station'] as String,
       saison = j['saison'] as int,
       dateDecision = j['date_decision'] as String,
@@ -143,6 +172,7 @@ class ReponseSaisonEnCours {
       scenarios = [for (final s in j['scenarios'] as List) ScenarioSaison.fromJson(s as Json)],
       avertissement = j['avertissement'] as String;
   final InfoModele modele;
+  final Pourquoi? pourquoi;
   final String station, dateDecision, date, etat, avertissement;
   final int saison;
   final String? observeJusquAu;
@@ -178,6 +208,7 @@ class ScenarioBarrage {
 class ReponseBarrageEnCours {
   ReponseBarrageEnCours.fromJson(Json j)
     : modele = InfoModele.fromJson(j['modele'] as Json),
+      pourquoi = Pourquoi.depuis(j['pourquoi']),
       barrage = j['barrage'] as String,
       capacite = _d(j['capacite_mm3']),
       mois = j['mois'] as int,
@@ -188,6 +219,7 @@ class ReponseBarrageEnCours {
       scenarios = [for (final s in j['scenarios'] as List) ScenarioBarrage.fromJson(s as Json)],
       avertissement = j['avertissement'] as String;
   final InfoModele modele;
+  final Pourquoi? pourquoi;
   final String barrage, dateCible, etat, avertissement;
   final double capacite;
   final int mois;
@@ -199,6 +231,7 @@ class ReponseBarrageEnCours {
 class ReponseBarrage {
   ReponseBarrage.fromJson(Json j)
     : modele = InfoModele.fromJson(j['modele'] as Json),
+      pourquoi = Pourquoi.depuis(j['pourquoi']),
       barrage = j['barrage'] as String,
       capacite = _d(j['capacite_mm3']),
       date = j['date'] as String,
@@ -210,6 +243,7 @@ class ReponseBarrage {
       tauxJ7 = _d(j['taux_remplissage_j7_pct']),
       observeJ7 = _dn(j['reserve_j7_observee_mm3']);
   final InfoModele modele;
+  final Pourquoi? pourquoi;
   final String barrage, date, datePrevue;
   final double capacite, reserveJ, reserveJ7, bas, haut, tauxJ7;
   final double? observeJ7;
@@ -291,6 +325,7 @@ class ContributionShap {
 class Explication {
   Explication.fromJson(Json j)
     : modele = InfoModele.fromJson(j['modele'] as Json),
+      pourquoi = Pourquoi.depuis(j['pourquoi']),
       disponible = j['disponible'] as bool,
       cible = (j['cible'] as Json?)?['libelle'] as String?,
       unite = ((j['cible'] as Json?)?['unite'] as String?) ?? '',
@@ -307,6 +342,7 @@ class Explication {
       avertissement = j['avertissement'] as String?,
       message = j['message'] as String?;
   final InfoModele modele;
+  final Pourquoi? pourquoi;
   final bool disponible;
   final String unite;
   final String? cible, methode, date, exempleDescription, avertissement, message;

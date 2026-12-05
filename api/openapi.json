@@ -1504,6 +1504,44 @@
         ],
         "title": "Explication"
       },
+      "FacteurPourquoi": {
+        "properties": {
+          "nom": {
+            "type": "string",
+            "title": "Nom"
+          },
+          "libelle": {
+            "type": "string",
+            "title": "Libelle"
+          },
+          "valeur": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valeur"
+          },
+          "contribution": {
+            "type": "number",
+            "title": "Contribution",
+            "description": "effet sur la prévision (points, points de % ou Mm³) ; > 0 = vers le haut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nom",
+          "libelle",
+          "contribution"
+        ],
+        "title": "FacteurPourquoi"
+      },
       "Fiche": {
         "properties": {
           "outil": {
@@ -1973,6 +2011,48 @@
         ],
         "title": "PointReserve"
       },
+      "Pourquoi": {
+        "properties": {
+          "phrase": {
+            "type": "string",
+            "title": "Phrase"
+          },
+          "valeur_moyenne": {
+            "type": "number",
+            "title": "Valeur Moyenne"
+          },
+          "valeur_prevue": {
+            "type": "number",
+            "title": "Valeur Prevue"
+          },
+          "unite": {
+            "type": "string",
+            "title": "Unite"
+          },
+          "facteurs": {
+            "items": {
+              "$ref": "#/components/schemas/FacteurPourquoi"
+            },
+            "type": "array",
+            "title": "Facteurs"
+          },
+          "methode": {
+            "type": "string",
+            "title": "Methode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "phrase",
+          "valeur_moyenne",
+          "valeur_prevue",
+          "unite",
+          "facteurs",
+          "methode"
+        ],
+        "title": "Pourquoi",
+        "description": "Les 3 variables qui ont le plus pesé sur cette prévision (SHAP approché), en une phrase."
+      },
       "ProbabilitesSaison": {
         "properties": {
           "seche": {
@@ -2122,6 +2202,16 @@
         "properties": {
           "modele": {
             "$ref": "#/components/schemas/InfoModele"
+          },
+          "pourquoi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pourquoi"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "barrage": {
             "type": "string",
@@ -2273,6 +2363,16 @@
           "modele": {
             "$ref": "#/components/schemas/InfoModele"
           },
+          "pourquoi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pourquoi"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "station": {
             "type": "string",
             "title": "Station"
@@ -2331,6 +2431,16 @@
           "modele": {
             "$ref": "#/components/schemas/InfoModele"
           },
+          "pourquoi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pourquoi"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "produit": {
             "type": "string",
             "title": "Produit"
@@ -2382,6 +2492,16 @@
         "properties": {
           "modele": {
             "$ref": "#/components/schemas/InfoModele"
+          },
+          "pourquoi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pourquoi"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "produit": {
             "type": "string",
@@ -2459,6 +2579,16 @@
           "modele": {
             "$ref": "#/components/schemas/InfoModele"
           },
+          "pourquoi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pourquoi"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "station": {
             "type": "string",
             "title": "Station"
@@ -2511,6 +2641,16 @@
         "properties": {
           "modele": {
             "$ref": "#/components/schemas/InfoModele"
+          },
+          "pourquoi": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Pourquoi"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "station": {
             "type": "string",

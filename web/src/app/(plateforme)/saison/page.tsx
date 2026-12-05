@@ -243,7 +243,7 @@ export default function PageSaison() {
                     {t("saison.probabilites")}
                   </p>
                   <BarresProbabilites p={d.probabilites} prevue={classe} />
-                  <PiedModele modele={d.modele} />
+                  <PiedModele modele={d.modele} pourquoi={d.pourquoi} />
                 </>
               )
             )}

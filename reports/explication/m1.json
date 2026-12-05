@@ -11,7 +11,7 @@
   },
   "jeu": "test",
   "n": 80,
-  "date": "2026-12-05 00:06 UTC",
+  "date": "2026-12-05 00:53 UTC",
   "valeur_moyenne": 33.155,
   "variables": [
     {
@@ -170,5 +170,113 @@
     ]
   },
   "avertissement": "SHAP décrit ce que le modèle a appris à regarder, pas une cause physique : une variable importante est liée à la prévision dans les données passées, elle ne la provoque pas forcément.",
-  "methode": "SHAP par permutation (80 lignes du test, fond de 50 lignes d'entraînement)"
+  "methode": "SHAP par permutation (80 lignes du test, fond de 50 lignes d'entraînement)",
+  "lime": {
+    "methode": "LIME tabulaire (5000 voisins, variables continues découpées en quartiles)",
+    "n_lignes": 10,
+    "accord_top3_pct": 90.0,
+    "meme_sens_pct": 10.0,
+    "r2_local_moyen": 0.234,
+    "exemple": [
+      {
+        "nom": "ratio_normale",
+        "libelle": "Pluie cumulée / normale",
+        "condition": "ratio_normale <= 0.39",
+        "poids": -5.749,
+        "shap": 5.124
+      },
+      {
+        "nom": "cumul_nasa_mm",
+        "libelle": "Pluie cumulée (satellite)",
+        "condition": "cumul_nasa_mm <= 64.55",
+        "poids": -1.64,
+        "shap": 0.877
+      },
+      {
+        "nom": "max_jour_mm",
+        "libelle": "Plus forte pluie en un jour",
+        "condition": "19.90 < max_jour_mm <= 31.20",
+        "poids": 0.664,
+        "shap": -0.002
+      },
+      {
+        "nom": "t2m_moy",
+        "libelle": "Température moyenne",
+        "condition": "18.51 < t2m_moy <= 19.57",
+        "poids": -0.569,
+        "shap": 0.918
+      },
+      {
+        "nom": "bilan_mm",
+        "libelle": "Bilan pluie − évaporation",
+        "condition": "bilan_mm <= -422.86",
+        "poids": -0.566,
+        "shap": 0.705
+      },
+      {
+        "nom": "rh2m_moy",
+        "libelle": "Humidité de l'air",
+        "condition": "rh2m_moy <= 54.22",
+        "poids": 0.268,
+        "shap": -0.187
+      }
+    ],
+    "lecture": "accord = part des 3 variables SHAP les plus fortes que LIME place aussi dans ses 3 premières ; sens = même signe d'effet ; R² local = part de la sortie du modèle que la droite de LIME reproduit autour de la ligne (faible → LIME peu fiable ici). SHAP, lui, est additif et exact."
+  },
+  "ebm": {
+    "disponible": true,
+    "execution": "ebm-0_interactions",
+    "run_id": "7aea8b21f50848f4ae2c7b78124daaaa",
+    "metrique": "rappel_seche_validation",
+    "ebm": 0.4667,
+    "champion": 0.7333,
+    "ebm_test": 0.6,
+    "champion_test": 0.84,
+    "ecart_pct": 36.4,
+    "presque_aussi_bon": false,
+    "conclusion": "EBM nettement moins bon (+36.4 % sur rappel_seche_validation) : on garde le champion, expliqué par SHAP ; les courbes EBM servent de contrôle.",
+    "termes": [
+      {
+        "terme": "ecart_jours_pluie",
+        "libelle": "Écart de jours de pluie / normale",
+        "part_pct": 13.3
+      },
+      {
+        "terme": "cumul_mm",
+        "libelle": "Pluie cumulée depuis septembre",
+        "part_pct": 12.6
+      },
+      {
+        "terme": "ratio_normale",
+        "libelle": "Pluie cumulée / normale",
+        "part_pct": 11.4
+      },
+      {
+        "terme": "cumul_nasa_mm",
+        "libelle": "Pluie cumulée (satellite)",
+        "part_pct": 9.5
+      },
+      {
+        "terme": "t2m_moy",
+        "libelle": "Température moyenne",
+        "part_pct": 9.2
+      },
+      {
+        "terme": "max_jour_mm",
+        "libelle": "Plus forte pluie en un jour",
+        "part_pct": 8.5
+      },
+      {
+        "terme": "et0_mm",
+        "libelle": "Évaporation (ET0)",
+        "part_pct": 6.4
+      },
+      {
+        "terme": "rh2m_moy",
+        "libelle": "Humidité de l'air",
+        "part_pct": 6.3
+      }
+    ],
+    "note": "Un terme « A × B » est une interaction : l'effet de A dépend de B."
+  }
 }

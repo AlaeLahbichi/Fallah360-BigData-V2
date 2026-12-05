@@ -39,12 +39,13 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from api import assistant, service
+from api import assistant, pourquoi, service
 from api import schemas as s
 from api.securite import creer_jeton, duree_s, exiger, tous_les_roles, verifier
 
 log = logging.getLogger("api")
 VERSION = "0.1.0"
+TABLES = {"saison": "m1", "debit": "m2", "rendement": "m3", "barrages": "m4"}   # table de facteurs par modèle
 
 
 def charger_tout(app: FastAPI) -> None:
@@ -112,7 +113,12 @@ def creer_app(chargeur: Callable[[FastAPI], None] = charger_tout) -> FastAPI:
 
     def predire(fonction, cle: str, x):
         try:
-            return fonction(modele(cle), x)
+            m = modele(cle)
+            r = fonction(m, x)
+            ligne = r.pop("_ligne", None) if x is None else x      # « en cours » : la ligne du scénario normal
+            if ligne is not None:
+                r["pourquoi"] = pourquoi.expliquer(cle, m, ligne, getattr(donnees(), TABLES[cle]))
+            return r
         except HTTPException:
             raise
         except Exception as e:
@@ -234,14 +240,18 @@ def creer_app(chargeur: Callable[[FastAPI], None] = charger_tout) -> FastAPI:
                 for route, d in sorted(app.state.durees.items()) if d}
 
     # --- assistant (LLM) : chaque outil est un point d'accès ci-dessus, avec la même validation ---------------------
+    # La phrase « Pourquoi ? » est pour les écrans : le LLM reçoit les mêmes résultats qu'avant.
+    def sans_pourquoi(f):
+        return lambda d: {k: v for k, v in f(d).items() if k != "pourquoi"}
+
     app.include_router(assistant.creer_routeur({
-        "saison_en_cours": predict_saison_en_cours,
-        "saison_passee": predict_saison,
-        "crue": predict_debit,
+        "saison_en_cours": sans_pourquoi(predict_saison_en_cours),
+        "saison_passee": sans_pourquoi(predict_saison),
+        "crue": sans_pourquoi(predict_debit),
         "barrage_en_cours": predict_barrages_en_cours,
-        "barrage_j7": predict_barrages,
-        "rendement_en_cours": predict_rendement_en_cours,
-        "rendement_passe": predict_rendement,
+        "barrage_j7": sans_pourquoi(predict_barrages),
+        "rendement_en_cours": sans_pourquoi(predict_rendement_en_cours),
+        "rendement_passe": sans_pourquoi(predict_rendement),
         "alertes": lambda _: alertes(),
     }, catalogue=lambda: donnees().catalogue()))
 

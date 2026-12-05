@@ -311,7 +311,7 @@ export default function PageRendement() {
                       )}
                     </div>
                   )}
-                  <PiedModele modele={d.modele} />
+                  <PiedModele modele={d.modele} pourquoi={d.pourquoi} />
                 </>
               )
             )}

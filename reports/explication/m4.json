@@ -11,7 +11,7 @@
   },
   "jeu": "test",
   "n": 120,
-  "date": "2026-12-05 00:14 UTC",
+  "date": "2026-12-05 01:09 UTC",
   "valeur_moyenne": -0.069,
   "variables": [
     {
@@ -163,5 +163,113 @@
     ]
   },
   "avertissement": "SHAP décrit ce que le modèle a appris à regarder, pas une cause physique : une variable importante est liée à la prévision dans les données passées, elle ne la provoque pas forcément.",
-  "methode": "SHAP par permutation (120 lignes du test, fond de 50 lignes d'entraînement)"
+  "methode": "SHAP par permutation (120 lignes du test, fond de 50 lignes d'entraînement)",
+  "lime": {
+    "methode": "LIME tabulaire (5000 voisins, variables continues découpées en quartiles)",
+    "n_lignes": 10,
+    "accord_top3_pct": 53.3,
+    "meme_sens_pct": 10.0,
+    "r2_local_moyen": 0.139,
+    "exemple": [
+      {
+        "nom": "variation_1j",
+        "libelle": "Variation sur 1 jour",
+        "condition": "variation_1j > -0.01",
+        "poids": -1.846,
+        "shap": 1.539
+      },
+      {
+        "nom": "taux_j",
+        "libelle": "Taux de remplissage",
+        "condition": "54.23 < taux_j <= 81.62",
+        "poids": 0.259,
+        "shap": 0.09
+      },
+      {
+        "nom": "mois",
+        "libelle": "Mois",
+        "condition": "mois > 9.00",
+        "poids": -0.242,
+        "shap": 0.889
+      },
+      {
+        "nom": "variation_3j",
+        "libelle": "Variation sur 3 jours",
+        "condition": "variation_3j <= -0.13",
+        "poids": 0.193,
+        "shap": -0.134
+      },
+      {
+        "nom": "barrage",
+        "libelle": "Barrage",
+        "condition": "barrage=lalla_takerkoust",
+        "poids": -0.142,
+        "shap": 0.644
+      },
+      {
+        "nom": "groupe",
+        "libelle": "Taille du barrage",
+        "condition": "groupe=grand",
+        "poids": -0.095,
+        "shap": 0.006
+      }
+    ],
+    "lecture": "accord = part des 3 variables SHAP les plus fortes que LIME place aussi dans ses 3 premières ; sens = même signe d'effet ; R² local = part de la sortie du modèle que la droite de LIME reproduit autour de la ligne (faible → LIME peu fiable ici). SHAP, lui, est additif et exact."
+  },
+  "ebm": {
+    "disponible": true,
+    "execution": "ebm-5_interactions",
+    "run_id": "a8e0ee9f991e48268fd1b9b4205cd796",
+    "metrique": "mae_validation",
+    "ebm": 0.9952,
+    "champion": 0.6809,
+    "ebm_test": 0.5291,
+    "champion_test": 0.4987,
+    "ecart_pct": 46.2,
+    "presque_aussi_bon": false,
+    "conclusion": "EBM nettement moins bon (+46.2 % sur mae_validation) : on garde le champion, expliqué par SHAP ; les courbes EBM servent de contrôle.",
+    "termes": [
+      {
+        "terme": "variation_1j",
+        "libelle": "Variation sur 1 jour",
+        "part_pct": 14.4
+      },
+      {
+        "terme": "bilan_30j",
+        "libelle": "Bilan pluie − évaporation 30 jours",
+        "part_pct": 11.0
+      },
+      {
+        "terme": "taux_j",
+        "libelle": "Taux de remplissage",
+        "part_pct": 10.7
+      },
+      {
+        "terme": "groupe",
+        "libelle": "Taille du barrage",
+        "part_pct": 5.8
+      },
+      {
+        "terme": "reserve_j",
+        "libelle": "Réserve du jour",
+        "part_pct": 5.6
+      },
+      {
+        "terme": "reserve_j & t2m_j",
+        "libelle": "Réserve du jour × Température du jour",
+        "part_pct": 4.8
+      },
+      {
+        "terme": "taux_j & t2m_j",
+        "libelle": "Taux de remplissage × Température du jour",
+        "part_pct": 4.5
+      },
+      {
+        "terme": "et0_7j",
+        "libelle": "Évaporation 7 jours",
+        "part_pct": 4.5
+      }
+    ],
+    "note": "Un terme « A × B » est une interaction : l'effet de A dépend de B."
+  }
 }

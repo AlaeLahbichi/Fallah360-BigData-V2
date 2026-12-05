@@ -11,7 +11,7 @@
   },
   "jeu": "test",
   "n": 200,
-  "date": "2026-12-05 00:07 UTC",
+  "date": "2026-12-05 01:02 UTC",
   "valeur_moyenne": -0.033,
   "variables": [
     {
@@ -163,5 +163,113 @@
     ]
   },
   "avertissement": "SHAP décrit ce que le modèle a appris à regarder, pas une cause physique : une variable importante est liée à la prévision dans les données passées, elle ne la provoque pas forcément.",
-  "methode": "SHAP par permutation (200 lignes du test, fond de 50 lignes d'entraînement)"
+  "methode": "SHAP par permutation (200 lignes du test, fond de 50 lignes d'entraînement)",
+  "lime": {
+    "methode": "LIME tabulaire (5000 voisins, variables continues découpées en quartiles)",
+    "n_lignes": 10,
+    "accord_top3_pct": 80.0,
+    "meme_sens_pct": 23.3,
+    "r2_local_moyen": 0.069,
+    "exemple": [
+      {
+        "nom": "ecart_surface_pct",
+        "libelle": "Écart de surface",
+        "condition": "ecart_surface_pct > 10.26",
+        "poids": 1.998,
+        "shap": -1.6
+      },
+      {
+        "nom": "pluie_nationale_mm",
+        "libelle": "Pluie nationale",
+        "condition": "pluie_nationale_mm <= 348.24",
+        "poids": 1.87,
+        "shap": -7.731
+      },
+      {
+        "nom": "pluie_nasa_hiver",
+        "libelle": "Pluie d'hiver",
+        "condition": "pluie_nasa_hiver <= 40.75",
+        "poids": 1.677,
+        "shap": -1.272
+      },
+      {
+        "nom": "ecart_n_1",
+        "libelle": "Écart de rendement l'an dernier",
+        "condition": "ecart_n_1 > 9.02",
+        "poids": -0.874,
+        "shap": -3.991
+      },
+      {
+        "nom": "et0_saison",
+        "libelle": "Évaporation de la saison",
+        "condition": "et0_saison > 1075.62",
+        "poids": 0.865,
+        "shap": -0.111
+      },
+      {
+        "nom": "filiere",
+        "libelle": "Filière",
+        "condition": "filiere=Amandiers",
+        "poids": 0.741,
+        "shap": 0.151
+      }
+    ],
+    "lecture": "accord = part des 3 variables SHAP les plus fortes que LIME place aussi dans ses 3 premières ; sens = même signe d'effet ; R² local = part de la sortie du modèle que la droite de LIME reproduit autour de la ligne (faible → LIME peu fiable ici). SHAP, lui, est additif et exact."
+  },
+  "ebm": {
+    "disponible": true,
+    "execution": "ebm-0_interactions",
+    "run_id": "c70faba078314700b00dede590a2fe09",
+    "metrique": "mae_validation",
+    "ebm": 22.8837,
+    "champion": 22.4638,
+    "ebm_test": 28.2457,
+    "champion_test": 28.8155,
+    "ecart_pct": 1.9,
+    "presque_aussi_bon": true,
+    "conclusion": "EBM presque aussi bon (+1.9 % sur mae_validation) : lisible tel quel, il est à préférer si l'équité et la calibration passent aussi (décision de promotion à prendre).",
+    "termes": [
+      {
+        "terme": "ecart_surface_pct",
+        "libelle": "Écart de surface",
+        "part_pct": 15.8
+      },
+      {
+        "terme": "ecart_n_1",
+        "libelle": "Écart de rendement l'an dernier",
+        "part_pct": 14.7
+      },
+      {
+        "terme": "pluie_nasa_hiver",
+        "libelle": "Pluie d'hiver",
+        "part_pct": 14.4
+      },
+      {
+        "terme": "pluie_agadir_saison",
+        "libelle": "Pluie de la saison (Agadir)",
+        "part_pct": 8.8
+      },
+      {
+        "terme": "t2m_printemps",
+        "libelle": "Température de printemps",
+        "part_pct": 7.1
+      },
+      {
+        "terme": "pluie_nasa_printemps",
+        "libelle": "Pluie de printemps",
+        "part_pct": 6.7
+      },
+      {
+        "terme": "bilan_saison",
+        "libelle": "Bilan pluie − évaporation de la saison",
+        "part_pct": 6.5
+      },
+      {
+        "terme": "t2m_max_printemps",
+        "libelle": "Température max. de printemps",
+        "part_pct": 5.7
+      }
+    ],
+    "note": "Un terme « A × B » est une interaction : l'effet de A dépend de B."
+  }
 }

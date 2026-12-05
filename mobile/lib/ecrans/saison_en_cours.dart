@@ -90,7 +90,7 @@ class SaisonEnCours extends ConsumerWidget {
                 ],
                 Avertissement(r.avertissement),
                 BlocAide(t('saison.aideEnCours')),
-                PiedModele(r.modele),
+                PiedModele(r.modele, pourquoi: r.pourquoi),
               ],
             );
           }),

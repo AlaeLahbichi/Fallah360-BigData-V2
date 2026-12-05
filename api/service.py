@@ -196,9 +196,10 @@ def prevoir_rendement_en_cours(m: ModeleServi, d: Donnees, produit: str, aujourd
     climat = sc.climat_du_jour(d.m3, saison, aujourdhui)
     obs = climat.pop("_serie")
     moyen = sc.rendement_moyen(lignes)
-    scenarios = []
+    scenarios, normale = [], None
     for nom in sc.SCENARIOS:
         x, pluie = sc.facteurs(d.m3, lignes, saison, nom, obs, ecart_surface_pct, ecart_n_1)
+        normale = x if nom == "normale" or normale is None else normale
         p = m.predire(x).iloc[0]
         ecart = _f(p.ecart_rendement_pct, 2)
         scenarios.append({"scenario": nom, "pluie_saison_mm": round(pluie, 1), "ecart_rendement_pct": ecart,
@@ -210,7 +211,7 @@ def prevoir_rendement_en_cours(m: ModeleServi, d: Donnees, produit: str, aujourd
             "derniere_saison_connue": int(lignes.saison.max()), "rendement_moyen_t_ha": moyen,
             "hypotheses": {"ecart_surface_pct": 0.0 if ecart_surface_pct is None else ecart_surface_pct,
                            "ecart_n_1": ecart_n_1},
-            "climat": climat, "scenarios": scenarios,
+            "climat": climat, "scenarios": scenarios, "_ligne": normale,
             "avertissement": "Prévision anticipée : la pluie déjà tombée est observée, le reste de la saison suit le "
                              "scénario. Le modèle est calibré pour une prévision fin mai ; plus tôt, l'incertitude "
                              "réelle est plus large que la fourchette."}
@@ -228,7 +229,8 @@ def prevoir_saison_en_cours(m: ModeleServi, d: Donnees, station: str, date_decis
                   "probabilites": {c: _f(q[f"p_{c}"]) for c in ("seche", "normale", "humide")}}
                  for nom, (_, x), (_, q) in zip(r["scenarios"], r["lignes"].iterrows(), p.iterrows())]
     etat = "observe" if r["scenarios"] == ["observe"] else "projection"
-    return {"modele": m.info(), "station": station, "saison": pj.SAISON, "date_decision": date_decision,
+    i = r["scenarios"].index("normale") if "normale" in r["scenarios"] else 0
+    return {"modele": m.info(), "_ligne": r["lignes"].iloc[[i]], "station": station, "saison": pj.SAISON, "date_decision": date_decision,
             "date": aujourdhui, "etat": etat, "climat": r["climat"], "etalonnage": r["etalonnage"],
             "scenarios": scenarios,
             "avertissement": "Pluie au sol estimée à partir du satellite NASA POWER (les pluviomètres ne sont pas "

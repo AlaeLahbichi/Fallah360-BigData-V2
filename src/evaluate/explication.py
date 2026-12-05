@@ -5,7 +5,11 @@ Pour chaque modèle, sur le jeu de test (jamais vu à l'entraînement) :
   ou en baisse) ;
 - explication d'une prévision marquante (la plus forte du test) : chaque variable ajoute ou retire sa part, de la
   prévision moyenne jusqu'à la prévision du modèle (la somme tombe juste) ;
-- 3 graphiques (importance, beeswarm, cascade de l'exemple).
+- 3 graphiques (importance, beeswarm, cascade de l'exemple) ;
+- LIME : explication locale de l'exemple et de 9 autres lignes du test, comparée à SHAP (mêmes 3 variables en tête ?
+  même sens ?) ;
+- EBM (InterpretML, déjà entraîné en phase 4) : courbes d'effet des variables principales et comparaison de sa
+  performance avec le champion ; s'il est presque aussi bon (écart ≤ 5 %), il est à préférer car lisible tel quel.
 
 SHAP est calculé sur la sortie lisible de chaque modèle (probabilité de saison sèche, probabilité de crue, écart
 de rendement en %, variation de la réserve en Mm³), par permutation : la même méthode pour FLAML et H2O.
@@ -34,6 +38,11 @@ log = logging.getLogger("explication")
 SORTIE = Path("reports/explication")
 FOND = 50                                     # lignes d'entraînement tirées au hasard : la « prévision moyenne »
 GRAINE = 42
+LIME_LIGNES = 10                               # l'exemple + 9 lignes du test tirées au hasard
+LIME_TIRAGES = 5000                            # voisins générés par LIME pour chaque ligne
+TOLERANCE_EBM = 0.05                           # EBM « presque aussi bon » : au plus 5 % moins bon sur la validation
+SELECTION = {"m1": ("rappel_seche_validation", True), "m2": ("pr_auc_crue_validation", True),
+             "m3": ("mae_validation", False), "m4": ("mae_validation", False)}   # (métrique, plus haut = mieux)
 AVERTISSEMENT = ("SHAP décrit ce que le modèle a appris à regarder, pas une cause physique : une variable importante "
                  "est liée à la prévision dans les données passées, elle ne la provoque pas forcément.")
 
@@ -200,7 +209,121 @@ def calculer(m: str, env, f: pd.DataFrame, n_max: int) -> dict:
     valeurs, base = np.asarray(sv.values, dtype=float), np.asarray(sv.base_values, dtype=float)
     resume, i = resumer(m, facteurs, cats, test, valeurs, base)
     resume["methode"] = f"SHAP par permutation ({len(test)} lignes du test, fond de {len(fond)} lignes d'entraînement)"
-    return {"resume": resume, "valeurs": valeurs, "base": base, "test": test[facteurs], "cats": cats, "i": i}
+    noms = {facteurs.index(col): modalites[col] for col in cats}
+    lime, poids = comparer_lime(predire, coder(train[facteurs].sample(min(5000, len(train)), random_state=GRAINE)),
+                                coder(test[facteurs]), facteurs, noms, valeurs, i)
+    resume["lime"] = lime
+    return {"resume": resume, "valeurs": valeurs, "base": base, "test": test[facteurs], "cats": cats, "i": i,
+            "lime": poids}
+
+
+def comparer_lime(predire, fond: np.ndarray, X: np.ndarray, facteurs: list[str], noms_cat: dict[int, list[str]],
+                  valeurs: np.ndarray, i: int) -> tuple[dict, dict[int, float]]:
+    """LIME (modèle linéaire local autour d'une ligne) sur l'exemple SHAP et 9 autres lignes ; accord avec SHAP."""
+    from lime.lime_tabular import LimeTabularExplainer
+
+    mediane = np.nanmedian(fond, axis=0)              # LIME ne gère pas les trous : médiane d'entraînement
+
+    def remplir(Z: np.ndarray) -> np.ndarray:
+        Z = Z.copy()
+        r, c = np.where(np.isnan(Z))
+        Z[r, c] = mediane[c]
+        return Z
+
+    explicateur = LimeTabularExplainer(remplir(fond), mode="regression", feature_names=facteurs,
+                                       categorical_features=list(noms_cat), categorical_names=noms_cat,
+                                       discretize_continuous=True, random_state=GRAINE)
+    rng = np.random.default_rng(GRAINE)
+    autres = rng.choice([k for k in range(len(X)) if k != i], size=min(LIME_LIGNES - 1, len(X) - 1), replace=False)
+    accord, sens, r2, exemple, poids_exemple = [], [], [], [], {}
+    for k in [i, *map(int, autres)]:
+        e = explicateur.explain_instance(remplir(X[k:k + 1])[0], predire, num_features=len(facteurs),
+                                         num_samples=LIME_TIRAGES)
+        poids = dict(next(iter(e.local_exp.values())))
+        r2.append(float(e.score))                       # R² du modèle linéaire local de LIME
+        top_shap = list(np.argsort(-np.abs(valeurs[k]))[:3])
+        top_lime = sorted(poids, key=lambda j: -abs(poids[j]))[:3]
+        accord.append(len(set(top_shap) & set(top_lime)) / 3)
+        sens.append(np.mean([np.sign(poids.get(j, 0)) == np.sign(valeurs[k, j]) for j in top_shap]))
+        if k == i:
+            poids_exemple = poids
+            conditions = dict(e.as_list())
+            exemple = [{"nom": facteurs[j], "libelle": LIBELLES.get(facteurs[j], facteurs[j]),
+                        "condition": next((c for c in conditions if facteurs[j] in c), facteurs[j]),
+                        "poids": round(float(poids[j]), 3), "shap": round(float(valeurs[k, j]), 3)}
+                       for j in sorted(poids, key=lambda j: -abs(poids[j]))[:6]]
+    return {"methode": f"LIME tabulaire ({LIME_TIRAGES} voisins, variables continues découpées en quartiles)",
+            "n_lignes": len(accord), "accord_top3_pct": round(100 * float(np.mean(accord)), 1),
+            "meme_sens_pct": round(100 * float(np.mean(sens)), 1), "r2_local_moyen": round(float(np.mean(r2)), 3),
+            "exemple": exemple,
+            "lecture": "accord = part des 3 variables SHAP les plus fortes que LIME place aussi dans ses 3 premières ; "
+                       "sens = même signe d'effet ; R² local = part de la sortie du modèle que la droite de LIME "
+                       "reproduit autour de la ligne (faible → LIME peu fiable ici). SHAP, lui, est additif et exact."}, \
+        poids_exemple
+
+
+def comparer_ebm(m: str, run_champion: str, dossier: Path) -> tuple[dict, Path | None]:
+    """Meilleur EBM de la phase 4 (lu dans MLflow, pas réentraîné) : performance face au champion et courbes d'effet."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import mlflow
+
+    met, haut = SELECTION[m]
+    t = pd.read_csv(f"reports/metrics/{m}_comparaison.csv")
+    champ, ebm = t[t.run_id == run_champion], t[t.tag_outil == "ebm"]
+    if champ.empty:                                    # champion ré-enregistré dans un autre run : même nom d'exécution
+        nom = mlflow.MlflowClient().get_run(run_champion).data.tags.get("mlflow.runName")
+        champ = t[t.execution == nom]
+    if champ.empty or ebm.empty:
+        return {"disponible": False}, None
+    e, c = ebm.sort_values(met, ascending=not haut).iloc[0], champ.iloc[0]
+    ecart = (c[met] - e[met]) / abs(c[met]) if haut else (e[met] - c[met]) / abs(c[met])   # > 0 : EBM moins bon
+    test = met.replace("_validation", "_test")
+    proche = bool(ecart <= TOLERANCE_EBM)
+    resultat = {
+        "disponible": True, "execution": e.execution, "run_id": e.run_id, "metrique": met,
+        "ebm": round(float(e[met]), 4), "champion": round(float(c[met]), 4),
+        "ebm_test": round(float(e[test]), 4) if test in t else None,
+        "champion_test": round(float(c[test]), 4) if test in t else None,
+        "ecart_pct": round(100 * float(ecart), 1), "presque_aussi_bon": proche,
+        "conclusion": (f"EBM presque aussi bon ({100 * ecart:+.1f} % sur {met}) : lisible tel quel, il est à préférer "
+                       "si l'équité et la calibration passent aussi (décision de promotion à prendre)." if proche else
+                       f"EBM nettement moins bon ({100 * ecart:+.1f} % sur {met}) : on garde le champion, expliqué "
+                       "par SHAP ; les courbes EBM servent de contrôle."),
+    }
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        modele = mlflow.pyfunc.load_model(f"runs:/{e.run_id}/modele").unwrap_python_model()._modele
+    g = modele.explain_global()
+    imp = g.data()
+    total = float(np.sum(imp["scores"])) or 1.0
+    termes = [{"terme": n, "libelle": " × ".join(LIBELLES.get(x, x) for x in n.split(" & ")),
+               "part_pct": round(100 * float(s) / total, 1)}
+              for n, s in sorted(zip(imp["names"], imp["scores"], strict=True), key=lambda z: -z[1])[:8]]
+    resultat["termes"] = termes
+    resultat["note"] = "Un terme « A × B » est une interaction : l'effet de A dépend de B."
+    simples = [k for k in np.argsort(-np.asarray(imp["scores"])) if " & " not in imp["names"][k]][:4]
+    classe = list(getattr(modele, "classes_", [])).index("seche") if m == "m1" else None
+    fig, axes = plt.subplots(2, 2, figsize=(10, 7))
+    for ax, k in zip(axes.flat, simples, strict=False):
+        d = g.data(int(k))
+        y = np.asarray(d["scores"], dtype=float)
+        y = y[:, classe] if y.ndim == 2 and classe is not None else y
+        if len(d["names"]) == len(y) + 1:                         # variable continue : marches entre les bornes
+            ax.stairs(y, np.asarray(d["names"], dtype=float), color="#2f6f4f", linewidth=2)
+        else:
+            ax.bar([str(n) for n in d["names"]], y, color="#2f6f4f")
+            ax.tick_params(axis="x", rotation=60, labelsize=7)
+        ax.axhline(0, color="#999", linewidth=0.8)
+        ax.set_title(LIBELLES.get(imp["names"][k], imp["names"][k]), fontsize=9)
+    fig.suptitle(f"{CIBLES[m].registre} · EBM {e.execution} : effet de chaque variable "
+                 f"({'logit' if m in ('m1', 'm2') else CIBLES[m].unite})", fontsize=10)
+    fig.tight_layout()
+    chemin = dossier / f"{m}_ebm.png"
+    fig.savefig(chemin, dpi=120)
+    plt.close("all")
+    return resultat, chemin
 
 
 def graphiques(m: str, calc: dict, dossier: Path) -> list[Path]:
@@ -227,6 +350,20 @@ def graphiques(m: str, calc: dict, dossier: Path) -> list[Path]:
         plt.savefig(chemin, dpi=120, bbox_inches="tight")
         plt.close("all")
         fichiers.append(chemin)
+    if r.get("lime", {}).get("exemple"):                    # LIME et SHAP côte à côte, pour l'exemple
+        lignes = r["lime"]["exemple"][::-1]
+        y = np.arange(len(lignes))
+        fig, ax = plt.subplots(figsize=(8, 0.5 * len(lignes) + 1.5))
+        ax.barh(y + 0.2, [x["shap"] for x in lignes], 0.4, label="SHAP (contribution)", color="#2f6f4f")
+        ax.barh(y - 0.2, [x["poids"] for x in lignes], 0.4, label="LIME (poids local)", color="#c98a2b")
+        ax.set_yticks(y, [x["condition"] for x in lignes], fontsize=8)
+        ax.axvline(0, color="#999", linewidth=0.8)
+        ax.legend(fontsize=8)
+        ax.set_title(f"{titre}\nLIME et SHAP sur {r['exemple']['description']}", fontsize=10)
+        chemin = dossier / f"{m}_lime.png"
+        fig.savefig(chemin, dpi=120, bbox_inches="tight")
+        plt.close("all")
+        fichiers.append(chemin)
     return fichiers
 
 
@@ -248,6 +385,8 @@ def expliquer(m: str, n_max: int | None = None) -> dict:
 
     SORTIE.mkdir(parents=True, exist_ok=True)
     fichiers = graphiques(m, calc, SORTIE)
+    resume["ebm"], png = comparer_ebm(m, mv.run_id, SORTIE)
+    fichiers += [png] if png else []
     texte = json.dumps(resume, ensure_ascii=False, indent=2)
     (SORTIE / f"{m}.json").write_text(texte, encoding="utf-8")
     with warnings.catch_warnings():
@@ -271,6 +410,9 @@ def main() -> None:
         r = expliquer(m.strip(), args.n)
         top = ", ".join(f"{v['libelle']} ({v['part_pct']:.0f} %)" for v in r["variables"][:3])
         print(f"{r['modele']} v{r['version']} : {top} · exemple : {r['exemple']['description']}", flush=True)
+        print(f"   LIME : accord top 3 {r['lime']['accord_top3_pct']} %, même sens {r['lime']['meme_sens_pct']} %, "
+              f"R² local {r['lime']['r2_local_moyen']} · "
+              f"EBM : {r['ebm'].get('conclusion', 'absent')}", flush=True)
 
 
 if __name__ == "__main__":
