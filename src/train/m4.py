@@ -1,24 +1,4 @@
-"""Entraînement de M4 : prévoir la réserve de chaque barrage dans 7 jours (Mm³).
 
-Chaque exécution de params.yaml (m4.executions) devient une exécution MLflow dans l'expérience « m4_barrages »
-avec : paramètres, empreinte DVC des données, scores en validation et en test (MAE en Mm³, RMSE, R² de la
-variation, MAE des grands et des petits barrages), graphes (réserve observée et prévue jour par jour, erreur
-par barrage), prédictions, et le modèle sous une forme unique (ModeleM4, voir modele_m4.py).
-
-Règles :
-- les modèles apprennent sur le réservoir SIMULÉ (1981-2024) et sur août 2026 réel ; validation = septembre
-  2026 réel, test = octobre 2026 réel (voir src/features/m4.py) ;
-- validation croisée interne des AutoML par années (une année entière dans le même pli) ;
-- la cible est la variation sur 7 jours ; la réserve prévue = réserve du jour + variation, bornée à [0, capacité] ;
-- fourchette : quantiles des erreurs de validation (conformal « split »), la même règle pour toutes les exécutions ;
-- choix sur la VALIDATION seulement ; le test ne sert qu'à rendre compte.
-
-Usage :
-  python -m src.train.m4 --toutes                    # les 16 exécutions
-  python -m src.train.m4 --outil flaml
-  python -m src.train.m4 --execution ebm-0_interactions
-  python -m src.train.m4 --toutes --budget-max 20    # mode développement : budgets plafonnés à 20 s
-"""
 from __future__ import annotations
 
 import argparse

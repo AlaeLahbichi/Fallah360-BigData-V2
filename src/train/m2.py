@@ -1,23 +1,4 @@
-"""Entraînement de M2 (pluie → débit) : prévoir le débit de J+1 et « crue oui/non » (débit ≥ 10 m³/s).
 
-Chaque exécution de params.yaml (m2.executions) devient une exécution MLflow dans l'expérience « m2_debit » avec :
-paramètres, empreinte DVC des données, scores en validation et en test (PR-AUC « crue », rappel, précision,
-par station), courbes précision-rappel, matrices de confusion, hydrogrammes, prédictions, et le modèle sous une
-forme unique (ModeleM2, voir modele_m2.py) : probabilité de crue (l'outil de l'exécution) + débit en quantiles.
-
-Règles :
-- même découpage dans le temps que M1 (saisons ≤ 2015 / 2016-2019 / 2020-2023), même graine partout ;
-- validation croisée interne des AutoML regroupée par saison (jamais deux jours d'une saison de part et d'autre) ;
-- crues rares : poids des classes équilibrés, seuil de décision choisi sur la VALIDATION (meilleur F1 « crue ») ;
-- débit de J+1 en quantiles : LightGBM quantile + MAPIE (calibré sur la validation), le même pour toutes les
-  exécutions : ce qui change d'une exécution à l'autre, c'est le détecteur de crue.
-
-Usage :
-  python -m src.train.m2 --toutes                    # les 16 exécutions
-  python -m src.train.m2 --outil flaml
-  python -m src.train.m2 --execution ebm-0_interactions
-  python -m src.train.m2 --toutes --budget-max 20    # mode développement : budgets plafonnés à 20 s
-"""
 from __future__ import annotations
 
 import argparse

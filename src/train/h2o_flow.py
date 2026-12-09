@@ -1,32 +1,4 @@
-"""Voir les entraînements H2O de M1, M2 ou M3 dans l'interface web H2O Flow (http://localhost:54321).
 
-H2O Flow n'affiche que ce qui est dans un serveur H2O en marche ; celui de l'entraînement est arrêté à la fin
-de train.py. Ce script démarre un serveur, y charge les données, rejoue les exécutions H2O de params.yaml avec
-exactement le même réglage (automl_h2o de train.py, même graine), chacune sous son nom (projet AutoML = nom de
-l'exécution), calcule les scores du meilleur modèle en validation et en test, puis laisse le serveur ouvert
-jusqu'à Ctrl+C. Rien n'est écrit dans MLflow : c'est de la visualisation.
-
-M2 (--modele m2) : mêmes exécutions, préfixées « m2- » (projet m2-h2o-60, tableaux m2_train_m2-h2o-60…), classées
-par PR-AUC « crue » (AUCPR) ; classement global : m2_classement_global_validation (aussi _cv et _test).
-M3 (--modele m3) : préfixe « m3- », classées par MAE de l'écart de rendement ; m3_classement_global_validation…
-M4 (--modele m4) : préfixe « m4- », classées par MAE de la variation de réserve (Mm³), plis par années
-
-Dans Flow :
-  Model → List All Models          tous les modèles entraînés (courbes, importances, matrices de confusion)
-  cellule  getLeaderboard "h2o-60" le classement d'une exécution (remplacer par son nom)
-  cellule  getFrameData "classement_global_validation"      le classement de TOUS les modèles de toutes les
-           exécutions (aussi _cv et _test) ; mis à jour après chaque exécution
-  Data  → List All Frames          données (m1_train_…, m1_validation_…, m1_test_…) et prédictions
-
-Usage :
-  python -m src.train.h2o_flow                               # les 5 exécutions H2O (≈ 30 min)
-  python -m src.train.h2o_flow --execution h2o-10_modeles-300
-  python -m src.train.h2o_flow --budget-max 60               # rejouer plus vite (budgets plafonnés)
-  python -m src.train.h2o_flow --classement                  # (re)construit le classement global dans le serveur
-  python -m src.train.h2o_flow --modele m2                   # M2 (crue de J+1) ; s'ajoute à M1 si le serveur tourne
-  python -m src.train.h2o_flow --modele m3                   # M3 (écart de rendement) ; s'ajoute au serveur ouvert
-  python -m src.train.h2o_flow --modele m4                   # M4 (réserve des barrages à J+7)
-"""
 from __future__ import annotations
 
 import argparse

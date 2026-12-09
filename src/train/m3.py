@@ -1,23 +1,4 @@
-"""Entraînement de M3 : prévoir l'écart de rendement d'une culture par rapport à sa moyenne (points de %).
 
-Chaque exécution de params.yaml (m3.executions) devient une exécution MLflow dans l'expérience « m3_rendement »
-avec : paramètres, empreinte DVC des données, scores en validation et en test (MAE en points de %, RMSE, R²,
-MAE des cultures pluviales et irriguées), graphes (observé contre prévu, erreur par filière), prédictions, et le
-modèle sous une forme unique (ModeleM3, voir modele_m3.py) : écart prévu + fourchette conforme.
-
-Règles :
-- 12 saisons seulement : entraînement 2010/11–2017/18, validation 2018/19–2019/20, test 2020/21–2021/22 ;
-- validation croisée interne des AutoML « une saison laissée de côté » (8 plis) ;
-- fourchette : quantiles des erreurs de validation (conformal « split »), la même règle pour toutes les
-  exécutions ;
-- choix sur la VALIDATION seulement ; le test ne sert qu'à rendre compte.
-
-Usage :
-  python -m src.train.m3 --toutes                    # les 16 exécutions
-  python -m src.train.m3 --outil flaml
-  python -m src.train.m3 --execution ebm-0_interactions
-  python -m src.train.m3 --toutes --budget-max 20    # mode développement : budgets plafonnés à 20 s
-"""
 from __future__ import annotations
 
 import argparse

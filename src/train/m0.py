@@ -1,16 +1,4 @@
-"""M0 : générateur stochastique de pluie journalière (chaîne de Markov + loi gamma), par station et par mois.
 
-Ce qu'il apprend (saisons d'entraînement complètes seulement) :
-  p01 = P(pluie aujourd'hui | sec hier)   p11 = P(pluie aujourd'hui | pluie hier)
-  loi gamma (forme k, échelle θ) de la quantité tombée un jour de pluie
-  (moins de 15 jours de pluie dans un mois → loi gamma de toute la saison de la station)
-
-Ce qu'il produit : à une date de décision, il simule 1 000 fins de saison possibles à partir de la pluie déjà
-tombée. La part des simulations sous le tercile bas donne P(saison sèche), etc. C'est une prévision M1
-probabiliste, comparée aux autres sur les mêmes lignes de validation et de test.
-
-Usage : python -m src.train.m0 [--sans-mlflow]
-"""
 from __future__ import annotations
 
 import argparse

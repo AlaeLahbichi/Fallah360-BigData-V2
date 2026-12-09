@@ -42,3 +42,9 @@ reports/surveillance/*
 nodered/*
 !nodered/flows.json
 !nodered/.gitkeep
+
+.run/
+mlflow.db
+presentation/
+soutenance/
+*.pdf
