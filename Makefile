@@ -8,7 +8,7 @@ VENV_BIN := .venv/bin
 
 ADB ?= $(HOME)/Library/Android/sdk/platform-tools/adb
 
-.PHONY: help setup lock services services-down socle-verifier ingest silver produire prefect-serveur api openapi docker-api docker-api-down eval-assistant web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes ingest-flow test lint
+.PHONY: help setup lock services services-down socle-verifier ingest silver produire streaming streaming-une-fois streaming-bilan prefect-serveur api openapi docker-api docker-api-down eval-assistant web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes ingest-flow test lint
 
 help:            ## Affiche cette aide
 	@grep -hE '^[a-z0-9-]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -44,6 +44,14 @@ silver:          ## Étape 3 : bronze → silver (Delta) : meteo, debits, barrag
 produire:        ## Étape 4 : rejoue silver jour par jour dans Kafka (ARGS="--debut 2026-10-01 --vitesse 5")
 	$(PY) -m src.stream.producteur $(ARGS)
 
+streaming:       ## Étape 5 : Kafka → bronze/kafka → silver (Delta, MERGE), en continu (Ctrl+C pour arrêter)
+	$(PY) -m src.spark.streaming $(ARGS)
+
+streaming-une-fois: ## Étape 5 : traite ce qui attend dans Kafka puis s'arrête
+	$(PY) -m src.spark.streaming --une-fois
+
+streaming-bilan: ## Étape 5 : compte messages Kafka, lignes bronze/kafka et silver (contrôle sans perte ni doublon)
+	$(PY) -m src.spark.streaming --bilan
 
 prefect-serveur: ## Interface Prefect (http://localhost:4200)
 	$(VENV_BIN)/prefect server start

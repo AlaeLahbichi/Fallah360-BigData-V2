@@ -126,13 +126,19 @@ silver:
     reserve_initiale_rel: 0.6
     graine: 42
 
-# Flux temps réel : le producteur rejoue silver jour par jour dans Kafka (étape 4).
+# Flux temps réel : le producteur rejoue silver jour par jour dans Kafka (étape 4), Spark Structured Streaming
+# l'écrit dans bronze/kafka puis le fusionne dans silver (étape 5).
 flux:
   producteur:
     debut: "2026-08-01"                # premier jour rejoué (modifiable : --debut)
     fin: "2026-12-11"                  # dernier jour rejoué (--fin)
     vitesse_jours_par_s: 2             # jours simulés envoyés par seconde ; 0 = le plus vite possible (--vitesse)
     topics: {debits: debits, barrages: barrages}
+  streaming:
+    declencheur: "5 seconds"           # un micro-lot toutes les 5 s
+    watermark: "14 days"               # retard toléré sur la date de mesure (doublons, fenêtres)
+    fenetre: "7 days"                  # agrégats glissants sur 7 jours…
+    glissement: "1 day"                # … recalculés chaque jour
 
 # M2 : pluie → débit. Chaque jour J (station hydrométrique), prévoir le débit de J+1 et « crue oui/non ».
 m2:

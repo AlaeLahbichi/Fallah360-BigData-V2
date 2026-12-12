@@ -46,7 +46,8 @@ Prefect orchestre : collecte, producteur Kafka, jobs Spark SQL, réentraînement
 | 2 | Collecte vers bronze : 7 jeux data.gov.ma (liens dans `bronze/sources.csv`) + NASA POWER jusqu'au 11/12/2026, versionnés par DVC | ✅ `make ingest` |
 | 3 | Base historique vers silver (Delta) : tables fusionnées `lieux`, `meteo`, `debits`, `barrages` | ✅ `make silver` |
 | 4 | Producteur : rejoue silver jour par jour dans les topics Kafka `debits` et `barrages` | ✅ `make produire` |
-| 5 à 17 | Streaming, gold, MLlib, API Spark, web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
+| 5 | Spark Structured Streaming : Kafka → `bronze/kafka` → silver (MERGE, watermark, fenêtres de 7 jours) | ✅ `make streaming` |
+| 6 à 17 | Gold, MLlib, API Spark, web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
 
 Tant que l'étape 9 n'est pas faite, l'API définit déjà le contrat des prévisions (`/predict/debit`,
 `/predict/barrages`, `/alertes`, `/stations`), mais ces points d'accès répondent 503.
@@ -77,6 +78,30 @@ Contrôles : `reports/silver/resume.json` (volumes, facteurs de recalage, valida
 et `reports/figures/m4_simule_vs_reel_2026.png`. Limite connue : Yacoub El Mansour et Lalla Takerkoust sont en
 cascade sur l'oued N'Fis (les lâchers de l'un remplissent l'autre), ce que le bilan barrage par barrage ne
 représente pas.
+
+## Flux temps réel (Kafka → Spark Structured Streaming)
+
+Les mesures « arrivent » en direct grâce au rejeu de silver (flux simulé) :
+
+```
+silver/debits, silver/barrages ──make produire──▶ Kafka (debits, barrages)
+   ──make streaming──▶ bronze/kafka (messages bruts, Delta)
+   ──▶ silver/debits_flux, silver/barrages_flux (MERGE sur lieu + date)
+   ──▶ silver/agregats_debits_7j, silver/agregats_barrages_7j (fenêtres glissantes de 7 jours)
+```
+
+| Point | Détail |
+|---|---|
+| Producteur | `make produire` (réglages `flux.producteur` de `params.yaml`) ou `make produire ARGS="--debut 2026-10-01 --fin 2026-10-31 --vitesse 5"` ; un message JSON par lieu et par jour, clé = lieu ; pour les barrages, la mesure réelle quand elle existe |
+| Streaming | `make streaming` en continu (micro-lot toutes les 5 s), ou `make streaming-une-fois` pour traiter ce qui attend puis s'arrêter |
+| Doublons | écartés dans la limite du watermark (14 jours sur la date de mesure), puis MERGE idempotent sur (lieu, date) |
+| Agrégats | débit moyen, débit max, jours de crue par station ; réserve au début et à la fin, variation par barrage |
+| Reprise | checkpoints dans `s3a://checkpoints/<requête>` ; après un arrêt (même brutal), le flux repart au message suivant |
+| Contrôle | `make streaming-bilan` : messages Kafka = lignes bronze, lignes silver = couples (lieu, date) distincts, aucun doublon |
+
+Les tables `*_flux` sont séparées de la base historique (`debits`, `barrages`), qui n'est jamais modifiée par le flux.
+Pour tout rejouer depuis le début : `python -m src.spark.streaming --repartir` (efface bronze/kafka, les tables du
+flux et les checkpoints, pas la base historique).
 
 ## Prérequis
 
