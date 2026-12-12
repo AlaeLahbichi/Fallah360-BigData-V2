@@ -8,7 +8,7 @@ VENV_BIN := .venv/bin
 
 ADB ?= $(HOME)/Library/Android/sdk/platform-tools/adb
 
-.PHONY: help setup lock services services-down socle-verifier ingest silver prefect-serveur api openapi docker-api docker-api-down eval-assistant web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes ingest-flow test lint
+.PHONY: help setup lock services services-down socle-verifier ingest silver produire prefect-serveur api openapi docker-api docker-api-down eval-assistant web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes ingest-flow test lint
 
 help:            ## Affiche cette aide
 	@grep -hE '^[a-z0-9-]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -40,6 +40,10 @@ ingest:          ## Étape 2 : data.gov.ma + NASA POWER → bronze (MinIO), vers
 
 silver:          ## Étape 3 : bronze → silver (Delta) : meteo, debits, barrages + graphique M4 simulé / réel
 	$(PY) -m src.spark.silver
+
+produire:        ## Étape 4 : rejoue silver jour par jour dans Kafka (ARGS="--debut 2026-10-01 --vitesse 5")
+	$(PY) -m src.stream.producteur $(ARGS)
+
 
 prefect-serveur: ## Interface Prefect (http://localhost:4200)
 	$(VENV_BIN)/prefect server start

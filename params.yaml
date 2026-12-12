@@ -126,6 +126,14 @@ silver:
     reserve_initiale_rel: 0.6
     graine: 42
 
+# Flux temps réel : le producteur rejoue silver jour par jour dans Kafka (étape 4).
+flux:
+  producteur:
+    debut: "2026-08-01"                # premier jour rejoué (modifiable : --debut)
+    fin: "2026-12-11"                  # dernier jour rejoué (--fin)
+    vitesse_jours_par_s: 2             # jours simulés envoyés par seconde ; 0 = le plus vite possible (--vitesse)
+    topics: {debits: debits, barrages: barrages}
+
 # M2 : pluie → débit. Chaque jour J (station hydrométrique), prévoir le débit de J+1 et « crue oui/non ».
 m2:
   stations: [ait_melloul, talaint]     # stations de débit ; Talaint est presque toujours à sec (signalé)

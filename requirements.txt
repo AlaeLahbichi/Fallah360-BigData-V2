@@ -144,6 +144,8 @@ colorama==0.4.6
     #   griffecli
 configobj==5.0.9
     # via dvc
+confluent-kafka==2.16.2
+    # via -r requirements.in
 contourpy==1.3.3
     # via matplotlib
 coolname==5.0.0

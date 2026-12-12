@@ -45,7 +45,8 @@ Prefect orchestre : collecte, producteur Kafka, jobs Spark SQL, réentraînement
 | 1 | Retrait de M1, M3, FLAML, H2O et ntfy | ✅ |
 | 2 | Collecte vers bronze : 7 jeux data.gov.ma (liens dans `bronze/sources.csv`) + NASA POWER jusqu'au 11/12/2026, versionnés par DVC | ✅ `make ingest` |
 | 3 | Base historique vers silver (Delta) : tables fusionnées `lieux`, `meteo`, `debits`, `barrages` | ✅ `make silver` |
-| 4 à 17 | Producteur Kafka, streaming, gold, MLlib, API Spark, web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
+| 4 | Producteur : rejoue silver jour par jour dans les topics Kafka `debits` et `barrages` | ✅ `make produire` |
+| 5 à 17 | Streaming, gold, MLlib, API Spark, web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
 
 Tant que l'étape 9 n'est pas faite, l'API définit déjà le contrat des prévisions (`/predict/debit`,
 `/predict/barrages`, `/alertes`, `/stations`), mais ces points d'accès répondent 503.
@@ -123,6 +124,7 @@ Identifiants MinIO de DVC (une fois, hors Git) :
 ```
 src/spark/   session Spark (Kafka, S3, Delta), modules du pipeline    src/ingest/  collecte data.gov.ma, NASA POWER
 src/parse/   lecture des grilles « jour × mois »                       src/flows/   Prefect
+src/stream/  producteur Kafka (rejeu de silver)
 api/         FastAPI       web/  Next.js       mobile/  Flutter       nodered/  alertes      k8s/  Kubernetes
 docker/      images et scripts d'initialisation (MinIO, Kafka)          tests/   pytest
 ```

@@ -12,6 +12,8 @@ openpyxl
 pyarrow
 requests
 pyyaml
+# Flux : producteur Kafka (rejeu de silver, étape 4)
+confluent-kafka
 # Versionnement et suivi des modèles
 dvc[s3]
 mlflow
