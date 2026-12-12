@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeAlert, BadgeCheck, BrainCircuit, Droplets, Gauge, Lock, Timer, Waves } from "lucide-react";
+import { BadgeAlert, BadgeCheck, BrainCircuit, CloudRain, Droplets, Gauge, Timer, Waves } from "lucide-react";
 import { motion } from "motion/react";
 import { Carte, EnTetePage, EtatErreur, Squelette, TitreCarte } from "@/components/ui";
 import { useMetriques, useModeles, useSession } from "@/lib/api/requetes";
@@ -8,43 +8,89 @@ import { useLangue, type Cle } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const INFOS: Record<string, { cle: Cle; icone: typeof Waves; couleur: string }> = {
-  m2_debit: { cle: "modeles.m2", icone: Waves, couleur: "#1684b8" },
-  m4_barrages: { cle: "modeles.m4", icone: Droplets, couleur: "#10557a" },
+  m2_debit_spark: { cle: "modeles.m2", icone: Waves, couleur: "#1684b8" },
+  m2_crue_spark: { cle: "modeles.crue", icone: CloudRain, couleur: "#b42318" },
+  m4_barrages_spark: { cle: "modeles.m4", icone: Droplets, couleur: "#10557a" },
 };
+
+// Métriques affichées (clé MLflow, libellé, clé de la persistance pour comparer, plus petit = meilleur)
+type Ligne = { cle: string; libelle: string; reference?: string; bas?: boolean; pct?: boolean };
+const METRIQUES: Record<string, Ligne[]> = {
+  m2_debit_spark: [
+    { cle: "test_rmse", libelle: "RMSE (m³/s)", reference: "test_persistance_rmse", bas: true },
+    { cle: "test_mae", libelle: "MAE (m³/s)", reference: "test_persistance_mae", bas: true },
+    { cle: "test_r2", libelle: "R²", reference: "test_persistance_r2" },
+    { cle: "test_couverture_fourchette_80", libelle: "Couverture fourchette 80 %", pct: true },
+  ],
+  m2_crue_spark: [
+    { cle: "test_rappel", libelle: "Rappel", reference: "test_persistance_rappel", pct: true },
+    { cle: "test_precision", libelle: "Précision", reference: "test_persistance_precision", pct: true },
+    { cle: "test_f1", libelle: "F1", reference: "test_persistance_f1" },
+    { cle: "test_auc_pr", libelle: "AUC-PR" },
+    { cle: "test_rappel_debuts_crue", libelle: "Rappel des débuts de crue", reference: "test_persistance_rappel_debuts_crue", pct: true },
+  ],
+  m4_barrages_spark: [
+    { cle: "reel_mae", libelle: "MAE réel (Mm³)", reference: "reel_persistance_mae", bas: true },
+    { cle: "reel_rmse", libelle: "RMSE réel (Mm³)", reference: "reel_persistance_rmse", bas: true },
+    { cle: "reel_variation_r2", libelle: "R² de la variation à 7 j" },
+    { cle: "reel_couverture_fourchette_80", libelle: "Couverture fourchette 80 %", pct: true },
+  ],
+};
+
+function TableMetriques({ nom, metriques }: { nom: string; metriques: Record<string, number> }) {
+  const { t } = useLangue();
+  const lignes = (METRIQUES[nom] ?? []).filter((l) => metriques[l.cle] !== undefined);
+  if (!lignes.length) return null;
+  const f = (v: number | undefined, l: Ligne) => (v === undefined ? "—" : l.pct ? `${(v * 100).toFixed(0)} %` : v.toFixed(3));
+  return (
+    <div className="mt-4">
+      <p className="mb-1.5 text-xs font-semibold text-foret-800/60">{t("modeles.evaluation")}</p>
+      <table className="w-full text-sm" dir="ltr">
+        <tbody>
+          {lignes.map((l) => {
+            const v = metriques[l.cle];
+            const ref = l.reference ? metriques[l.reference] : undefined;
+            const mieux = ref === undefined ? undefined : l.bas ? v < ref : v > ref;
+            return (
+              <tr key={l.cle} className="border-t border-sable-100">
+                <td className="py-1.5 text-foret-800/80">{l.libelle}</td>
+                <td className={cn("py-1.5 text-end font-semibold tabular-nums", mieux === false ? "text-attention" : "text-foret-900")}>{f(v, l)}</td>
+                <td className="py-1.5 text-end text-xs tabular-nums text-foret-800/50">
+                  {ref !== undefined && `${t("modeles.persistance")} ${f(ref, l)}`}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 export default function PageModeles() {
   const { t } = useLangue();
   const session = useSession();
   const role = session.data?.role;
-  const autorise = role === "conseiller" || role === "admin";
-  const modeles = useModeles(autorise);
+  const modeles = useModeles();
   const metriques = useMetriques(role === "admin");
-
-  if (session.data && !autorise)
-    return (
-      <Carte className="mx-auto mt-10 max-w-lg text-center">
-        <Lock className="mx-auto mb-3 size-10 text-sable-300" />
-        <p className="text-foret-900">{t("modeles.reserve")}</p>
-      </Carte>
-    );
 
   return (
     <>
       <EnTetePage titre={t("modeles.titre")} intro={t("modeles.intro")} icone={<BrainCircuit className="size-6" />} />
 
       {modeles.isPending ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {[0, 1, 2, 3].map((i) => (
+        <div className="grid gap-4 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => (
             <Squelette key={i} className="h-52" />
           ))}
         </div>
       ) : modeles.error ? (
         <EtatErreur erreur={modeles.error} reessayer={() => modeles.refetch()} />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-3">
           {modeles.data.map((m, i) => {
             const info = INFOS[m.nom] ?? { cle: "nav.modeles" as Cle, icone: Gauge, couleur: "#216744" };
-            const ok = m.porte_qualite && !m.porte_qualite.startsWith("échec");
+            const ok = m.porte_qualite === "passee";
             return (
               <motion.article
                 key={m.nom}
@@ -86,10 +132,14 @@ export default function PageModeles() {
                     <dd className="font-semibold text-foret-900" dir="ltr">{m.charge_le}</dd>
                   </div>
                 </dl>
+                <TableMetriques nom={m.nom} metriques={m.metriques ?? {}} />
                 {m.porte_qualite && (
                   <p className={cn("mt-4 flex items-start gap-2 rounded-xl p-3 text-xs leading-relaxed", ok ? "bg-foret-50 text-foret-800" : "bg-amber-50 text-attention")}>
                     {ok ? <BadgeCheck className="mt-0.5 size-4 shrink-0" /> : <BadgeAlert className="mt-0.5 size-4 shrink-0" />}
-                    <span dir="ltr">{m.porte_qualite}</span>
+                    <span>
+                      {t(ok ? "modeles.porte.passee" : "modeles.porte.refusee")}
+                      {m.params?.porte_qualite && <span className="block font-mono opacity-70" dir="ltr">{m.params.porte_qualite}</span>}
+                    </span>
                   </p>
                 )}
               </motion.article>

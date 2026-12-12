@@ -1,7 +1,7 @@
 "use client";
 
 // Enveloppe des pages connectées : menu latéral (ordinateur) ou tiroir (téléphone), langue, déconnexion.
-import { BellRing, BrainCircuit, Droplets, Languages, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { Activity, BellRing, BrainCircuit, Droplets, Languages, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -17,8 +17,9 @@ type Lien = { href: string; cle: Cle; icone: typeof LayoutDashboard; roles?: Rol
 const LIENS: Lien[] = [
   { href: "/", cle: "nav.accueil", icone: LayoutDashboard },
   { href: "/eau", cle: "nav.eau", icone: Droplets },
+  { href: "/flux", cle: "nav.flux", icone: Activity },
   { href: "/alertes", cle: "nav.alertes", icone: BellRing },
-  { href: "/modeles", cle: "nav.modeles", icone: BrainCircuit, roles: ["conseiller", "admin"] },
+  { href: "/modeles", cle: "nav.modeles", icone: BrainCircuit },
 ];
 
 function Navigation({ fermer }: { fermer?: () => void }) {
@@ -26,7 +27,7 @@ function Navigation({ fermer }: { fermer?: () => void }) {
   const chemin = usePathname();
   const session = useSession();
   const alertes = useAlertes();
-  const nbAlertes = alertes.data?.filter((a) => a.niveau !== "info").length ?? 0;
+  const nbAlertes = alertes.data?.filter((a) => a.niveau !== "information").length ?? 0;
   const role = session.data?.role;
 
   async function deconnecter() {

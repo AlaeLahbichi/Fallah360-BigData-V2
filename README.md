@@ -51,7 +51,8 @@ Prefect orchestre : collecte, producteur Kafka, jobs Spark SQL, réentraînement
 | 7 | Spark MLlib (GBT, Random Forest) + MLflow : M2 débit et crue, M4 barrages, validation croisée, registre `@champion` | ✅ `make entrainer` |
 | 8 | Prévision en direct : chaque jour reçu par le flux → M2 / M4 `@champion` → `gold/predictions`, règles de risque → `gold/alertes` + topic Kafka `alertes` | ✅ `make streaming` |
 | 9 | Backend Spark : FastAPI + SparkSession qui lit gold (Spark SQL) et sert les modèles `@champion` (JWT conservé, assistant LLM branché sur M2 / M4) | ✅ `make api` · `make docker-api` |
-| 10 à 17 | Web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
+| 10 | Interface web Next.js : flux en direct, eau (M2 crues, M4 barrages), modèles et métriques MLflow, alertes | ✅ `make web` |
+| 11 à 17 | Mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
 
 L'API (http://localhost:8000/docs) démarre une SparkSession et charge les trois modèles `@champion` une seule
 fois (≈ 20 s en local, ≈ 1 min 30 dans Docker au premier lancement : téléchargement des connecteurs). Points

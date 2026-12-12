@@ -76,11 +76,25 @@ export function useSerieBarrage(barrage: Barrage | undefined, fin: string | unde
 
 // --- alertes, modèles ------------------------------------------------------------------------------------------
 export function useAlertes() {
-  return useQuery({ queryKey: ["alertes"], queryFn: () => deballer(api.GET("/alertes")), refetchInterval: 5 * 60_000 });
+  return useQuery({ queryKey: ["alertes"], queryFn: () => deballer(api.GET("/alertes")), refetchInterval: 15_000 });
 }
 
-export function useModeles(actif: boolean) {
+export function useModeles(actif = true) {
   return useQuery({ queryKey: ["modeles"], queryFn: () => deballer(api.GET("/modeles")), enabled: actif });
+}
+
+// --- flux (Spark Structured Streaming → gold) ---------------------------------------------------------------------
+export function useFlux() {
+  return useQuery({ queryKey: ["flux"], queryFn: () => deballer(api.GET("/flux")), refetchInterval: 5_000 });
+}
+
+export function usePrevisions(modele: "M2" | "M4", lieu: string | undefined, limite = 150) {
+  return useQuery({
+    queryKey: ["previsions", modele, lieu, limite],
+    queryFn: () => deballer(api.GET("/previsions", { params: { query: { modele, lieu: lieu!, limite } } })),
+    enabled: Boolean(lieu),
+    refetchInterval: 10_000,
+  });
 }
 
 export type Metriques = Record<string, { n: number; p50_ms: number; p95_ms: number; max_ms: number }>;

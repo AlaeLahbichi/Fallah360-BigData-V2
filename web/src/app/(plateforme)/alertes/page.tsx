@@ -9,8 +9,8 @@ import { useAlertes } from "@/lib/api/requetes";
 import { useLangue, type Cle } from "@/lib/i18n";
 
 type Filtre = "tous" | Alerte["type"];
-const FILTRES: Filtre[] = ["tous", "crue", "reserve_basse"];
-const ORDRE = { alerte: 0, attention: 1, info: 2 };
+const FILTRES: Filtre[] = ["tous", "crue", "reserve_basse", "baisse_rapide"];
+const ORDRE = { critique: 0, vigilance: 1, information: 2 };
 
 export default function PageAlertes() {
   const { t } = useLangue();
@@ -51,7 +51,7 @@ export default function PageAlertes() {
         ) : (
           <ul className="space-y-3">
             {liste.map((a, i) => (
-              <LigneAlerte key={`${a.type}-${a.message}`} alerte={a} index={i} />
+              <LigneAlerte key={a.id ?? `${a.type}-${a.message}`} alerte={a} index={i} />
             ))}
           </ul>
         )}

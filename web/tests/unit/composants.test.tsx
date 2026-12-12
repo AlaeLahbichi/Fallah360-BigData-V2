@@ -27,10 +27,10 @@ describe("LigneAlerte", () => {
   it("remplace la clé de station par son nom", () => {
     avecLangue(
       <ul>
-        <LigneAlerte alerte={{ type: "crue", niveau: "alerte", modele: "m2_debit", message: "ait_melloul : crue prévue demain (probabilité 40%)" }} />
+        <LigneAlerte alerte={{ type: "crue", niveau: "critique", modele: "M2", message: "ait_melloul : crue prévue demain (probabilité 40%)" }} />
       </ul>,
     );
     expect(screen.getByText(/Aït Melloul : crue prévue/)).toBeInTheDocument();
-    expect(screen.getByText("Alerte")).toBeInTheDocument();
+    expect(screen.getByText("Critique")).toBeInTheDocument();
   });
 });

@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { API_URL, COOKIE_JETON } from "@/lib/session";
 
-const CHEMINS_PERMIS = /^(health|stations|alertes|assistant|modeles|metriques|predict\/(debit|barrages))$/;
+const CHEMINS_PERMIS = /^(health|stations|alertes|assistant|modeles|metriques|flux|previsions|predict\/(debit|barrages)|agregats\/(crues_annuelles|debits_mensuels|barrages_saisons))$/;
 
 async function relayer(req: NextRequest, ctx: { params: Promise<{ chemin: string[] }> }) {
   const chemin = (await ctx.params).chemin.join("/");

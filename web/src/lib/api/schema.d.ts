@@ -123,6 +123,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/flux": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Flux */
+        get: operations["flux_flux_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/previsions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Previsions */
+        get: operations["previsions_previsions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agregats/{table}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Agregats */
+        get: operations["agregats_agregats__table__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/modeles": {
         parameters: {
             query?: never;
@@ -184,22 +235,45 @@ export interface components {
         };
         /** Alerte */
         Alerte: {
+            /** Id */
+            id?: string | null;
             /**
              * Type
              * @enum {string}
              */
-            type: "crue" | "reserve_basse";
+            type: "crue" | "reserve_basse" | "baisse_rapide";
             /**
              * Niveau
              * @enum {string}
              */
-            niveau: "info" | "attention" | "alerte";
+            niveau: "information" | "vigilance" | "critique";
             /** Modele */
             modele: string;
             /** Message */
             message: string;
-            /** Date */
+            /**
+             * Date
+             * @description Jour concerné (date prévue).
+             */
             date?: string | null;
+            /** Lieu */
+            lieu?: string | null;
+            /** Nom Lieu */
+            nom_lieu?: string | null;
+            /** Date Prevue */
+            date_prevue?: string | null;
+            /** Source */
+            source?: string | null;
+            /** Valeur Prevue */
+            valeur_prevue?: number | null;
+            /** Probabilite Crue */
+            probabilite_crue?: number | null;
+            /** Taux Prevu Pct */
+            taux_prevu_pct?: number | null;
+            /** Version Modele */
+            version_modele?: string | null;
+            /** Cree Le */
+            cree_le?: string | null;
         };
         /** Connexion */
         Connexion: {
@@ -297,6 +371,31 @@ export interface components {
             cle_configuree: boolean;
             /** Questions */
             questions: components["schemas"]["Question"][];
+        };
+        /** EtatFlux */
+        EtatFlux: {
+            /** Actif */
+            actif: boolean;
+            /** Previsions */
+            previsions: number;
+            /** Mis A Jour Le */
+            mis_a_jour_le?: string | null;
+            /** Debut */
+            debut?: string | null;
+            /** Fin */
+            fin?: string | null;
+            /**
+             * Dernieres
+             * @default []
+             */
+            dernieres: components["schemas"]["Prevision"][];
+            /**
+             * Agregats 7J
+             * @default []
+             */
+            agregats_7j: {
+                [key: string]: unknown;
+            }[];
         };
         /**
          * Fiche
@@ -435,6 +534,20 @@ export interface components {
             service: string;
             /** Charge Le */
             charge_le: string;
+            /**
+             * Metriques
+             * @description Métriques MLflow de l'exécution.
+             */
+            metriques?: {
+                [key: string]: number;
+            };
+            /**
+             * Params
+             * @description Paramètres MLflow de l'exécution.
+             */
+            params?: {
+                [key: string]: string;
+            };
         };
         /** ObserveDebit */
         ObserveDebit: {
@@ -452,6 +565,47 @@ export interface components {
             valeur: string | number;
             /** Libelle */
             libelle: string;
+        };
+        /** Prevision */
+        Prevision: {
+            /**
+             * Modele
+             * @enum {string}
+             */
+            modele: "M2" | "M4";
+            /** Lieu */
+            lieu: string;
+            /** Date */
+            date: string;
+            /** Date Prevue */
+            date_prevue: string;
+            /** Source */
+            source: string;
+            /** Valeur J */
+            valeur_j?: number | null;
+            /** Valeur Prevue */
+            valeur_prevue: number;
+            /** Bas */
+            bas?: number | null;
+            /** Haut */
+            haut?: number | null;
+            /** Probabilite Crue */
+            probabilite_crue?: number | null;
+            /** Crue Prevue */
+            crue_prevue?: boolean | null;
+            /** Taux Prevu Pct */
+            taux_prevu_pct?: number | null;
+            /** Capacite Mm3 */
+            capacite_mm3?: number | null;
+            /** Version Modele */
+            version_modele?: string | null;
+            /** Predit Le */
+            predit_le?: string | null;
+            /**
+             * Observe
+             * @description Valeur observée à la date prévue (si connue).
+             */
+            observe?: number | null;
         };
         /** QuantilesDebit */
         QuantilesDebit: {
@@ -523,6 +677,11 @@ export interface components {
             taux_remplissage_j7_pct: number;
             /** Reserve J7 Observee Mm3 */
             reserve_j7_observee_mm3?: number | null;
+            /**
+             * Source
+             * @description Réserve du jour J : reel (data.gov.ma) ou simule.
+             */
+            source?: string | null;
         };
         /** ReponseDebit */
         ReponseDebit: {
@@ -549,6 +708,12 @@ export interface components {
             /** @description Débit de J+1 : médiane et fourchette 10 %–90 %. */
             debit_m3s: components["schemas"]["QuantilesDebit"];
             observe?: components["schemas"]["ObserveDebit"] | null;
+            /**
+             * Source
+             * @description Débit du jour J : reel (data.gov.ma) ou simule.
+             */
+            source?: string | null;
+            modele_crue?: components["schemas"]["InfoModele"] | null;
         };
         /** Segment */
         Segment: {
@@ -759,7 +924,10 @@ export interface operations {
     };
     alertes_alertes_get: {
         parameters: {
-            query?: never;
+            query?: {
+                limite?: number;
+                niveau?: ("vigilance" | "critique") | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -773,6 +941,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Alerte"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    flux_flux_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EtatFlux"];
+                };
+            };
+        };
+    };
+    previsions_previsions_get: {
+        parameters: {
+            query: {
+                modele: "M2" | "M4";
+                lieu: string;
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Prevision"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    agregats_agregats__table__get: {
+        parameters: {
+            query?: {
+                lieu?: string | null;
+            };
+            header?: never;
+            path: {
+                table: "crues_annuelles" | "debits_mensuels" | "barrages_saisons";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

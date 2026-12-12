@@ -54,7 +54,7 @@ export default function TableauDeBord() {
   const barrages = useBarrages(LISTE_BARRAGES, finBarrage);
   const takerkoust = barrages.donnees[LISTE_BARRAGES.indexOf("lalla_takerkoust")];
 
-  const nbAlertes = alertes.data?.filter((a) => a.niveau !== "info").length;
+  const nbAlertes = alertes.data?.filter((a) => a.niveau !== "information").length;
 
   const infos: Partial<Record<string, InfoLieu>> = {};
   for (const [s, d] of [["ait_melloul", debit.data], ["talaint", talaint.data]] as const) {
@@ -181,7 +181,7 @@ export default function TableauDeBord() {
             ) : (
               <ul className="space-y-2">
                 {[...alertes.data]
-                  .sort((a, b) => (a.niveau === "info" ? 1 : 0) - (b.niveau === "info" ? 1 : 0))
+                  .sort((a, b) => (a.niveau === "information" ? 1 : 0) - (b.niveau === "information" ? 1 : 0))
                   .slice(0, 3)
                   .map((a, i) => (
                     <LigneAlerte key={i} alerte={a} index={i} />

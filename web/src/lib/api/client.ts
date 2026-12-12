@@ -10,6 +10,8 @@ export type ReponseDebit = S["ReponseDebit"];
 export type ReponseBarrage = S["ReponseBarrage"];
 export type Alerte = S["Alerte"];
 export type ModeleCharge = S["ModeleCharge"];
+export type Prevision = S["Prevision"];
+export type EtatFlux = S["EtatFlux"];
 
 type Periode = { debut: string; fin: string };
 /** Réponse de GET /stations (non typée dans le contrat OpenAPI). */

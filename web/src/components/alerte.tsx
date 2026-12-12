@@ -1,17 +1,17 @@
 "use client";
 
-import { AlertOctagon, Droplets, Info, ShieldAlert, Waves } from "lucide-react";
+import { AlertOctagon, Droplets, Info, ShieldAlert, TrendingDown, Waves } from "lucide-react";
 import { motion } from "motion/react";
 import type { Alerte } from "@/lib/api/client";
 import { useLangue, type Cle } from "@/lib/i18n";
 import { nomLieu } from "@/lib/lieux";
 import { cn } from "@/lib/utils";
 
-const ICONE_TYPE = { crue: Waves, reserve_basse: Droplets };
+const ICONE_TYPE = { crue: Waves, reserve_basse: Droplets, baisse_rapide: TrendingDown };
 const STYLE_NIVEAU = {
-  alerte: { bord: "border-s-alerte", fond: "bg-red-50", texte: "text-alerte", icone: AlertOctagon },
-  attention: { bord: "border-s-attention", fond: "bg-amber-50", texte: "text-attention", icone: ShieldAlert },
-  info: { bord: "border-s-info", fond: "bg-blue-50", texte: "text-info", icone: Info },
+  critique: { bord: "border-s-alerte", fond: "bg-red-50", texte: "text-alerte", icone: AlertOctagon },
+  vigilance: { bord: "border-s-attention", fond: "bg-amber-50", texte: "text-attention", icone: ShieldAlert },
+  information: { bord: "border-s-info", fond: "bg-blue-50", texte: "text-info", icone: Info },
 };
 
 /** Rend le message de l'API plus lisible : « agadir : … » → « Agadir : … ». */
@@ -41,6 +41,7 @@ export function LigneAlerte({ alerte, index = 0 }: { alerte: Alerte; index?: num
           </span>
           <span className="text-xs font-semibold text-foret-800/60">{t(`alertes.${alerte.type}` as Cle)}</span>
           {alerte.date && <span className="text-xs text-foret-800/50">· {alerte.date}</span>}
+          {alerte.source && <span className="text-xs text-foret-800/50">· {t(`alertes.source.${alerte.source}` as Cle)}</span>}
         </div>
         <p className="mt-1 text-sm leading-relaxed text-foret-900">{embellir(alerte.message, langue)}</p>
       </div>
