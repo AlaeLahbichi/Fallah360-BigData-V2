@@ -295,8 +295,8 @@ montée en lecture seule et n'est jamais versionnée.
 |---|---|
 | `./start.sh` | Mode local (Docker Compose) : socle, API Spark, Node-RED, serveur Prefect et flows planifiés, Spark Structured Streaming en continu, web (3000) ; application mobile sur le téléphone branché en USB |
 | `./start.sh --k8s` | La plateforme dans le cluster kind (ports 18000, 13000, 15000, 4200, Kafka 19094) ; PostgreSQL, MinIO, Node-RED et Mailpit restent dans Docker Compose |
-| `./stop.sh` | Arrête tout (mobile, web, flows, serveur Prefect, streaming et calculs Spark, cluster mis en pause, Docker Compose) et vérifie que les ports sont libres. Données, images et application installée sont gardées |
-| `./stop.sh --nettoyer` · `--purge` | Supprime aussi le cluster et les images · et les volumes (irréversible) |
+| `./stop.sh` | Arrête tout (mobile, web, flows, serveur Prefect, streaming et calculs Spark, Docker Compose), supprime les conteneurs, le cluster kind et les images du projet, et vérifie que les ports sont libres. Données (volumes) et application installée sont gardées ; le prochain `./start.sh` retélécharge et reconstruit les images |
+| `./stop.sh --rapide` · `--purge` | Arrête sans rien supprimer (cluster en pause, images gardées) · supprime en plus les volumes (irréversible) |
 
 Options de `start.sh` : `--sans-web`, `--sans-mobile`, `--sans-streaming`. Journaux : `.run/*.log`.
 L'application mobile n'est reconstruite et réinstallée que si quelque chose a changé (code et ressources de

@@ -3,21 +3,23 @@
 # projets de la machine.
 #
 #   ./stop.sh              arrête tout : application mobile, web, Prefect (serveur + flows), streaming et calculs
-#                          Spark, cluster kind (mis en pause : redémarrage rapide, rien à recharger), Docker Compose.
-#                          Données, images et application installée sont gardées : le prochain ./start.sh est rapide.
-#   ./stop.sh --nettoyer   en plus : supprime le cluster kind et les images Docker du projet (place disque) ;
-#                          le prochain ./start.sh reconstruit tout (plus long).
-#   ./stop.sh --purge      comme --nettoyer, et supprime aussi les volumes (registre MLflow, lac MinIO, Kafka).
+#                          Spark, Docker Compose ; supprime les conteneurs, le cluster kind et les images Docker du
+#                          projet (place disque). Le prochain ./start.sh retélécharge et reconstruit tout (plus long,
+#                          connexion Internet nécessaire). Les données (volumes) et l'application installée sont gardées.
+#   ./stop.sh --rapide     arrête seulement : cluster kind mis en pause, conteneurs et images gardés ; le prochain
+#                          ./start.sh est rapide.
+#   ./stop.sh --purge      comme ./stop.sh, et supprime aussi les volumes (registre MLflow, lac MinIO, Kafka).
 #                          Irréversible.
 set -uo pipefail
 cd "$(dirname "$0")"
 
-NETTOYER=0; PURGE=0
+NETTOYER=1; PURGE=0
 for arg in "$@"; do
   case "$arg" in
-    --nettoyer) NETTOYER=1 ;;
+    --rapide) NETTOYER=0 ;;
+    --nettoyer) NETTOYER=1 ;;                     # ancien nom : c'est maintenant le comportement par défaut
     --purge) PURGE=1; NETTOYER=1 ;;
-    *) echo "Option inconnue : $arg (options : --nettoyer, --purge)" >&2; exit 2 ;;
+    *) echo "Option inconnue : $arg (options : --rapide, --purge)" >&2; exit 2 ;;
   esac
 done
 
@@ -123,7 +125,8 @@ etape "Plateforme arrêtée"
 if [ "$PURGE" -eq 1 ]; then
   echo "volumes supprimés (--purge) : registre MLflow, lac MinIO et Kafka effacés"
 elif [ "$NETTOYER" -eq 1 ]; then
-  echo "cluster et images supprimés ; données conservées"
+  echo "conteneurs, cluster et images supprimés ; données et application mobile conservées"
+  echo "./start.sh retélécharge et reconstruit les images (connexion Internet, quelques minutes)"
 else
   echo "données, images et application mobile conservées : ./start.sh relance tout rapidement"
 fi
