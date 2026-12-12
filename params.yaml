@@ -140,20 +140,32 @@ flux:
     fenetre: "7 days"                  # agrégats glissants sur 7 jours…
     glissement: "1 day"                # … recalculés chaque jour
 
+# Couche gold (Delta Lake, MinIO) : tables prêtes pour les modèles et la décision, calculées en Spark SQL (étape 6).
+gold:
+  tables:
+    features_m2: features_m2                       # une ligne par station et par jour J (facteurs + cibles J+1)
+    features_m4: features_m4                       # une ligne par barrage, par jour J et par source (cible J+7)
+    crues_annuelles: agregats/crues_annuelles      # jours de crue, débit max… par station et par saison
+    debits_mensuels: agregats/debits_mensuels      # débit moyen / max par station et par mois
+    barrages_saisons: agregats/barrages_saisons    # remplissage des barrages par saison climatique
+    predictions: predictions                       # prévisions du flux (étape 8)
+    alertes: alertes                               # alertes des règles de risque (étape 8)
+
 # M2 : pluie → débit. Chaque jour J (station hydrométrique), prévoir le débit de J+1 et « crue oui/non ».
+# Entraîné et évalué sur le RÉEL seulement (débits data.gov.ma jusqu'au 31/08/2024).
 m2:
   stations: [ait_melloul, talaint]     # stations de débit ; Talaint est presque toujours à sec (signalé)
   pluviometres: [ybt, agadir]          # pluviomètres au sol à longue série (Aït Melloul / Talaint : trop récents)
-  debut: "1981-09-01"                  # début de NASA POWER
+  debut: "1981-09-01"                  # début de NASA POWER (température, ET0)
   seuil_crue_m3s: 10                   # crue = débit de J+1 ≥ 10 m³/s
   # Découpage dans le temps (année de début de saison hydrologique)
   split:
-    fin_train: 2015
-    fin_validation: 2019
-    fin_test: 2023
+    fin_train: 2015                    # saisons 1981 → 2015 : entraînement (validation croisée par saisons)
+    fin_validation: 2019               # 2016 → 2019 : choix du seuil de décision « crue »
+    fin_test: 2023                     # 2020 → 2023 : évaluation finale
   facteurs:
     utilises:
-      - station
+      - station_idx
       - mois_saison
       - debit_j
       - debit_j_1
@@ -167,35 +179,36 @@ m2:
       - pluie_agadir_j
       - pluie_agadir_3j
       - pluie_agadir_7j
-      - pluie_nasa_j
-      - pluie_nasa_3j
-      - pluie_nasa_7j
-      - pluie_nasa_30j
-      - cumul_nasa_saison
+      - pluie_station_j
+      - pluie_station_3j
+      - pluie_station_7j
+      - pluie_station_30j
+      - cumul_pluie_saison
       - bilan_30j
       - t2m_j
-    nasa: [pluie_nasa_j, pluie_nasa_3j, pluie_nasa_7j, pluie_nasa_30j, cumul_nasa_saison, bilan_30j, t2m_j]
+    categoriels: [station]
   entrainement:
-    cycle: 1
     graine: 42
-    plis_cv: 5                         # validation croisée par saison
-    poids_classes: true                # crues rares : poids des classes équilibrés
+    plis_cv: 4                         # validation croisée : une saison entière toujours dans le même pli
+    parallelisme: 4                    # modèles de la grille entraînés en même temps (12 cœurs)
+    regression:                        # GBT sur log(1 + débit) : les crues ne dominent pas l'erreur
+      max_iter: 60
+      grille: {maxDepth: [4, 6], stepSize: [0.05, 0.1]}
+    classification:                    # Random Forest, poids des classes équilibrés (crues rares)
+      num_trees: 120
+      grille: {maxDepth: [8, 12], minInstancesPerNode: [1, 5]}
 
-# M4 : réserve des barrages à J+7 (Mm³). data.gov.ma ne publie que 3 mois réels (août–oct. 2026, 5 barrages du
-# Tensift) : on entraîne sur un réservoir SIMULÉ (réserve + apports − prélèvements − évaporation), avec les vraies
-# capacités, et on choisit / rend compte sur les mois réels (feuille de route, phase 4, étape 5).
+# M4 : réserve des barrages à J+7 (Mm³). data.gov.ma ne publie que 4 mois réels (août–nov. 2026, 5 barrages du
+# Tensift) : on entraîne sur le réservoir SIMULÉ (réserve + apports − prélèvements − évaporation, vraies capacités)
+# et on évalue sur toutes les paires réelles (J et J+7 publiés).
 m4:
   seuil_grand_mm3: 40                  # groupe « grand » (≥ 40 Mm³) ou « petit » barrage
   horizon_j: 7
-  # Périodes réelles (jour J et J+7 dans le même mois : aucun chevauchement entre jeux)
-  split:
-    calage: ["2026-08-01", "2026-08-31"]        # août : calage des prélèvements, et lignes réelles d'entraînement
-    validation: ["2026-09-01", "2026-09-30"]
-    test: ["2026-10-01", "2026-10-31"]
+  annee_validation: 2021               # simulé : années ≥ 2021 gardées pour la fourchette d'erreur
   facteurs:
     utilises:
-      - barrage
-      - groupe
+      - barrage_idx
+      - groupe_idx
       - capacite_mm3
       - reserve_j
       - taux_j
@@ -203,15 +216,33 @@ m4:
       - variation_3j
       - variation_7j
       - mois
-      - pluie_nasa_7j
-      - pluie_nasa_30j
+      - pluie_7j
+      - pluie_30j
       - et0_7j
       - bilan_30j
       - t2m_j
     categoriels: [barrage, groupe]
-    nasa: [pluie_nasa_7j, pluie_nasa_30j, et0_7j, bilan_30j, t2m_j]
   entrainement:
-    cycle: 1
     graine: 42
-    plis_cv: 5                         # plis par années (simulées) : une année entière dans le même pli
+    plis_cv: 4                         # plis par années : une année entière toujours dans le même pli
+    parallelisme: 4
+    regression:                        # GBT sur la variation à 7 jours (rapportée à la capacité)
+      max_iter: 60
+      grille: {maxDepth: [4, 6], stepSize: [0.05, 0.1]}
 
+# MLflow : expérience et registre (alias « champion » = modèle servi par le flux et l'API)
+mlflow:
+  experience: fellah360-bigdata
+  alias: champion
+  modeles: {debit: m2_debit, crue: m2_crue, barrages: m4_barrages}
+
+# Règles de risque appliquées à chaque prévision du flux (étape 8)
+alertes:
+  crue:
+    critique_proba: 0.7                # probabilité de crue ≥ 70 % → critique
+    vigilance_proba: 0.4               # ≥ 40 % → vigilance
+  reserve:
+    critique_pct: 20                   # réserve prévue à J+7 < 20 % de la capacité → critique
+    vigilance_pct: 30                  # < 30 % → vigilance
+    baisse_rapide_pct: 5               # perte prévue ≥ 5 points de remplissage en 7 jours → vigilance
+  topic: alertes

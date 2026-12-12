@@ -1,0 +1,75 @@
+{
+  "tables": {
+    "features_m2": {
+      "chemin": "s3a://gold/features_m2",
+      "version_delta": 0
+    },
+    "features_m4": {
+      "chemin": "s3a://gold/features_m4",
+      "version_delta": 0
+    },
+    "crues_annuelles": {
+      "chemin": "s3a://gold/agregats/crues_annuelles",
+      "version_delta": 0
+    },
+    "debits_mensuels": {
+      "chemin": "s3a://gold/agregats/debits_mensuels",
+      "version_delta": 0
+    },
+    "barrages_saisons": {
+      "chemin": "s3a://gold/agregats/barrages_saisons",
+      "version_delta": 0
+    }
+  },
+  "features_m2": [
+    {
+      "station": "ait_melloul",
+      "source": "reel",
+      "lignes": 15704,
+      "debut": "1981-09-01",
+      "fin": "2024-08-31"
+    },
+    {
+      "station": "ait_melloul",
+      "source": "simule",
+      "lignes": 832,
+      "debut": "2024-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "station": "talaint",
+      "source": "reel",
+      "lignes": 9132,
+      "debut": "1993-09-01",
+      "fin": "2024-08-31"
+    },
+    {
+      "station": "talaint",
+      "source": "simule",
+      "lignes": 832,
+      "debut": "2024-09-01",
+      "fin": "2026-12-11"
+    }
+  ],
+  "features_m4": [
+    {
+      "source": "reel",
+      "lignes": 605,
+      "debut": "2026-08-01",
+      "fin": "2026-11-30"
+    },
+    {
+      "source": "simule",
+      "lignes": 102780,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    }
+  ],
+  "agregats": {
+    "crues_annuelles": 74,
+    "debits_mensuels": 1004,
+    "barrages_saisons": 1140
+  },
+  "m4_paires_reelles": 525,
+  "duree_s": 27.4
+}

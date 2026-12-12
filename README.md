@@ -47,7 +47,8 @@ Prefect orchestre : collecte, producteur Kafka, jobs Spark SQL, réentraînement
 | 3 | Base historique vers silver (Delta) : tables fusionnées `lieux`, `meteo`, `debits`, `barrages` | ✅ `make silver` |
 | 4 | Producteur : rejoue silver jour par jour dans les topics Kafka `debits` et `barrages` | ✅ `make produire` |
 | 5 | Spark Structured Streaming : Kafka → `bronze/kafka` → silver (MERGE, watermark, fenêtres de 7 jours) | ✅ `make streaming` |
-| 6 à 17 | Gold, MLlib, API Spark, web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
+| 6 | Spark SQL vers gold (Delta) : `features_m2`, `features_m4` (fonctions de fenêtre), agrégats décisionnels | ✅ `make gold` |
+| 7 à 17 | MLlib, API Spark, web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
 
 Tant que l'étape 9 n'est pas faite, l'API définit déjà le contrat des prévisions (`/predict/debit`,
 `/predict/barrages`, `/alertes`, `/stations`), mais ces points d'accès répondent 503.
@@ -78,6 +79,23 @@ Contrôles : `reports/silver/resume.json` (volumes, facteurs de recalage, valida
 et `reports/figures/m4_simule_vs_reel_2026.png`. Limite connue : Yacoub El Mansour et Lalla Takerkoust sont en
 cascade sur l'oued N'Fis (les lâchers de l'un remplissent l'autre), ce que le bilan barrage par barrage ne
 représente pas.
+
+## Couche gold (Spark SQL)
+
+`make gold` (≈ 30 s) calcule en **Spark SQL** les tables prêtes pour les modèles et la décision (`s3a://gold/`,
+Delta). Les décalages et cumuls sont des **fonctions de fenêtre** sur des jours, pas sur des lignes
+(`RANGE BETWEEN k PRECEDING AND k PRECEDING` ordonné par `unix_date(date)`) : un jour manquant donne NULL, jamais la
+valeur d'un autre jour.
+
+| Table | Une ligne par | Contenu |
+|---|---|---|
+| `features_m2` | station, jour J | débits de J, J-1, J-2, montée de l'oued, max 7 j, moyenne 30 j ; pluies Y.B. Tachfine, Agadir et station sur 1, 3, 7, 30 jours ; cumul de la saison ; bilan pluie − ET0 ; température ; cibles débit et crue de J+1 |
+| `features_m4` | barrage, jour J, source | réserve, taux, variations sur 1, 3, 7 jours, pluie 7 / 30 j, ET0 7 j, bilan 30 j, groupe (grand / petit) ; cible réserve de J+7. Réel et simulé forment deux séries séparées |
+| `agregats/crues_annuelles` | station, saison | jours de crue, débit max (et son rang), débit moyen, volume écoulé, pluie de la saison |
+| `agregats/debits_mensuels` | station, mois | débit moyen et max, jours de crue, écart à la normale du mois |
+| `agregats/barrages_saisons` | barrage, saison climatique, source | remplissage moyen, min, max, réserve en fin de saison, écart à la normale |
+
+Contrôle : `reports/gold/resume.json` (volumes, version Delta de chaque table, 525 paires réelles J → J+7 pour M4).
 
 ## Flux temps réel (Kafka → Spark Structured Streaming)
 
