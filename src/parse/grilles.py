@@ -13,6 +13,7 @@ Règles de qualité (écrites aussi dans le README) :
 """
 from __future__ import annotations
 
+import io
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -40,8 +41,18 @@ class Grille:
     totaux: dict[int, float]    # mois → total (ou moyenne) indiqué dans le fichier, si présent
 
 
-def est_synthese(chemin: Path) -> bool:
-    return bool(FICHIERS_SYNTHESE.search(chemin.name))
+def est_synthese(chemin: Path | str) -> bool:
+    return bool(FICHIERS_SYNTHESE.search(Path(chemin).name))
+
+
+def lignes_classeur(source: Path | bytes) -> list[list]:
+    """Lignes de la première feuille d'un classeur Excel : un chemin, ou le contenu du fichier (lu par Spark)."""
+    wb = openpyxl.load_workbook(io.BytesIO(source) if isinstance(source, bytes) else source,
+                                read_only=True, data_only=True)
+    try:
+        return [list(r) for r in wb[wb.sheetnames[0]].iter_rows(values_only=True)]
+    finally:
+        wb.close()
 
 
 def convertir(cellule) -> tuple[float, str]:
@@ -79,14 +90,11 @@ def _trouver_saison(lignes: list[list], nom_fichier: str) -> int:
     raise GrilleIllisible("année hydrologique introuvable")
 
 
-def lire_grille(chemin: Path) -> Grille:
-    wb = openpyxl.load_workbook(chemin, read_only=True, data_only=True)
-    try:
-        lignes = [list(r) for r in wb[wb.sheetnames[0]].iter_rows(values_only=True)]
-    finally:
-        wb.close()
+def lire_grille(source: Path | bytes, nom: str | None = None) -> Grille:
+    """source : chemin du fichier, ou son contenu (nom = nom du fichier, pour y lire l'année si besoin)."""
+    lignes = lignes_classeur(source)
     i0, j0 = _trouver_entete(lignes)
-    saison = _trouver_saison(lignes, chemin.name)
+    saison = _trouver_saison(lignes, nom or Path(source).name)
 
     enregistrements = []
     derniere = i0

@@ -1,0 +1,382 @@
+{
+  "duree_s": 57.9,
+  "tables": {
+    "lieux": "s3a://silver/lieux",
+    "meteo": "s3a://silver/meteo",
+    "debits": "s3a://silver/debits",
+    "barrages": "s3a://silver/barrages"
+  },
+  "meteo": [
+    {
+      "lieu": "abou_el_abbass_sebti",
+      "source": "reel",
+      "lignes": 16779,
+      "debut": "1981-01-01",
+      "fin": "2026-12-09"
+    },
+    {
+      "lieu": "abou_el_abbass_sebti",
+      "source": "simule",
+      "lignes": 3777,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "agadir",
+      "source": "reel",
+      "lignes": 16779,
+      "debut": "1981-01-01",
+      "fin": "2026-12-09"
+    },
+    {
+      "lieu": "agadir",
+      "source": "simule",
+      "lignes": 3777,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "ait_melloul",
+      "source": "reel",
+      "lignes": 16779,
+      "debut": "1981-01-01",
+      "fin": "2026-12-09"
+    },
+    {
+      "lieu": "ait_melloul",
+      "source": "simule",
+      "lignes": 3777,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "lalla_takerkoust",
+      "source": "reel",
+      "lignes": 16779,
+      "debut": "1981-01-01",
+      "fin": "2026-12-09"
+    },
+    {
+      "lieu": "lalla_takerkoust",
+      "source": "simule",
+      "lignes": 3777,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "moulay_abderrahmane",
+      "source": "reel",
+      "lignes": 16779,
+      "debut": "1981-01-01",
+      "fin": "2026-12-09"
+    },
+    {
+      "lieu": "moulay_abderrahmane",
+      "source": "simule",
+      "lignes": 3777,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "sidi_m_ben_slimane",
+      "source": "reel",
+      "lignes": 16779,
+      "debut": "1981-01-01",
+      "fin": "2026-12-09"
+    },
+    {
+      "lieu": "sidi_m_ben_slimane",
+      "source": "simule",
+      "lignes": 3777,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "talaint",
+      "source": "reel",
+      "lignes": 16779,
+      "debut": "1981-01-01",
+      "fin": "2026-12-09"
+    },
+    {
+      "lieu": "talaint",
+      "source": "simule",
+      "lignes": 3777,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "yacoub_el_mansour",
+      "source": "reel",
+      "lignes": 16779,
+      "debut": "1981-01-01",
+      "fin": "2026-12-09"
+    },
+    {
+      "lieu": "yacoub_el_mansour",
+      "source": "simule",
+      "lignes": 3777,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "ybt",
+      "source": "reel",
+      "lignes": 16779,
+      "debut": "1981-01-01",
+      "fin": "2026-12-09"
+    },
+    {
+      "lieu": "ybt",
+      "source": "simule",
+      "lignes": 3777,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    }
+  ],
+  "origine_pluie": [
+    {
+      "origine_pluie": null,
+      "lignes": 11559,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "origine_pluie": "nasa_recalee",
+      "lignes": 112316,
+      "debut": "1981-01-01",
+      "fin": "2026-12-09"
+    },
+    {
+      "origine_pluie": "sol",
+      "lignes": 42434,
+      "debut": "1970-09-01",
+      "fin": "2024-12-31"
+    },
+    {
+      "origine_pluie": "ybt_transposee",
+      "lignes": 18695,
+      "debut": "1970-09-01",
+      "fin": "1980-12-31"
+    }
+  ],
+  "debits": [
+    {
+      "lieu": "ait_melloul",
+      "source": "reel",
+      "lignes": 19721,
+      "debut": "1970-09-01",
+      "fin": "2024-08-31"
+    },
+    {
+      "lieu": "ait_melloul",
+      "source": "simule",
+      "lignes": 832,
+      "debut": "2024-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "talaint",
+      "source": "reel",
+      "lignes": 9132,
+      "debut": "1993-09-01",
+      "fin": "2024-08-31"
+    },
+    {
+      "lieu": "talaint",
+      "source": "simule",
+      "lignes": 832,
+      "debut": "2024-09-01",
+      "fin": "2026-12-11"
+    }
+  ],
+  "barrages": [
+    {
+      "lieu": "abou_el_abbass_sebti",
+      "source": "reel",
+      "lignes": 121,
+      "debut": "2026-08-01",
+      "fin": "2026-11-30"
+    },
+    {
+      "lieu": "abou_el_abbass_sebti",
+      "source": "simule",
+      "lignes": 20556,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "lalla_takerkoust",
+      "source": "reel",
+      "lignes": 121,
+      "debut": "2026-08-01",
+      "fin": "2026-11-30"
+    },
+    {
+      "lieu": "lalla_takerkoust",
+      "source": "simule",
+      "lignes": 20556,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "moulay_abderrahmane",
+      "source": "reel",
+      "lignes": 121,
+      "debut": "2026-08-01",
+      "fin": "2026-11-30"
+    },
+    {
+      "lieu": "moulay_abderrahmane",
+      "source": "simule",
+      "lignes": 20556,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "sidi_m_ben_slimane",
+      "source": "reel",
+      "lignes": 121,
+      "debut": "2026-08-01",
+      "fin": "2026-11-30"
+    },
+    {
+      "lieu": "sidi_m_ben_slimane",
+      "source": "simule",
+      "lignes": 20556,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    },
+    {
+      "lieu": "yacoub_el_mansour",
+      "source": "reel",
+      "lignes": 121,
+      "debut": "2026-08-01",
+      "fin": "2026-11-30"
+    },
+    {
+      "lieu": "yacoub_el_mansour",
+      "source": "simule",
+      "lignes": 20556,
+      "debut": "1970-09-01",
+      "fin": "2026-12-11"
+    }
+  ],
+  "recalage_pluie": {
+    "12": 0.507,
+    "6": 0.2,
+    "9": 0.466,
+    "5": 0.342,
+    "10": 0.39,
+    "1": 0.484,
+    "3": 0.511,
+    "7": 0.2,
+    "11": 0.498,
+    "2": 0.576,
+    "4": 0.475,
+    "8": 0.2
+  },
+  "modele_pluie_debit": [
+    {
+      "lieu": "talaint",
+      "nse_validation": 0.029,
+      "derniere_mesure": "2024-08-31",
+      "coefficients": {
+        "constante": -0.0035,
+        "log_debit_veille": 0.4198,
+        "log_pluie_j": 0.0873,
+        "log_pluie_j1": 0.071,
+        "log_pluie_j2": -0.0464,
+        "log_pluie_3_9j": 0.005,
+        "log_pluie_10_39j": 0.0026,
+        "saison_sin": -0.0055,
+        "saison_cos": -0.0057
+      }
+    },
+    {
+      "lieu": "ait_melloul",
+      "nse_validation": 0.064,
+      "derniere_mesure": "2024-08-31",
+      "coefficients": {
+        "constante": 0.0029,
+        "log_debit_veille": 0.9211,
+        "log_pluie_j": 0.1587,
+        "log_pluie_j1": 0.1506,
+        "log_pluie_j2": -0.0777,
+        "log_pluie_3_9j": -0.02,
+        "log_pluie_10_39j": 0.0071,
+        "saison_sin": 0.001,
+        "saison_cos": -0.006
+      }
+    }
+  ],
+  "calage_barrages": [
+    {
+      "lieu": "moulay_abderrahmane",
+      "apport_mm3_par_mm": 1.36014,
+      "prelevement_base_mm3_j": 0.04131,
+      "remplissage_cible_pct": 82.56
+    },
+    {
+      "lieu": "sidi_m_ben_slimane",
+      "apport_mm3_par_mm": 0.46666,
+      "prelevement_base_mm3_j": 0.01647,
+      "remplissage_cible_pct": 71.12
+    },
+    {
+      "lieu": "yacoub_el_mansour",
+      "apport_mm3_par_mm": 0.69073,
+      "prelevement_base_mm3_j": 0.02873,
+      "remplissage_cible_pct": 81.85
+    },
+    {
+      "lieu": "lalla_takerkoust",
+      "apport_mm3_par_mm": 0.45626,
+      "prelevement_base_mm3_j": 0.02541,
+      "remplissage_cible_pct": 69.16
+    },
+    {
+      "lieu": "abou_el_abbass_sebti",
+      "apport_mm3_par_mm": 0.24668,
+      "prelevement_base_mm3_j": 0.01119,
+      "remplissage_cible_pct": 85.11
+    }
+  ],
+  "m4_simule_vs_reel_2026": {
+    "abou_el_abbass_sebti": {
+      "jours": 121,
+      "mae_mm3": 0.696,
+      "biais_mm3": 0.413,
+      "reel_moyen_mm3": 19.038,
+      "correlation_variations": 0.506
+    },
+    "lalla_takerkoust": {
+      "jours": 121,
+      "mae_mm3": 9.26,
+      "biais_mm3": 9.26,
+      "reel_moyen_mm3": 35.149,
+      "correlation_variations": 0.196
+    },
+    "moulay_abderrahmane": {
+      "jours": 121,
+      "mae_mm3": 0.633,
+      "biais_mm3": 0.009,
+      "reel_moyen_mm3": 48.705,
+      "correlation_variations": 0.395
+    },
+    "sidi_m_ben_slimane": {
+      "jours": 121,
+      "mae_mm3": 0.509,
+      "biais_mm3": 0.35,
+      "reel_moyen_mm3": 8.755,
+      "correlation_variations": 0.114
+    },
+    "yacoub_el_mansour": {
+      "jours": 121,
+      "mae_mm3": 10.289,
+      "biais_mm3": -10.289,
+      "reel_moyen_mm3": 47.021,
+      "correlation_variations": 0.097
+    }
+  }
+}
