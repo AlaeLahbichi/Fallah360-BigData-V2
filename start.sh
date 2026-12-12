@@ -1,7 +1,7 @@
 #!/bin/bash
 # Lance toute la plateforme Fellah360 · HydroTwin :
 #   1. Docker Desktop (démarré s'il est éteint)
-#   2. services Docker Compose : PostgreSQL, MinIO, MLflow, API (8000), scoreur H2O, Node-RED, ntfy, Mailpit
+#   2. services Docker Compose : PostgreSQL, MinIO (data lake), MLflow, Kafka, API (8000), Node-RED, Mailpit
 #   3. cluster Kubernetes local kind « fellah360 » : images, secret, manifestes (ports 18000, 13000, 15000, 4200)
 #   4. plateforme web de test sur http://localhost:3000 (en arrière-plan, journal dans .run/web.log)
 #   5. application mobile : APK de test reconstruit, réinstallé et relancé sur le téléphone branché en USB
@@ -65,7 +65,7 @@ make services || exit 1
 make docker-api || exit 1
 make alertes || exit 1
 attendre http://127.0.0.1:5000 90 "MLflow" || true
-attendre http://127.0.0.1:8000/docs 180 "API de prévision" || exit 1
+attendre http://127.0.0.1:8000/docs 180 "API" || exit 1
 
 if [ "$SANS_K8S" -eq 0 ]; then
   etape "Cluster Kubernetes (kind)"
@@ -124,7 +124,6 @@ elif telephone_branche; then
   INSTALLEE=$("$ADB" shell pm path "$PAQUET_ANDROID" 2>/dev/null | grep -c '^package:' || true)
   # adb reverse ne survit pas à une déconnexion : on le remet dans tous les cas
   "$ADB" reverse tcp:8000 tcp:8000 >/dev/null
-  "$ADB" reverse tcp:8090 tcp:8090 >/dev/null
   if [ "$EMPREINTE" = "$EMPREINTE_INSTALLEE" ] && [ "${INSTALLEE:-0}" -gt 0 ]; then
     echo "application déjà à jour sur le téléphone : pas de reconstruction ni de réinstallation"
   elif make mobile-test-apk; then

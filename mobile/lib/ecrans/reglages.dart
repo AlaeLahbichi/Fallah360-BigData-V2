@@ -16,7 +16,7 @@ class EcranReglages extends ConsumerStatefulWidget {
 
 class _EcranReglagesState extends ConsumerState<EcranReglages> {
   late final _url = TextEditingController(text: ref.read(urlApiProvider));
-  bool _test = false, _recharge = false;
+  bool _test = false;
 
   @override
   void dispose() {
@@ -38,26 +38,6 @@ class _EcranReglagesState extends ConsumerState<EcranReglages> {
       _message(e.injoignable ? t('commun.horsLigne') : e.message, erreur: true);
     } finally {
       if (mounted) setState(() => _test = false);
-    }
-  }
-
-  Future<void> _recharger() async {
-    final t = ref.read(trProvider);
-    setState(() => _recharge = true);
-    try {
-      await ref.read(apiProvider).post('/modeles/recharger');
-      ref
-        ..invalidate(modelesProvider)
-        ..invalidate(saisonProvider)
-        ..invalidate(debitProvider)
-        ..invalidate(barrageProvider)
-        ..invalidate(rendementProvider)
-        ..invalidate(alertesProvider);
-      _message(t('reglages.recharge'));
-    } on ErreurApi catch (e) {
-      _message(e.message, erreur: true);
-    } finally {
-      if (mounted) setState(() => _recharge = false);
     }
   }
 
@@ -166,16 +146,6 @@ class _EcranReglagesState extends ConsumerState<EcranReglages> {
                           color: (m.info.porteQualite ?? '').startsWith('échec') ? C.attention : C.foret600,
                         ),
                       ),
-                    if (role == 'admin') ...[
-                      const SizedBox(height: 8),
-                      FilledButton.icon(
-                        onPressed: _recharge ? null : _recharger,
-                        icon: _recharge
-                            ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                            : const Icon(Icons.sync_rounded),
-                        label: Text(t('reglages.recharger')),
-                      ),
-                    ],
                   ]);
                 }),
               ),

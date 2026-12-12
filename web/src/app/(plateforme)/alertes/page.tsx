@@ -9,7 +9,7 @@ import { useAlertes } from "@/lib/api/requetes";
 import { useLangue, type Cle } from "@/lib/i18n";
 
 type Filtre = "tous" | Alerte["type"];
-const FILTRES: Filtre[] = ["tous", "secheresse", "crue", "reserve_basse", "porte_qualite"];
+const FILTRES: Filtre[] = ["tous", "crue", "reserve_basse"];
 const ORDRE = { alerte: 0, attention: 1, info: 2 };
 
 export default function PageAlertes() {

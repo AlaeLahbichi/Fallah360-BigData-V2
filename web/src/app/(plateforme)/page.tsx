@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, BellRing, CloudSun, Droplets, MapPinned, Waves, Wheat } from "lucide-react";
+import { ArrowUpRight, BellRing, Droplets, MapPinned, Waves } from "lucide-react";
 import { motion } from "motion/react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -8,11 +8,10 @@ import type { ReactNode } from "react";
 import { LigneAlerte } from "@/components/alerte";
 import { Vagues } from "@/components/decor";
 import { Reservoir } from "@/components/graphiques/eau";
-import { COULEUR, IconeClasse, type Classe } from "@/components/graphiques/saison";
 import { Carte, EtatErreur, EtatVide, Squelette, TitreCarte } from "@/components/ui";
-import { useAlertes, useBarrages, useCatalogue, useDebit, useSaison, useSession } from "@/lib/api/requetes";
+import { useAlertes, useBarrages, useCatalogue, useDebit, useSession } from "@/lib/api/requetes";
 import { useLangue, type Cle } from "@/lib/i18n";
-import { BARRAGES, LISTE_BARRAGES, STATIONS, type DateDecision, type StationPluie } from "@/lib/lieux";
+import { BARRAGES, LISTE_BARRAGES, STATIONS } from "@/lib/lieux";
 import { formatDate, formatNombre, pct } from "@/lib/utils";
 import type { InfoLieu } from "@/components/graphiques/carte";
 
@@ -46,28 +45,25 @@ export default function TableauDeBord() {
   const alertes = useAlertes();
 
   const c = catalogue.data;
-  const derniereSaison = c ? Number(c.saison.stations.agadir?.fin) : undefined;
-  const derniereDecision = (c?.saison.dates_decision.at(-1) ?? "03-01") as DateDecision;
   const finDebit = c?.debit.stations.ait_melloul?.fin;
+  const finTalaint = c?.debit.stations.talaint?.fin;
   const finBarrage = c?.barrages.barrages.lalla_takerkoust?.fin;
 
-  const saisons = {
-    agadir: useSaison("agadir", derniereSaison, derniereDecision),
-    ait_melloul: useSaison("ait_melloul", derniereSaison, derniereDecision),
-    talaint: useSaison("talaint", derniereSaison, derniereDecision),
-    ybt: useSaison("ybt", derniereSaison, derniereDecision),
-  };
   const debit = useDebit("ait_melloul", finDebit);
+  const talaint = useDebit("talaint", finTalaint);
   const barrages = useBarrages(LISTE_BARRAGES, finBarrage);
   const takerkoust = barrages.donnees[LISTE_BARRAGES.indexOf("lalla_takerkoust")];
 
   const nbAlertes = alertes.data?.filter((a) => a.niveau !== "info").length;
-  const agadir = saisons.agadir.data;
 
   const infos: Partial<Record<string, InfoLieu>> = {};
-  for (const s of Object.keys(saisons) as StationPluie[]) {
-    const d = saisons[s].data;
-    if (d) infos[s] = { titre: STATIONS[s].nom, ligne: `${t(`classe.${d.classe_prevue}` as Cle)} · ${pct(d.probabilites[d.classe_prevue], langue)}`, couleur: COULEUR[d.classe_prevue] };
+  for (const [s, d] of [["ait_melloul", debit.data], ["talaint", talaint.data]] as const) {
+    if (d)
+      infos[s] = {
+        titre: STATIONS[s].nom,
+        ligne: `${t("accueil.kpiCrue")} : ${pct(d.probabilite_crue, langue)} · ${formatNombre(d.debit_m3s.q50, 2, langue)} m³/s`,
+        couleur: d.crue_prevue === "oui" ? "#b42318" : "#1684b8",
+      };
   }
   LISTE_BARRAGES.forEach((b, i) => {
     const d = barrages.donnees[i];
@@ -75,9 +71,8 @@ export default function TableauDeBord() {
   });
 
   const RACCOURCIS = [
-    { href: "/saison", cle: "nav.saison" as Cle, icone: CloudSun, couleur: "#d97706" },
-    { href: "/eau", cle: "nav.eau" as Cle, icone: Droplets, couleur: "#1684b8" },
-    { href: "/rendement", cle: "nav.rendement" as Cle, icone: Wheat, couleur: "#2f8155" },
+    { href: "/eau", cle: "nav.eau" as Cle, icone: Waves, couleur: "#1684b8" },
+    { href: "/eau?onglet=barrages", cle: "accueil.kpiBarrage" as Cle, icone: Droplets, couleur: "#216744" },
     { href: "/alertes", cle: "nav.alertes" as Cle, icone: BellRing, couleur: "#b42318" },
   ];
 
@@ -100,22 +95,7 @@ export default function TableauDeBord() {
 
       {/* --- indicateurs -------------------------------------------------------------------------- */}
       <div className="-mt-14 grid gap-4 px-2 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi titre={t("accueil.kpiSaison")} icone={<CloudSun className="size-4.5" />} lien="/saison" delai={0.05} accent="#d97706">
-          {agadir ? (
-            <div className="flex items-center gap-3">
-              <IconeClasse classe={agadir.classe_prevue as Classe} className="size-10" />
-              <div>
-                <p className="titre text-2xl font-bold text-foret-900">{t(`classe.${agadir.classe_prevue}` as Cle)}</p>
-                <p className="text-sm text-foret-800/60">
-                  {pct(agadir.probabilites[agadir.classe_prevue], langue)} · {t("saison.saisonDe", { a: agadir.saison, b: agadir.saison + 1 })}
-                </p>
-              </div>
-            </div>
-          ) : (
-            <Squelette className="h-12" />
-          )}
-        </Kpi>
-        <Kpi titre={t("accueil.kpiCrue")} icone={<Waves className="size-4.5" />} lien="/eau" delai={0.12} accent="#1684b8">
+        <Kpi titre={`${t("accueil.kpiCrue")} · Aït Melloul`} icone={<Waves className="size-4.5" />} lien="/eau" delai={0.12} accent="#1684b8">
           {debit.data ? (
             <div>
               <p className="titre text-2xl font-bold text-foret-900">{debit.data.crue_prevue === "oui" ? t("eau.crueOui") : t("eau.crueNon")}</p>
@@ -125,6 +105,20 @@ export default function TableauDeBord() {
             </div>
           ) : debit.error ? (
             <EtatErreur erreur={debit.error} />
+          ) : (
+            <Squelette className="h-12" />
+          )}
+        </Kpi>
+        <Kpi titre={`${t("accueil.kpiCrue")} · Talaint`} icone={<Waves className="size-4.5" />} lien="/eau" delai={0.05} accent="#0f6a97">
+          {talaint.data ? (
+            <div>
+              <p className="titre text-2xl font-bold text-foret-900">{talaint.data.crue_prevue === "oui" ? t("eau.crueOui") : t("eau.crueNon")}</p>
+              <p className="text-sm text-foret-800/60">
+                {pct(talaint.data.probabilite_crue, langue)} · {formatNombre(talaint.data.debit_m3s.q50, 2, langue)} m³/s · {formatDate(talaint.data.date_prevue, langue, true)}
+              </p>
+            </div>
+          ) : talaint.error ? (
+            <EtatErreur erreur={talaint.error} />
           ) : (
             <Squelette className="h-12" />
           )}
@@ -198,7 +192,7 @@ export default function TableauDeBord() {
 
           <Carte delai={0.3}>
             <TitreCarte titre={t("accueil.raccourcis")} />
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               {RACCOURCIS.map((r) => (
                 <Link
                   key={r.href}

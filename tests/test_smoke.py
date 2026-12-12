@@ -8,7 +8,7 @@ import yaml
 RACINE = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("module", ["fairlearn", "flaml", "h2o", "interpret", "lime", "mlflow", "prefect", "shap", "sklearn"])
+@pytest.mark.parametrize("module", ["pyspark", "delta", "mlflow", "prefect", "fastapi", "openpyxl"])
 def test_bibliotheque_importable(module):
     importlib.import_module(module)
 

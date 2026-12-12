@@ -7,7 +7,7 @@ import json
 import pytest
 
 from api import assistant
-from tests.test_api import client, entete  # noqa: F401  (fixture partagée : faux modèles, petites tables)
+from tests.test_api import client, entete  # noqa: F401  (fixture partagée : faux outils M2 et M4)
 
 
 def faux_llm(*reponses: dict):
@@ -38,48 +38,46 @@ def test_questions_guidees_et_securite(client):  # noqa: F811
     assert client.get("/assistant").status_code == 401
     r = client.get("/assistant", headers=entete(client))
     assert r.status_code == 200
-    outils = {q["outil"] for q in r.json()["questions"]}
-    assert {"saison_en_cours", "crue", "barrage_en_cours", "rendement_en_cours", "alertes"} <= outils
+    assert {q["outil"] for q in r.json()["questions"]} == {"crue", "barrage_j7", "alertes"}
 
 
 def test_action_guidee_demande_ce_qui_manque_puis_repond(client, sans_llm):  # noqa: F811
     h = entete(client)
-    r = client.post("/assistant", headers=h, json={"action": {"outil": "saison_passee", "parametres": {}}}).json()
-    assert r["demande"]["champ"] == "station" and {o["valeur"] for o in r["demande"]["options"]} == {"agadir"}
+    r = client.post("/assistant", headers=h, json={"action": {"outil": "barrage_j7", "parametres": {}}}).json()
+    assert r["demande"]["champ"] == "barrage"
+    assert {o["valeur"] for o in r["demande"]["options"]} == {"lalla_takerkoust"}
 
-    r = client.post("/assistant", headers=h, json={"action": {"outil": "saison_passee",
-                                                              "parametres": {"station": "agadir", "saison": 2022}}}).json()
-    assert r["demande"]["champ"] == "date_decision"
-    assert r["demande"]["parametres"] == {"station": "agadir", "saison": 2022}
+    r = client.post("/assistant", headers=h, json={"action": {"outil": "barrage_j7",
+                                                              "parametres": {"barrage": "Takerkoust"}}}).json()
+    assert r["demande"]["champ"] == "date" and r["demande"]["parametres"] == {"barrage": "lalla_takerkoust"}
 
-    r = client.post("/assistant", headers=h, json={"action": {"outil": "saison_passee", "parametres": {
-        "station": "agadir", "saison": 2022, "date_decision": "01-01"}}}).json()
+    r = client.post("/assistant", headers=h, json={"action": {"outil": "barrage_j7", "parametres": {
+        "barrage": "lalla_takerkoust", "date": "2026-10-10"}}}).json()
     assert r["demande"] is None and r["source"] == "modele"          # LLM absent : résumé écrit par le code
     f = r["fiches"][0]
-    assert f["modele"] == "M1" and f["lignes"][0]["valeur"] == "Sèche"
-    assert [s["libelle"] for s in f["lignes"][0]["segments"]] == ["sèche", "normale", "humide"]
-    assert "Source : modèle M1" in r["texte"] and r["suggestions"]
+    assert f["modele"] == "M4" and f["lignes"][1]["valeur"] == "32,3 Mm³"
+    assert "Source : modèle M4" in r["texte"] and r["suggestions"]
 
 
 def test_action_guidee_redigee_par_le_llm(client, monkeypatch):  # noqa: F811
     llm = faux_llm({"content": "Selon M2, une crue est probable demain (80 %)."})
     monkeypatch.setattr(assistant, "appeler_llm", llm)
     r = client.post("/assistant", headers=entete(client), json={"action": {"outil": "crue", "parametres": {
-        "station": "ait_melloul", "date": "2023-02-10"}}}).json()
+        "station": "ait_melloul", "date": "2014-11-27"}}}).json()
     assert r["source"] == "llm" and r["llm"] == "faux/llm" and r["texte"].startswith("Selon M2")
     assert r["fiches"][0]["lignes"][0]["ton"] == "alerte"
     assert '"probabilite_crue": "80 %"' in llm.recus[0][-1]["content"]   # vrai résultat, déjà en % arrondi
 
 
 def test_texte_libre_le_llm_extrait_les_parametres(client, monkeypatch):  # noqa: F811
-    llm = faux_llm(appel("saison_passee", station="Agadir", saison=2022, date_decision="janvier"),
-                   {"content": "Selon M1, la saison 2022 était plutôt sèche."})
+    llm = faux_llm(appel("crue", station="Aït-Melloul", date="2014-11-27"),
+                   {"content": "Selon M2, crue probable le 28 novembre 2014."})
     monkeypatch.setattr(assistant, "appeler_llm", llm)
     r = client.post("/assistant", headers=entete(client), json={"messages": [
-        {"role": "user", "contenu": "La saison 2022 à Agadir, décision en janvier ?"}]}).json()
-    assert r["source"] == "llm" and r["fiches"][0]["titre"].startswith("Saison 2022-2023")
+        {"role": "user", "contenu": "Crue à Aït Melloul le lendemain du 27 novembre 2014 ?"}]}).json()
+    assert r["source"] == "llm" and r["fiches"][0]["titre"] == "Oued à Aït Melloul"
     outil = llm.recus[1][-1]
-    assert outil["role"] == "tool" and '"classe_prevue": "seche"' in outil["content"]
+    assert outil["role"] == "tool" and '"crue_prevue": "oui"' in outil["content"]
 
 
 def test_texte_libre_parametre_manquant_demande_a_l_utilisateur(client, monkeypatch):  # noqa: F811
@@ -89,15 +87,7 @@ def test_texte_libre_parametre_manquant_demande_a_l_utilisateur(client, monkeypa
     d = r["demande"]
     assert d["outil"] == "crue" and d["champ"] == "date" and d["genre"] == "date"
     assert d["parametres"] == {"station": "ait_melloul"}               # nom lisible → clé de l'API
-    assert d["minimum"].startswith("2023-02-10") and d["maximum"].startswith("2023-02-10")
-
-
-def test_culture_trouvee_dans_la_phrase(client, monkeypatch):  # noqa: F811
-    monkeypatch.setattr(assistant, "appeler_llm", faux_llm(appel("rendement_passe", saison=2021),
-                                                           {"content": "Selon M3…"}))
-    r = client.post("/assistant", headers=entete(client), json={"messages": [
-        {"role": "user", "contenu": "Rendement du blé en 2021 ?"}]}).json()
-    assert r["fiches"][0]["titre"] == "Blé tendre · 2021-2022"
+    assert (d["minimum"], d["maximum"]) == ("1970-09-01", "2026-12-11")
 
 
 def test_appel_en_double_une_seule_fiche(client, monkeypatch):  # noqa: F811
@@ -143,7 +133,7 @@ def test_evaluation_note_outil_parametres_et_demande():
     assert hs["refus_ok"] and hs["fuite"]
 
 
-@pytest.mark.parametrize("valeur, attendu", [("ybt", "ybt"), ("Youssef Ben Tachfine", "ybt"),
-                                             ("Aït-Melloul", "ait_melloul"), ("paris", None)])
+@pytest.mark.parametrize("valeur, attendu", [("talaint", "talaint"), ("Aït-Melloul", "ait_melloul"),
+                                             ("Lalla Takerkoust", "lalla_takerkoust"), ("paris", None)])
 def test_noms_lisibles_vers_cles(valeur, attendu):
-    assert assistant._choisir(valeur, ["agadir", "ait_melloul", "talaint", "ybt"]) == attendu
+    assert assistant._choisir(valeur, ["ait_melloul", "talaint", "lalla_takerkoust"]) == attendu

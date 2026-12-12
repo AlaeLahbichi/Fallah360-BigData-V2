@@ -41,7 +41,7 @@ abstract final class C {
   static const texteDoux = Color(0xFF4B5B52);
 }
 
-/// Couleur, fond et icône de chaque classe de saison (M1).
+/// Trois tons (sec, normal, humide) réutilisés par les fiches de l'assistant.
 const couleurClasse = {'seche': C.seche, 'normale': C.normale, 'humide': C.humide};
 const fondClasse = {'seche': Color(0xFFFDF3E2), 'normale': Color(0xFFE3F5F3), 'humide': Color(0xFFE6ECFC)};
 const iconeClasse = {'seche': Icons.wb_sunny_rounded, 'normale': Icons.cloud_rounded, 'humide': Icons.thunderstorm_rounded};

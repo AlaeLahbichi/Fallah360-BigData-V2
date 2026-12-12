@@ -6,23 +6,15 @@ import type { components, paths } from "./schema";
 export const api = createClient<paths>({ baseUrl: "/api/f360" });
 
 export type S = components["schemas"];
-export type ReponseSaison = S["ReponseSaison"];
 export type ReponseDebit = S["ReponseDebit"];
-export type ReponseRendement = S["ReponseRendement"];
-export type ReponseRendementEnCours = S["ReponseRendementEnCours"];
-export type ReponseSaisonEnCours = S["ReponseSaisonEnCours"];
-export type ReponseBarrageEnCours = S["ReponseBarrageEnCours"];
 export type ReponseBarrage = S["ReponseBarrage"];
 export type Alerte = S["Alerte"];
 export type ModeleCharge = S["ModeleCharge"];
-export type Explication = S["Explication"];
 
 type Periode = { debut: string; fin: string };
 /** Réponse de GET /stations (non typée dans le contrat OpenAPI). */
 export type Catalogue = {
-  saison: { stations: Record<string, Periode>; dates_decision: string[] };
   debit: { stations: Record<string, Periode> };
-  rendement: { saisons: { debut: number; fin: number }; produits: string[] };
   barrages: { barrages: Record<string, Periode> };
 };
 

@@ -1,6 +1,6 @@
 """Évaluation de l'assistant (LLM) sur un jeu de questions en français, en arabe et en darija.
 
-    make eval-assistant          (dans le conteneur de l'API : mêmes champions, scoreur H2O, clé OpenRouter)
+    make eval-assistant          (avec le backend Spark : mêmes modèles M2 et M4, clé OpenRouter)
 
 L'API tourne dans ce processus (TestClient) avec deux sondes, sans rien changer à son code :
   - les outils réellement exécutés et leurs paramètres APRÈS validation (ce que les modèles ont reçu) ;
@@ -8,7 +8,7 @@ L'API tourne dans ce processus (TestClient) avec deux sondes, sans rien changer 
 
 Mesures :
   outil_exactitude        le LLM appelle le bon outil (ou aucun, pour une question hors sujet)
-  parametres_exactitude   station, date, culture… bien extraites de la phrase
+  parametres_exactitude   station, barrage, date bien extraits de la phrase
   demande_exactitude      l'information manquante est bien demandée à l'utilisateur
   fidelite_chiffres       part des réponses dont TOUS les chiffres viennent du résultat de l'outil, de la question
                           ou des consignes (arrondi accepté) : le LLM n'invente aucun chiffre

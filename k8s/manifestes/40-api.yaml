@@ -58,14 +58,6 @@ spec:
           resources:
             requests: {cpu: 200m, memory: 512Mi}
             limits: {memory: 1536Mi}
-          volumeMounts:
-            - {name: donnees, mountPath: /app/data/processed, readOnly: true}
-            - {name: nasa, mountPath: /app/data/raw/nasa_power, readOnly: true}
-            - {name: nasa-tensift, mountPath: /app/data/raw/nasa_power_tensift, readOnly: true}
-      volumes:
-        - {name: donnees, hostPath: {path: /projet/data/processed, type: Directory}}
-        - {name: nasa, hostPath: {path: /projet/data/raw/nasa_power, type: Directory}}
-        - {name: nasa-tensift, hostPath: {path: /projet/data/raw/nasa_power_tensift, type: Directory}}
 ---
 apiVersion: v1
 kind: Service

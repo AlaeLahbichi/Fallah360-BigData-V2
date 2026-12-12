@@ -3,28 +3,17 @@ import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { LigneAlerte } from "@/components/alerte";
-import { BarresProbabilites } from "@/components/graphiques/saison";
 import { EtatErreur } from "@/components/ui";
 import { ErreurApi } from "@/lib/api/client";
 import { FournisseurLangue } from "@/lib/i18n";
 
 const avecLangue = (ui: ReactNode) => render(<FournisseurLangue>{ui}</FournisseurLangue>);
 
-describe("BarresProbabilites", () => {
-  it("affiche les trois classes et leurs pourcentages", () => {
-    avecLangue(<BarresProbabilites p={{ seche: 0.62, normale: 0.25, humide: 0.13 }} prevue="seche" />);
-    expect(screen.getByText("Sèche")).toBeInTheDocument();
-    expect(screen.getByText("Normale")).toBeInTheDocument();
-    expect(screen.getByText("Humide")).toBeInTheDocument();
-    expect(screen.getByText(/62\s%/)).toBeInTheDocument();
-  });
-});
-
 describe("EtatErreur", () => {
   it("message clair et bouton réessayer", async () => {
     const reessayer = vi.fn();
-    avecLangue(<EtatErreur erreur={new ErreurApi(422, "donnée introuvable : saisons 1986 à 2024")} reessayer={reessayer} />);
-    expect(screen.getByRole("alert")).toHaveTextContent("saisons 1986 à 2024");
+    avecLangue(<EtatErreur erreur={new ErreurApi(422, "donnée introuvable : dates 1970-09-01 à 2026-12-11")} reessayer={reessayer} />);
+    expect(screen.getByRole("alert")).toHaveTextContent("dates 1970-09-01 à 2026-12-11");
     await userEvent.click(screen.getByRole("button", { name: /Réessayer/ }));
     expect(reessayer).toHaveBeenCalledOnce();
   });
@@ -38,10 +27,10 @@ describe("LigneAlerte", () => {
   it("remplace la clé de station par son nom", () => {
     avecLangue(
       <ul>
-        <LigneAlerte alerte={{ type: "secheresse", niveau: "alerte", modele: "m1_saison", message: "ait_melloul : saison sèche prévue (probabilité 40%)" }} />
+        <LigneAlerte alerte={{ type: "crue", niveau: "alerte", modele: "m2_debit", message: "ait_melloul : crue prévue demain (probabilité 40%)" }} />
       </ul>,
     );
-    expect(screen.getByText(/Aït Melloul : saison sèche/)).toBeInTheDocument();
+    expect(screen.getByText(/Aït Melloul : crue prévue/)).toBeInTheDocument();
     expect(screen.getByText("Alerte")).toBeInTheDocument();
   });
 });

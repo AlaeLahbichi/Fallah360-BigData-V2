@@ -1,7 +1,7 @@
 "use client";
 
 // Enveloppe des pages connectées : menu latéral (ordinateur) ou tiroir (téléphone), langue, déconnexion.
-import { BellRing, BrainCircuit, ChartBarBig, CloudSun, Droplets, Languages, LayoutDashboard, LogOut, Menu, Wheat, X } from "lucide-react";
+import { BellRing, BrainCircuit, Droplets, Languages, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -16,12 +16,9 @@ import { Logo } from "./decor";
 type Lien = { href: string; cle: Cle; icone: typeof LayoutDashboard; roles?: Role[] };
 const LIENS: Lien[] = [
   { href: "/", cle: "nav.accueil", icone: LayoutDashboard },
-  { href: "/saison", cle: "nav.saison", icone: CloudSun },
   { href: "/eau", cle: "nav.eau", icone: Droplets },
-  { href: "/rendement", cle: "nav.rendement", icone: Wheat },
   { href: "/alertes", cle: "nav.alertes", icone: BellRing },
   { href: "/modeles", cle: "nav.modeles", icone: BrainCircuit, roles: ["conseiller", "admin"] },
-  { href: "/explication", cle: "nav.explication", icone: ChartBarBig, roles: ["admin"] },
 ];
 
 function Navigation({ fermer }: { fermer?: () => void }) {

@@ -1,8 +1,8 @@
 "use client";
 
 // Assistant Fellah360 : onglet en bas de page qui ouvre une discussion avec le LLM (POST /assistant).
-// Le LLM n'invente aucun chiffre : il appelle les modèles M1 à M4 de l'API. Quand une information manque
-// (station, culture, date…), l'API renvoie une « demande » avec les choix possibles, affichés ici en boutons.
+// Le LLM n'invente aucun chiffre : il appelle les modèles M2 et M4 de l'API (backend Spark). Quand une information manque
+// (station, barrage, date…), l'API renvoie une « demande » avec les choix possibles, affichés ici en boutons.
 import {
   ArrowUp,
   BellRing,

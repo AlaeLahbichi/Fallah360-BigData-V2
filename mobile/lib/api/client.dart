@@ -57,7 +57,7 @@ class Api {
   final void Function(bool enLigne)? surReseau;
 
   // l'assistant est une conversation : jamais resservi depuis le cache
-  static const _sansCache = {'/token', '/modeles/recharger', '/health', '/metriques', '/assistant'};
+  static const _sansCache = {'/token', '/health', '/metriques', '/assistant'};
 
   Future<dynamic> get(String chemin) => _envoyer('GET', chemin);
   Future<dynamic> post(String chemin, [Map<String, Object?>? corps, Duration? delai]) =>

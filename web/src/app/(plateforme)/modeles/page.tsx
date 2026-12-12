@@ -1,16 +1,14 @@
 "use client";
 
-import { BadgeAlert, BadgeCheck, BrainCircuit, CloudSun, Droplets, Gauge, Lock, RefreshCw, Timer, Waves, Wheat } from "lucide-react";
+import { BadgeAlert, BadgeCheck, BrainCircuit, Droplets, Gauge, Lock, Timer, Waves } from "lucide-react";
 import { motion } from "motion/react";
-import { Bouton, Carte, EnTetePage, EtatErreur, Squelette, TitreCarte } from "@/components/ui";
-import { useMetriques, useModeles, useRecharger, useSession } from "@/lib/api/requetes";
+import { Carte, EnTetePage, EtatErreur, Squelette, TitreCarte } from "@/components/ui";
+import { useMetriques, useModeles, useSession } from "@/lib/api/requetes";
 import { useLangue, type Cle } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const INFOS: Record<string, { cle: Cle; icone: typeof CloudSun; couleur: string }> = {
-  m1_saison: { cle: "modeles.m1", icone: CloudSun, couleur: "#d97706" },
+const INFOS: Record<string, { cle: Cle; icone: typeof Waves; couleur: string }> = {
   m2_debit: { cle: "modeles.m2", icone: Waves, couleur: "#1684b8" },
-  m3_rendement: { cle: "modeles.m3", icone: Wheat, couleur: "#2f8155" },
   m4_barrages: { cle: "modeles.m4", icone: Droplets, couleur: "#10557a" },
 };
 
@@ -21,7 +19,6 @@ export default function PageModeles() {
   const autorise = role === "conseiller" || role === "admin";
   const modeles = useModeles(autorise);
   const metriques = useMetriques(role === "admin");
-  const recharger = useRecharger();
 
   if (session.data && !autorise)
     return (
@@ -34,17 +31,6 @@ export default function PageModeles() {
   return (
     <>
       <EnTetePage titre={t("modeles.titre")} intro={t("modeles.intro")} icone={<BrainCircuit className="size-6" />} />
-
-      {role === "admin" && (
-        <div className="mb-6 flex flex-wrap items-center gap-3">
-          <Bouton onClick={() => recharger.mutate()} disabled={recharger.isPending}>
-            <RefreshCw className={cn("size-4", recharger.isPending && "animate-spin")} />
-            {t("modeles.recharger")}
-          </Bouton>
-          {recharger.isSuccess && <span className="text-sm font-medium text-foret-600">✓ {t("modeles.recharge")}</span>}
-          {recharger.error && <EtatErreur erreur={recharger.error} />}
-        </div>
-      )}
 
       {modeles.isPending ? (
         <div className="grid gap-4 md:grid-cols-2">

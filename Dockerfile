@@ -1,18 +1,16 @@
-# Image de l'API de prévision Fellah360 (phase 6) : FastAPI + Uvicorn, sans Java ni H2O (scoreur H2O à part).
-#   docker build -t fellah360-api:0.1 .
-#   docker compose up -d --build api            (avec MLflow et le scoreur H2O ; voir docker-compose.yml)
+# Image de l'API Fellah360 · HydroTwin : FastAPI + Uvicorn.
+#   docker build -t fellah360-api:0.2 .
+#   docker compose up -d --build api            (voir docker-compose.yml)
+# Étape 9 : Java 17 et PySpark (backend Spark : Spark SQL sur Delta Lake, modèles MLlib du registre MLflow).
 FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR=false MLFLOW_DISABLE_AGENT_HINT=1 \
-    API_DONNEES=/app/data/processed
+    MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR=false MLFLOW_DISABLE_AGENT_HINT=1
 
-# libgomp : calcul parallèle de LightGBM et XGBoost
-RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 
 # 1. Dépendances d'abord : elles changent rarement, cette couche reste en cache.
-#    --no-deps : la liste est déjà complète et figée (pip-compile) ; évite les paquets GPU de XGBoost sous Linux.
+#    --no-deps : la liste est déjà complète et figée (pip-compile).
 COPY requirements-api.txt .
 RUN pip install --no-deps -r requirements-api.txt
 

@@ -30,7 +30,6 @@ class EcranAccueil extends ConsumerWidget {
     return RefreshIndicator(
       onRefresh: () async {
         ref.invalidate(catalogueProvider);
-        ref.invalidate(saisonProvider);
         ref.invalidate(debitProvider);
         ref.invalidate(barrageProvider);
         ref.invalidate(alertesProvider);
@@ -67,8 +66,8 @@ class EcranAccueil extends ConsumerWidget {
                 crossAxisSpacing: 12,
                 childAspectRatio: 0.98,
                 children: [
-                  _KpiSaison(fin: c.saisons('agadir').$2),
-                  _KpiCrue(fin: c.periodeDebit('ait_melloul').$2),
+                  _KpiCrue(station: 'ait_melloul', fin: c.periodeDebit('ait_melloul').$2),
+                  _KpiCrue(station: 'talaint', fin: c.periodeDebit('talaint').$2),
                   _KpiBarrage(fin: c.periodeBarrage('lalla_takerkoust').$2),
                   const _KpiAlertes(),
                 ].indexed.map((e) => e.$2.animate(delay: (80 * e.$1).ms).fadeIn(duration: 400.ms).scale(begin: const Offset(0.94, 0.94))).toList(),
@@ -92,7 +91,7 @@ class EcranAccueil extends ConsumerWidget {
                     Align(
                       alignment: AlignmentDirectional.centerEnd,
                       child: TextButton.icon(
-                        onPressed: () => ref.read(ongletProvider.notifier).aller(4),
+                        onPressed: () => ref.read(ongletProvider.notifier).aller(2),
                         icon: Icon(t.rtl ? Icons.arrow_back_rounded : Icons.arrow_forward_rounded, size: 18),
                         label: Text(t('accueil.toutVoir')),
                       ),
@@ -146,48 +145,19 @@ class _Kpi extends ConsumerWidget {
       );
 }
 
-class _KpiSaison extends ConsumerWidget {
-  const _KpiSaison({required this.fin});
-  final int fin;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(trProvider);
-    final v = ref.watch(saisonProvider(('agadir', fin, '03-01')));
-    final classe = v.value?.classePrevue;
-    return _Kpi(
-      titre: t('accueil.kpiSaison'),
-      icone: Icons.wb_cloudy_rounded,
-      couleur: couleurClasse[classe] ?? C.ble500,
-      onglet: 1,
-      child: vueAsync(v, hauteur: 60, (s) {
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(children: [
-            Icon(iconeClasse[s.classePrevue], color: couleurClasse[s.classePrevue], size: 30)
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .rotate(begin: -0.03, end: 0.03, duration: 2.seconds),
-            const SizedBox(width: 6),
-            Flexible(child: Text(t('classe.${s.classePrevue}'), style: Theme.of(context).textTheme.headlineSmall)),
-          ]),
-          Text('${t.pct(s.probabilites[s.classePrevue]!)} · ${t('saison.saisonDe', {'a': s.saison, 'b': s.saison + 1})}',
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: C.texteDoux)),
-        ]);
-      }),
-    );
-  }
-}
-
 class _KpiCrue extends ConsumerWidget {
-  const _KpiCrue({required this.fin});
+  const _KpiCrue({required this.station, required this.fin});
+  final String station;
   final String fin;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(trProvider);
-    final v = ref.watch(debitProvider(('ait_melloul', fin)));
+    final v = ref.watch(debitProvider((station, fin)));
     return _Kpi(
-      titre: t('accueil.kpiCrue'),
+      titre: '${t('accueil.kpiCrue')} · ${nomLieu(station, t.langue)}',
       icone: Icons.water_rounded,
       couleur: v.value?.crue == true ? C.alerte : C.eau500,
-      onglet: 2,
+      onglet: 1,
       child: vueAsync(v, hauteur: 60, (d) {
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(t.pct(d.probabiliteCrue), style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: d.crue ? C.alerte : C.eau700)),
@@ -209,7 +179,7 @@ class _KpiBarrage extends ConsumerWidget {
       titre: t('accueil.kpiBarrage'),
       icone: Icons.water_drop_rounded,
       couleur: C.foret600,
-      onglet: 2,
+      onglet: 1,
       child: vueAsync(v, hauteur: 60, (b) {
         return Row(children: [
           Reservoir(taux: b.tauxJ7, largeur: 46, hauteur: 56, texte: false),
@@ -236,7 +206,7 @@ class _KpiAlertes extends ConsumerWidget {
       titre: t('accueil.kpiAlertes'),
       icone: Icons.notifications_rounded,
       couleur: C.alerte,
-      onglet: 4,
+      onglet: 2,
       child: vueAsync(v, hauteur: 60, (l) {
         final n = l.where((a) => a.niveau != 'info').length;
         return TweenAnimationBuilder<int>(
@@ -249,7 +219,7 @@ class _KpiAlertes extends ConsumerWidget {
   }
 }
 
-/// Carte OpenStreetMap : gouttes colorées selon la saison prévue, carrés pour les barrages.
+/// Carte OpenStreetMap : gouttes colorées selon le risque de crue (M2), carrés pour les barrages.
 class _CarteRegion extends ConsumerWidget {
   const _CarteRegion(this.c);
   final Catalogue c;
@@ -259,8 +229,9 @@ class _CarteRegion extends ConsumerWidget {
     final t = ref.watch(trProvider);
     final marqueurs = <Marker>[];
     for (final MapEntry(key: cle, value: lieu) in stations.entries) {
-      final s = ref.watch(saisonProvider((cle, c.saisons(cle).$2, '03-01'))).value;
-      final couleur = couleurClasse[s?.classePrevue] ?? C.eau500;
+      final debit = stationsDebit.contains(cle);
+      final s = debit ? ref.watch(debitProvider((cle, c.periodeDebit(cle).$2))).value : null;
+      final couleur = s == null ? C.eau500 : (s.crue ? C.alerte : C.eau700);
       marqueurs.add(Marker(
         point: LatLng(lieu.lat, lieu.lon),
         width: 40,
@@ -268,7 +239,7 @@ class _CarteRegion extends ConsumerWidget {
         alignment: Alignment.topCenter,
         child: GestureDetector(
           onTap: () => _fiche(context, ref, t, lieu.nomEn(t.langue), lieu.detailEn(t.langue),
-              s == null ? null : '${t('classe.${s.classePrevue}')} · ${t.pct(s.probabilites[s.classePrevue]!)}', couleur, 1),
+              s == null ? null : '${t('accueil.kpiCrue')} ${t.pct(s.probabiliteCrue)} · ${t.nombre(s.q50)} m³/s', couleur, 1),
           child: Icon(Icons.location_on_rounded, color: couleur, size: 40, shadows: const [Shadow(blurRadius: 6, color: Color(0x55000000))])
               .animate(onPlay: (a) => a.repeat(reverse: true))
               .moveY(begin: 0, end: -4, duration: 1200.ms, curve: Curves.easeInOut),
@@ -284,7 +255,7 @@ class _CarteRegion extends ConsumerWidget {
         height: 26,
         child: GestureDetector(
           onTap: () => _fiche(context, ref, t, lieu.nomEn(t.langue), lieu.detailEn(t.langue),
-              b == null ? null : '${t('eau.remplissage')} ${b.tauxJ7.round()} % · ${t.nombre(b.reserveJ7)} Mm³', couleur, 2),
+              b == null ? null : '${t('eau.remplissage')} ${b.tauxJ7.round()} % · ${t.nombre(b.reserveJ7)} Mm³', couleur, 1),
           child: Container(
             alignment: Alignment.center,
             decoration: BoxDecoration(color: couleur, borderRadius: BorderRadius.circular(8), border: Border.all(color: Colors.white, width: 2)),
@@ -324,7 +295,7 @@ class _CarteRegion extends ConsumerWidget {
               Navigator.pop(ctx);
               ref.read(ongletProvider.notifier).aller(onglet);
             },
-            child: Text(onglet == 1 ? t('nav.saison') : t('nav.eau')),
+            child: Text(t('nav.eau')),
           ),
         ]),
       ),

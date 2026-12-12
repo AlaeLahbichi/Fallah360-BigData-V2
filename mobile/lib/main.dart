@@ -1,4 +1,4 @@
-// Fellah360 · HydroTwin — application mobile (Flutter). Lit les prévisions de l'API Fellah360 (M1 à M4).
+// Fellah360 · HydroTwin — application mobile (Flutter). Lit les prévisions de l'API Fellah360 (M2 et M4, backend Spark).
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';

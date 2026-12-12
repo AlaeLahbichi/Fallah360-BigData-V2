@@ -18,9 +18,9 @@ done
 
 ADB="$HOME/Library/Android/sdk/platform-tools/adb"
 PAQUET_ANDROID="ma.fellah360.fellah360"
-PORTS_PROJET="1880 3000 4200 5000 5433 8000 8001 8025 8090 9000 9001 13000 15000 18000"
+PORTS_PROJET="1880 3000 4200 5000 5433 8000 8025 9000 9001 9094 13000 15000 18000"
 # Images tirées par le projet (à garder alignées avec docker-compose.yml et k8s/manifestes)
-IMAGES_TIERS="postgres:16 pgsty/minio:latest pgsty/mc:latest nodered/node-red:4.1 binwiederhier/ntfy:v2.14.0 axllent/mailpit:v1.27 prefecthq/prefect:3.9.6-python3.11"
+IMAGES_TIERS="postgres:16 pgsty/minio:latest pgsty/mc:latest apache/kafka:4.3.2 nodered/node-red:4.1 axllent/mailpit:v1.27 prefecthq/prefect:3.9.6-python3.11"
 
 etape() { printf '\n== %s\n' "$1"; }
 
@@ -38,7 +38,6 @@ liberer_port() {
 
 etape "Plateforme web et API locale"
 liberer_port 3000
-liberer_port 8001
 liberer_port 8000
 rm -f .run/web.pid
 

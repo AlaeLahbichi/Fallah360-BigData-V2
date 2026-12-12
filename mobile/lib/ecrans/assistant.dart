@@ -1,6 +1,6 @@
 // Assistant Fellah360 : bouton au-dessus des onglets du bas, qui ouvre une discussion avec le LLM (POST /assistant).
-// Le LLM n'invente aucun chiffre : il appelle les modèles M1 à M4 de l'API. Quand une information manque
-// (station, culture, date…), l'API renvoie une « demande » avec les choix possibles, affichés ici en boutons.
+// Le LLM n'invente aucun chiffre : il appelle les modèles M2 et M4 de l'API (backend Spark). Quand une information manque
+// (station, barrage, date…), l'API renvoie une « demande » avec les choix possibles, affichés ici en boutons.
 // Même fonctionnement que le site web (web/src/components/assistant.tsx).
 import 'dart:math' as math;
 
@@ -692,7 +692,7 @@ class _CarteFiche extends ConsumerWidget {
     final txt = Theme.of(context).textTheme;
     final lignes = ((fiche['lignes'] as List?) ?? const []).cast<DonneesAssistant>();
     final repartition = lignes.map((l) => l['segments'] as List?).whereType<List>().firstOrNull?.cast<DonneesAssistant>();
-    final onglet = switch (fiche['lien']) { '/saison' => 1, '/eau' => 2, '/rendement' => 3, '/alertes' => 4, _ => null };
+    final onglet = switch (fiche['lien']) { '/eau' => 1, '/alertes' => 2, _ => null };
 
     return Container(
       decoration: BoxDecoration(

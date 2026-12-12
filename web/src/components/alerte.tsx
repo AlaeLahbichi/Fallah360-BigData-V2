@@ -1,13 +1,13 @@
 "use client";
 
-import { AlertOctagon, CloudSun, Droplets, Gauge, Info, ShieldAlert, Waves } from "lucide-react";
+import { AlertOctagon, Droplets, Info, ShieldAlert, Waves } from "lucide-react";
 import { motion } from "motion/react";
 import type { Alerte } from "@/lib/api/client";
 import { useLangue, type Cle } from "@/lib/i18n";
 import { nomLieu } from "@/lib/lieux";
 import { cn } from "@/lib/utils";
 
-const ICONE_TYPE = { secheresse: CloudSun, crue: Waves, reserve_basse: Droplets, porte_qualite: Gauge };
+const ICONE_TYPE = { crue: Waves, reserve_basse: Droplets };
 const STYLE_NIVEAU = {
   alerte: { bord: "border-s-alerte", fond: "bg-red-50", texte: "text-alerte", icone: AlertOctagon },
   attention: { bord: "border-s-attention", fond: "bg-amber-50", texte: "text-attention", icone: ShieldAlert },

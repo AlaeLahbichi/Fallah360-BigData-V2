@@ -1,13 +1,13 @@
-"""Phase 8 · ingest_flow (Prefect, chaque jour à 06:00) : nouvelles données → DVC → prévisions.
+"""ingest_flow (Prefect, chaque jour à 06:00) : nouvelles données data.gov.ma et NASA POWER → DVC.
 
 1. depot     : les fichiers posés à la main dans data/depot/<jeu data.gov.ma>/ passent dans data/raw/datagov/<jeu>/
                (puis data/depot/traites/<horodatage>/) ;
 2. telecharger : data.gov.ma (seulement les ressources qui ont changé : manifeste + sha256) ; avec complet=True
                (chaque dimanche), aussi NASA POWER (stations et barrages du Tensift) ;
 3. versionner : dvc add des dossiers bruts ; on compare les empreintes .dvc avant / après ;
-4. si quelque chose a changé : dvc repro (ne recalcule que l'aval du changement), dvc push (MinIO),
-   événement « nouvelles_donnees », puis predict_flow (rechargement de l'API + prévisions + alertes).
-Le NDVI Sentinel-2 reste manuel (make ingest) : chaque historique coûte des unités du quota gratuit.
+4. si quelque chose a changé : dvc push (bucket « dvc » de MinIO) et événement « nouvelles_donnees » (Node-RED).
+Étapes 2 et 13 du plan Big Data : les fichiers bruts iront aussi dans la couche bronze du data lake, puis Spark
+reconstruira silver et gold.
 
 Lancer une fois : make ingest-flow   (DEPOT_SEUL=1 : sans téléchargement, seulement le dépôt)
 """
@@ -23,7 +23,7 @@ from prefect import flow, get_run_logger, task
 
 from src.flows.commun import BIN, PY, RACINE, envoyer, lancer, sur_echec
 
-DOSSIERS_BRUTS = ["datagov", "nasa_power", "nasa_power_tensift", "sentinel2_ndvi"]
+DOSSIERS_BRUTS = ["datagov", "nasa_power", "nasa_power_tensift"]
 DEPOT = RACINE / "data" / "depot"
 EXTENSIONS = {".xlsx", ".xls", ".csv"}
 
@@ -82,39 +82,31 @@ def versionner() -> list[str]:
     return [d for d in apres if apres[d] != avant.get(d)]
 
 
-@task(name="recalculer (dvc repro)")
-def recalculer(pousser: bool) -> None:
-    lancer([str(BIN / "dvc"), "repro"])
-    if pousser:
-        try:
-            lancer([str(BIN / "dvc"), "push"])
-        except RuntimeError as e:  # le stockage distant peut être arrêté : les données restent dans le cache local
-            get_run_logger().warning("dvc push impossible (%s) : à refaire plus tard", e)
+@task(name="pousser (dvc push)")
+def pousser_dvc() -> None:
+    try:
+        lancer([str(BIN / "dvc"), "push"])
+    except RuntimeError as e:  # le stockage distant peut être arrêté : les données restent dans le cache local
+        get_run_logger().warning("dvc push impossible (%s) : à refaire plus tard", e)
 
 
 @flow(name="ingest_flow", log_prints=True, on_failure=[sur_echec])
-def ingest_flow(telecharger_sources: bool = True, complet: bool = False, pousser: bool = True,
-                prevoir: bool = True) -> dict:
+def ingest_flow(telecharger_sources: bool = True, complet: bool = False, pousser: bool = True) -> dict:
     importes = importer_depot()
     if telecharger_sources:
         telecharger(complet)
     changes = versionner()
     resume = {"date": datetime.now().isoformat(timespec="seconds"), "deposes": importes, "changes": changes}
-    sortie = RACINE / "reports" / "surveillance"
-    sortie.mkdir(parents=True, exist_ok=True)
-    (sortie / "ingestion.json").write_text(json.dumps(resume, indent=2, ensure_ascii=False))
+    (RACINE / "reports" / "ingestion.json").write_text(json.dumps(resume, indent=2, ensure_ascii=False))
     if not changes:
-        get_run_logger().info("aucune donnée nouvelle : rien à recalculer")
+        get_run_logger().info("aucune donnée nouvelle")
         return resume
-    recalculer(pousser)
+    if pousser:
+        pousser_dvc()
     envoyer("nouvelles_donnees", "info", "Nouvelles données",
             f"Données mises à jour : {', '.join(changes)}"
-            + (f" ({len(importes)} fichier(s) déposé(s) à la main)" if importes else "") + ". Prévisions relancées.",
+            + (f" ({len(importes)} fichier(s) déposé(s) à la main)" if importes else "") + ".",
             "ingest_flow", dossiers=changes, deposes=importes)
-    if prevoir:
-        from src.flows.predict_flow import predict_flow
-
-        resume["previsions"] = predict_flow(recharger=True)
     return resume
 
 

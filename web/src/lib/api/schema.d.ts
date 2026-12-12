@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/metriques": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Metriques */
+        get: operations["metriques_metriques_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/stations": {
         parameters: {
             query?: never;
@@ -55,23 +72,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/predict/saison": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Predict Saison */
-        post: operations["predict_saison_predict_saison_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/predict/debit": {
         parameters: {
             query?: never;
@@ -81,76 +81,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Predict Debit */
-        post: operations["predict_debit_predict_debit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/predict/rendement": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Predict Rendement */
-        post: operations["predict_rendement_predict_rendement_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/predict/rendement/saison-en-cours": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Predict Rendement En Cours */
-        post: operations["predict_rendement_en_cours_predict_rendement_saison_en_cours_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/predict/saison/saison-en-cours": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Predict Saison En Cours */
-        post: operations["predict_saison_en_cours_predict_saison_saison_en_cours_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/predict/barrages/saison-en-cours": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Predict Barrages En Cours */
-        post: operations["predict_barrages_en_cours_predict_barrages_saison_en_cours_post"];
+        /** Predire Debit */
+        post: operations["predire_debit_predict_debit_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -166,8 +98,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Predict Barrages */
-        post: operations["predict_barrages_predict_barrages_post"];
+        /** Predire Barrage */
+        post: operations["predire_barrage_predict_barrages_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -208,60 +140,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/modeles/recharger": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Recharger */
-        post: operations["recharger_modeles_recharger_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/explication": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Explication
-         * @description Ce qui compte pour chaque champion (SHAP sur le jeu de test), calculé par `make shap`.
-         */
-        get: operations["explication_explication_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/metriques": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Metriques */
-        get: operations["metriques_metriques_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/assistant": {
         parameters: {
             query?: never;
@@ -291,13 +169,13 @@ export interface components {
         Action: {
             /**
              * Outil
-             * @example saison_en_cours
+             * @example crue
              */
             outil: string;
             /**
              * Parametres
              * @example {
-             *       "station": "agadir"
+             *       "station": "ait_melloul"
              *     }
              */
             parametres?: {
@@ -310,7 +188,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "secheresse" | "crue" | "reserve_basse" | "porte_qualite";
+            type: "crue" | "reserve_basse";
             /**
              * Niveau
              * @enum {string}
@@ -323,53 +201,6 @@ export interface components {
             /** Date */
             date?: string | null;
         };
-        /** CibleExpliquee */
-        CibleExpliquee: {
-            /** Nom */
-            nom: string;
-            /** Libelle */
-            libelle: string;
-            /**
-             * Unite
-             * @description « pts » = points de pourcentage, « % », « Mm³ »
-             */
-            unite: string;
-        };
-        /** ClimatEnCours */
-        ClimatEnCours: {
-            /** Source */
-            source: string;
-            /** Observe Jusqu Au */
-            observe_jusqu_au?: string | null;
-            /** Pluie Observee Mm */
-            pluie_observee_mm?: number | null;
-            /** Pluie Normale A Date Mm */
-            pluie_normale_a_date_mm: number;
-            /** Periodes */
-            periodes: {
-                [key: string]: components["schemas"]["PeriodePluie"];
-            };
-        };
-        /** ClimatProjection */
-        ClimatProjection: {
-            /** Source */
-            source: string;
-            /**
-             * Observe Jusqu Au
-             * @description Dernier jour de météo observée utilisé.
-             */
-            observe_jusqu_au?: string | null;
-            /**
-             * Pluie Observee Mm
-             * @description Pluie NASA POWER du 1er septembre à ce jour.
-             */
-            pluie_observee_mm?: number | null;
-            /**
-             * Pluie Normale A Date Mm
-             * @description Pluie NASA moyenne à la même date (saisons d'entraînement).
-             */
-            pluie_normale_a_date_mm?: number | null;
-        };
         /** Connexion */
         Connexion: {
             /**
@@ -379,17 +210,6 @@ export interface components {
             utilisateur: string;
             /** Mot De Passe */
             mot_de_passe: string;
-        };
-        /** ContributionShap */
-        ContributionShap: {
-            /** Nom */
-            nom: string;
-            /** Libelle */
-            libelle: string;
-            /** Valeur */
-            valeur?: string | number | null;
-            /** Contribution */
-            contribution: number;
         };
         /** DemandeAssistant */
         DemandeAssistant: {
@@ -418,25 +238,10 @@ export interface components {
             /**
              * Date
              * Format: date
-             * @description Jour J : on prévoit la réserve à J+7.
+             * @description Jour J : on prévoit la réserve à J+7 (M4).
              * @example 2026-10-10
              */
             date: string;
-        };
-        /** DemandeBarrageEnCours */
-        DemandeBarrageEnCours: {
-            /**
-             * Barrage
-             * @example lalla_takerkoust
-             * @enum {string}
-             */
-            barrage: "abou_el_abbass_sebti" | "lalla_takerkoust" | "moulay_abderrahmane" | "sidi_m_ben_slimane" | "yacoub_el_mansour";
-            /**
-             * Mois
-             * @description Mois de la saison 2026-2027 (9 = septembre 2026 … 8 = août 2027) : réserve prévue au dernier jour de ce mois.
-             * @example 3
-             */
-            mois: number;
         };
         /** DemandeDebit */
         DemandeDebit: {
@@ -449,8 +254,8 @@ export interface components {
             /**
              * Date
              * Format: date
-             * @description Jour J : on prévoit le débit de J+1.
-             * @example 2023-02-10
+             * @description Jour J : on prévoit le débit de J+1 (M2).
+             * @example 2014-11-28
              */
             date: string;
         };
@@ -484,91 +289,6 @@ export interface components {
             /** Maximum */
             maximum?: string | null;
         };
-        /** DemandeRendement */
-        DemandeRendement: {
-            /**
-             * Produit
-             * @example Blé tendre
-             */
-            produit: string;
-            /**
-             * Saison
-             * @description Année de début de la saison agricole.
-             * @example 2021
-             */
-            saison: number;
-        };
-        /** DemandeRendementEnCours */
-        DemandeRendementEnCours: {
-            /**
-             * Produit
-             * @example Blé tendre
-             */
-            produit: string;
-            /**
-             * Ecart Surface Pct
-             * @description Surface semée cette saison par rapport à d'habitude (%).
-             * @example 0
-             */
-            ecart_surface_pct?: number | null;
-            /**
-             * Ecart N 1
-             * @description Rendement de la saison passée par rapport à la moyenne (%), si connu.
-             * @example null
-             */
-            ecart_n_1?: number | null;
-        };
-        /** DemandeSaison */
-        DemandeSaison: {
-            /**
-             * Station
-             * @example agadir
-             * @enum {string}
-             */
-            station: "agadir" | "ait_melloul" | "talaint" | "ybt";
-            /**
-             * Saison
-             * @description Année de début de la saison (septembre).
-             * @example 2022
-             */
-            saison: number;
-            /**
-             * Date Decision
-             * @description Date de décision (mois-jour).
-             * @example 01-01
-             * @enum {string}
-             */
-            date_decision: "11-01" | "12-01" | "01-01" | "02-01" | "03-01";
-        };
-        /** DemandeSaisonEnCours */
-        DemandeSaisonEnCours: {
-            /**
-             * Station
-             * @example agadir
-             * @enum {string}
-             */
-            station: "agadir" | "ait_melloul" | "talaint" | "ybt";
-            /**
-             * Date Decision
-             * @description Date de décision de la saison 2026-2027 (mois-jour).
-             * @example 02-01
-             * @enum {string}
-             */
-            date_decision: "11-01" | "12-01" | "01-01" | "02-01" | "03-01";
-        };
-        /** EtalonnageM1 */
-        EtalonnageM1: {
-            /**
-             * Facteur Sol Nasa
-             * @description Pluie au sol ÷ pluie NASA (saisons d'entraînement).
-             */
-            facteur_sol_nasa: number;
-            /**
-             * Seuil Jour Pluie Nasa Mm
-             * @description Seuil NASA qui redonne le nombre de jours de pluie au sol.
-             */
-            seuil_jour_pluie_nasa_mm: number;
-        };
         /** EtatAssistant */
         EtatAssistant: {
             /** Llm */
@@ -577,56 +297,6 @@ export interface components {
             cle_configuree: boolean;
             /** Questions */
             questions: components["schemas"]["Question"][];
-        };
-        /** ExempleShap */
-        ExempleShap: {
-            /** Description */
-            description: string;
-            /** Valeur Moyenne */
-            valeur_moyenne: number;
-            /** Valeur Prevue */
-            valeur_prevue: number;
-            /** Contributions */
-            contributions: components["schemas"]["ContributionShap"][];
-        };
-        /** Explication */
-        Explication: {
-            modele: components["schemas"]["InfoModele"];
-            /** Disponible */
-            disponible: boolean;
-            cible?: components["schemas"]["CibleExpliquee"] | null;
-            /** Methode */
-            methode?: string | null;
-            /** N */
-            n?: number | null;
-            /** Date */
-            date?: string | null;
-            /** Valeur Moyenne */
-            valeur_moyenne?: number | null;
-            /**
-             * Variables
-             * @default []
-             */
-            variables: components["schemas"]["VariableShap"][];
-            exemple?: components["schemas"]["ExempleShap"] | null;
-            /** Avertissement */
-            avertissement?: string | null;
-            /** Message */
-            message?: string | null;
-        };
-        /** FacteurPourquoi */
-        FacteurPourquoi: {
-            /** Nom */
-            nom: string;
-            /** Libelle */
-            libelle: string;
-            /** Valeur */
-            valeur?: number | string | null;
-            /**
-             * Contribution
-             * @description effet sur la prévision (points, points de % ou Mm³) ; > 0 = vers le haut
-             */
-            contribution: number;
         };
         /**
          * Fiche
@@ -665,24 +335,26 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
-        /** HypothesesRendement */
-        HypothesesRendement: {
-            /** Ecart Surface Pct */
-            ecart_surface_pct: number;
-            /** Ecart N 1 */
-            ecart_n_1?: number | null;
-        };
         /** InfoModele */
         InfoModele: {
             /** Nom */
             nom: string;
             /** Version */
             version: string;
-            /** Outil */
+            /**
+             * Outil
+             * @default spark-mllib
+             */
             outil: string;
-            /** Execution */
+            /**
+             * Execution
+             * @description Identifiant de l'exécution MLflow qui a produit le modèle.
+             */
             execution?: string | null;
-            /** Porte Qualite */
+            /**
+             * Porte Qualite
+             * @description Résultat de la porte de qualité à la promotion.
+             */
             porte_qualite?: string | null;
         };
         /** Jeton */
@@ -740,15 +412,25 @@ export interface components {
             nom: string;
             /** Version */
             version: string;
-            /** Outil */
+            /**
+             * Outil
+             * @default spark-mllib
+             */
             outil: string;
-            /** Execution */
+            /**
+             * Execution
+             * @description Identifiant de l'exécution MLflow qui a produit le modèle.
+             */
             execution?: string | null;
-            /** Porte Qualite */
+            /**
+             * Porte Qualite
+             * @description Résultat de la porte de qualité à la promotion.
+             */
             porte_qualite?: string | null;
             /**
              * Service
-             * @description « python » (dans l'API) ou « scoreur H2O » (conteneur à part).
+             * @description Moteur qui sert le modèle.
+             * @default spark
              */
             service: string;
             /** Charge Le */
@@ -758,15 +440,11 @@ export interface components {
         ObserveDebit: {
             /** Debit M3S */
             debit_m3s: number;
-            /** Crue */
-            crue: string;
-        };
-        /** ObserveRendement */
-        ObserveRendement: {
-            /** Ecart Rendement Pct */
-            ecart_rendement_pct: number;
-            /** Rendement T Ha */
-            rendement_t_ha?: number | null;
+            /**
+             * Crue
+             * @enum {string}
+             */
+            crue: "oui" | "non";
         };
         /** Option */
         Option: {
@@ -774,61 +452,6 @@ export interface components {
             valeur: string | number;
             /** Libelle */
             libelle: string;
-        };
-        /** PeriodePluie */
-        PeriodePluie: {
-            /**
-             * Observe Mm
-             * @description Pluie NASA POWER déjà tombée sur la période.
-             */
-            observe_mm?: number | null;
-            /**
-             * Part Observee
-             * @description Part des jours de la période déjà observés (0 à 1).
-             */
-            part_observee: number;
-            /**
-             * Normale Mm
-             * @description Pluie d'une saison normale sur toute la période (médiane).
-             */
-            normale_mm: number;
-        };
-        /** PointReserve */
-        PointReserve: {
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /** Reserve Mm3 */
-            reserve_mm3: number;
-        };
-        /**
-         * Pourquoi
-         * @description Les 3 variables qui ont le plus pesé sur cette prévision (SHAP approché), en une phrase.
-         */
-        Pourquoi: {
-            /** Phrase */
-            phrase: string;
-            /** Valeur Moyenne */
-            valeur_moyenne: number;
-            /** Valeur Prevue */
-            valeur_prevue: number;
-            /** Unite */
-            unite: string;
-            /** Facteurs */
-            facteurs: components["schemas"]["FacteurPourquoi"][];
-            /** Methode */
-            methode: string;
-        };
-        /** ProbabilitesSaison */
-        ProbabilitesSaison: {
-            /** Seche */
-            seche: number;
-            /** Normale */
-            normale: number;
-            /** Humide */
-            humide: number;
         };
         /** QuantilesDebit */
         QuantilesDebit: {
@@ -875,7 +498,6 @@ export interface components {
         /** ReponseBarrage */
         ReponseBarrage: {
             modele: components["schemas"]["InfoModele"];
-            pourquoi?: components["schemas"]["Pourquoi"] | null;
             /** Barrage */
             barrage: string;
             /** Groupe */
@@ -902,47 +524,9 @@ export interface components {
             /** Reserve J7 Observee Mm3 */
             reserve_j7_observee_mm3?: number | null;
         };
-        /** ReponseBarrageEnCours */
-        ReponseBarrageEnCours: {
-            modele: components["schemas"]["InfoModele"];
-            /** Barrage */
-            barrage: string;
-            /** Groupe */
-            groupe: string;
-            /** Capacite Mm3 */
-            capacite_mm3: number;
-            /** Saison */
-            saison: number;
-            /** Mois */
-            mois: number;
-            /**
-             * Date Cible
-             * Format: date
-             */
-            date_cible: string;
-            /**
-             * Date
-             * Format: date
-             * @description Jour de la demande.
-             */
-            date: string;
-            /**
-             * Etat
-             * @enum {string}
-             */
-            etat: "observe" | "projection";
-            /** @description Dernière réserve réelle publiée (data.gov.ma). */
-            derniere_reserve: components["schemas"]["PointReserve"];
-            climat: components["schemas"]["ClimatProjection"];
-            /** Scenarios */
-            scenarios: components["schemas"]["ScenarioBarrage"][];
-            /** Avertissement */
-            avertissement: string;
-        };
         /** ReponseDebit */
         ReponseDebit: {
             modele: components["schemas"]["InfoModele"];
-            pourquoi?: components["schemas"]["Pourquoi"] | null;
             /** Station */
             station: string;
             /**
@@ -965,174 +549,6 @@ export interface components {
             /** @description Débit de J+1 : médiane et fourchette 10 %–90 %. */
             debit_m3s: components["schemas"]["QuantilesDebit"];
             observe?: components["schemas"]["ObserveDebit"] | null;
-        };
-        /** ReponseRendement */
-        ReponseRendement: {
-            modele: components["schemas"]["InfoModele"];
-            pourquoi?: components["schemas"]["Pourquoi"] | null;
-            /** Produit */
-            produit: string;
-            /** Filiere */
-            filiere: string;
-            /** Type Culture */
-            type_culture: string;
-            /** Saison */
-            saison: number;
-            /**
-             * Ecart Rendement Pct
-             * @description Écart prévu au rendement moyen du produit (points de %).
-             */
-            ecart_rendement_pct: number;
-            fourchette_pct: components["schemas"]["Fourchette"];
-            observe?: components["schemas"]["ObserveRendement"] | null;
-        };
-        /** ReponseRendementEnCours */
-        ReponseRendementEnCours: {
-            modele: components["schemas"]["InfoModele"];
-            pourquoi?: components["schemas"]["Pourquoi"] | null;
-            /** Produit */
-            produit: string;
-            /** Filiere */
-            filiere: string;
-            /** Type Culture */
-            type_culture: string;
-            /**
-             * Saison
-             * @description Saison en cours (année de début, septembre).
-             */
-            saison: number;
-            /**
-             * Date
-             * Format: date
-             */
-            date: string;
-            /** Derniere Saison Connue */
-            derniere_saison_connue: number;
-            /** Rendement Moyen T Ha */
-            rendement_moyen_t_ha?: number | null;
-            hypotheses: components["schemas"]["HypothesesRendement"];
-            climat: components["schemas"]["ClimatEnCours"];
-            /** Scenarios */
-            scenarios: components["schemas"]["ScenarioRendement"][];
-            /** Avertissement */
-            avertissement: string;
-        };
-        /** ReponseSaison */
-        ReponseSaison: {
-            modele: components["schemas"]["InfoModele"];
-            pourquoi?: components["schemas"]["Pourquoi"] | null;
-            /** Station */
-            station: string;
-            /** Saison */
-            saison: number;
-            /** Date Decision */
-            date_decision: string;
-            /**
-             * Classe Prevue
-             * @enum {string}
-             */
-            classe_prevue: "seche" | "normale" | "humide";
-            probabilites: components["schemas"]["ProbabilitesSaison"];
-            /**
-             * Classe Observee
-             * @description Connue pour les saisons passées.
-             */
-            classe_observee?: string | null;
-        };
-        /** ReponseSaisonEnCours */
-        ReponseSaisonEnCours: {
-            modele: components["schemas"]["InfoModele"];
-            pourquoi?: components["schemas"]["Pourquoi"] | null;
-            /** Station */
-            station: string;
-            /** Saison */
-            saison: number;
-            /** Date Decision */
-            date_decision: string;
-            /**
-             * Date
-             * Format: date
-             * @description Jour de la demande.
-             */
-            date: string;
-            /**
-             * Etat
-             * @enum {string}
-             */
-            etat: "observe" | "projection";
-            climat: components["schemas"]["ClimatProjection"];
-            etalonnage: components["schemas"]["EtalonnageM1"];
-            /** Scenarios */
-            scenarios: components["schemas"]["ScenarioSaison"][];
-            /** Avertissement */
-            avertissement: string;
-        };
-        /** ScenarioBarrage */
-        ScenarioBarrage: {
-            /**
-             * Scenario
-             * @enum {string}
-             */
-            scenario: "observe" | "seche" | "normale" | "humide";
-            /** Annee Analogue */
-            annee_analogue?: number | null;
-            /**
-             * Pluie Mm
-             * @description Pluie NASA au barrage après la dernière réserve réelle.
-             */
-            pluie_mm?: number | null;
-            /** Reserve Mm3 */
-            reserve_mm3: number;
-            fourchette_mm3: components["schemas"]["Fourchette"];
-            /** Taux Remplissage Pct */
-            taux_remplissage_pct: number;
-            /**
-             * Trajectoire
-             * @description Réserve de 7 en 7 jours jusqu'à la date cible.
-             */
-            trajectoire: components["schemas"]["PointReserve"][];
-        };
-        /** ScenarioRendement */
-        ScenarioRendement: {
-            /**
-             * Scenario
-             * @enum {string}
-             */
-            scenario: "seche" | "normale" | "humide";
-            /**
-             * Pluie Saison Mm
-             * @description Pluie NASA de septembre à mai retenue (observée + scénario).
-             */
-            pluie_saison_mm: number;
-            /** Ecart Rendement Pct */
-            ecart_rendement_pct: number;
-            fourchette_pct: components["schemas"]["Fourchette"];
-            /** Rendement T Ha */
-            rendement_t_ha?: number | null;
-        };
-        /** ScenarioSaison */
-        ScenarioSaison: {
-            /**
-             * Scenario
-             * @enum {string}
-             */
-            scenario: "observe" | "seche" | "normale" | "humide";
-            /**
-             * Annee Analogue
-             * @description Saison passée qui complète les jours à venir.
-             */
-            annee_analogue?: number | null;
-            /**
-             * Cumul Nasa Mm
-             * @description Pluie NASA du 1er septembre à la veille de la date de décision.
-             */
-            cumul_nasa_mm: number;
-            /**
-             * Classe Prevue
-             * @enum {string}
-             */
-            classe_prevue: "seche" | "normale" | "humide";
-            probabilites: components["schemas"]["ProbabilitesSaison"];
         };
         /** Segment */
         Segment: {
@@ -1166,29 +582,6 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
-        };
-        /** VariableShap */
-        VariableShap: {
-            /** Nom */
-            nom: string;
-            /** Libelle */
-            libelle: string;
-            /**
-             * Importance
-             * @description moyenne de |SHAP| sur le jeu de test, dans l'unité de la cible
-             */
-            importance: number;
-            /**
-             * Part Pct
-             * @description part de l'importance totale
-             */
-            part_pct: number;
-            /**
-             * Sens
-             * @description hausse : une valeur haute fait monter la prévision ; baisse : la fait baisser
-             * @enum {string}
-             */
-            sens: "hausse" | "baisse" | "variable" | "categorie";
         };
     };
     responses: never;
@@ -1254,6 +647,28 @@ export interface operations {
             };
         };
     };
+    metriques_metriques_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     stations_stations_get: {
         parameters: {
             query?: never;
@@ -1276,40 +691,7 @@ export interface operations {
             };
         };
     };
-    predict_saison_predict_saison_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DemandeSaison"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReponseSaison"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    predict_debit_predict_debit_post: {
+    predire_debit_predict_debit_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1342,139 +724,7 @@ export interface operations {
             };
         };
     };
-    predict_rendement_predict_rendement_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DemandeRendement"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReponseRendement"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    predict_rendement_en_cours_predict_rendement_saison_en_cours_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DemandeRendementEnCours"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReponseRendementEnCours"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    predict_saison_en_cours_predict_saison_saison_en_cours_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DemandeSaisonEnCours"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReponseSaisonEnCours"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    predict_barrages_en_cours_predict_barrages_saison_en_cours_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DemandeBarrageEnCours"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReponseBarrageEnCours"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    predict_barrages_predict_barrages_post: {
+    predire_barrage_predict_barrages_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -1543,68 +793,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ModeleCharge"][];
-                };
-            };
-        };
-    };
-    recharger_modeles_recharger_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModeleCharge"][];
-                };
-            };
-        };
-    };
-    explication_explication_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Explication"][];
-                };
-            };
-        };
-    };
-    metriques_metriques_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
                 };
             };
         };

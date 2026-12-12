@@ -1,5 +1,4 @@
-// Eau : débit des oueds et risque de crue demain (M2) ; barrages (M4) : réserve fin de mois de la saison 2026-2027
-// (voir barrage_en_cours.dart) ou réserve à 7 jours sur les dates passées.
+// Eau : débit des oueds et risque de crue demain (M2) ; barrages : réserve à 7 jours (M4).
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +10,6 @@ import '../theme.dart';
 import '../widgets/communs.dart';
 import '../widgets/decor.dart';
 import '../widgets/graphiques.dart';
-import 'barrage_en_cours.dart';
 
 class EcranEau extends ConsumerStatefulWidget {
   const EcranEau({super.key});
@@ -29,7 +27,6 @@ class _EcranEauState extends ConsumerState<EcranEau> {
       onRefresh: () async {
         ref.invalidate(debitProvider);
         ref.invalidate(barrageProvider);
-        ref.invalidate(barrageEnCoursProvider);
       },
       child: ListView(
         padding: EdgeInsets.zero,
@@ -173,7 +170,7 @@ class _DebitState extends ConsumerState<_Debit> {
                       ),
                     ),
                   ],
-                  PiedModele(d.modele, pourquoi: d.pourquoi),
+                  PiedModele(d.modele),
                 ],
               ),
             );
@@ -210,38 +207,11 @@ class _Barrages extends ConsumerStatefulWidget {
 class _BarragesState extends ConsumerState<_Barrages> {
   String _barrage = 'lalla_takerkoust';
   String? _date;
-  bool _enCours = true;
-  int _mois = moisParDefaut();
 
   @override
   Widget build(BuildContext context) {
     final t = ref.watch(trProvider);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SegmentedButton<bool>(
-          segments: [
-            ButtonSegment(value: true, icon: const Icon(Icons.event_available_rounded), label: Text(t('projection.modeEnCours'))),
-            ButtonSegment(value: false, icon: const Icon(Icons.history_rounded), label: Text(t('projection.modePassees'))),
-          ],
-          selected: {_enCours},
-          onSelectionChanged: (v) => setState(() => _enCours = v.first),
-        ),
-        const SizedBox(height: 14),
-        if (_enCours) ...[
-          ChoixHorizontal<String>(
-            valeurs: barrages.keys.toList(),
-            choisi: _barrage,
-            icone: (_) => Icons.water_rounded,
-            libelle: (b) => nomLieu(b, t.langue),
-            surChoix: (b) => setState(() => _barrage = b),
-          ),
-          const SizedBox(height: 12),
-          BarrageEnCours(barrage: _barrage, mois: _mois, surMois: (m) => setState(() => _mois = m)),
-        ] else
-          _passees(context, t),
-      ],
-    );
+    return _passees(context, t);
   }
 
   /// Saisons passées : réserve prévue à 7 jours pour une date des données.
@@ -329,7 +299,7 @@ class _BarragesState extends ConsumerState<_Barrages> {
                       child: Pastille('${t('commun.observe')} : ${t.nombre(b.observeJ7!)} Mm³', couleur: C.foret700, icone: Icons.check_circle_rounded),
                     ),
                   ],
-                  PiedModele(b.modele, pourquoi: b.pourquoi),
+                  PiedModele(b.modele),
                 ],
               ),
             );

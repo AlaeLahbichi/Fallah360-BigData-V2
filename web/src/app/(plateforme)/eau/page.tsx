@@ -10,7 +10,6 @@ import {
   LegendeSerie,
   Reservoir,
 } from "@/components/graphiques/eau";
-import { BarrageEnCours, moisParDefaut } from "@/components/barrage-en-cours";
 import { PiedModele } from "@/components/modele";
 import {
   BlocAide,
@@ -189,7 +188,7 @@ function OngletDebit() {
                     </b>
                   </p>
                 )}
-                <PiedModele modele={d.modele} pourquoi={d.pourquoi} />
+                <PiedModele modele={d.modele} />
               </>
             )
           )}
@@ -216,45 +215,8 @@ function OngletDebit() {
 }
 
 function OngletBarrages() {
-  const { t, langue } = useLangue();
-  const [mode, setMode] = useState<"enCours" | "passees">("enCours");
   const [choisi, setChoisi] = useState<Barrage>("lalla_takerkoust");
-  const [mois, setMois] = useState<number>(() => moisParDefaut());
-  return (
-    <>
-      <Segments
-        id="mode-barrages"
-        className="mb-6"
-        valeur={mode}
-        onChange={setMode}
-        options={[
-          { valeur: "enCours", libelle: t("projection.modeEnCours") },
-          { valeur: "passees", libelle: t("projection.modePassees") },
-        ]}
-      />
-      {mode === "enCours" ? (
-        <>
-          <Carte className="mb-6">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-foret-800/60">
-              {t("eau.choisirBarrage")}
-            </p>
-            <Segments
-              id="barrage-en-cours"
-              valeur={choisi}
-              onChange={setChoisi}
-              options={LISTE_BARRAGES.map((b) => ({
-                valeur: b,
-                libelle: nomLieu(b, langue),
-              }))}
-            />
-          </Carte>
-          <BarrageEnCours barrage={choisi} mois={mois} setMois={setMois} />
-        </>
-      ) : (
-        <BarragesPasses choisi={choisi} setChoisi={setChoisi} />
-      )}
-    </>
-  );
+  return <BarragesPasses choisi={choisi} setChoisi={setChoisi} />;
 }
 
 function BarragesPasses({
@@ -405,7 +367,7 @@ function BarragesPasses({
                     )}
                   </div>
                 </div>
-                <PiedModele modele={d.modele} pourquoi={d.pourquoi} />
+                <PiedModele modele={d.modele} />
               </>
             )
           )}

@@ -1,7 +1,7 @@
-# Intégration continue (phase 6, étape 8) : à chaque push et pull request.
-#   1. qualite : style (ruff), tests (pytest ; ceux qui demandent les données DVC ou une API en marche sont
-#                ignorés), contrat OpenAPI à jour ;
-#   2. images  : construction des images Docker de l'API et du scoreur H2O (sans les publier).
+# Intégration continue : à chaque push et pull request.
+#   1. qualite : style (ruff), tests (pytest ; ceux qui demandent les données, Kafka ou MinIO sont ignorés),
+#                contrat OpenAPI à jour ;
+#   2. images  : construction de l'image Docker de l'API (sans la publier).
 name: CI
 
 on:
@@ -51,12 +51,3 @@ jobs:
           push: false
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
-      - name: Image du scoreur H2O
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: docker/scoreur-h2o.Dockerfile
-          tags: fellah360-scoreur-h2o:ci
-          push: false
-          cache-from: type=gha,scope=scoreur
-          cache-to: type=gha,mode=max,scope=scoreur

@@ -9,7 +9,7 @@ const arabe = IBM_Plex_Sans_Arabic({ variable: "--font-arabe", subsets: ["arabic
 
 export const metadata: Metadata = {
   title: { default: "Fellah360 · HydroTwin", template: "%s · Fellah360" },
-  description: "Prévisions de pluie, d'eau et de rendement pour le Souss-Massa et le Tensift.",
+  description: "Prévisions de débit, de crue et de réserve des barrages (Spark) pour le Souss-Massa et le Tensift.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

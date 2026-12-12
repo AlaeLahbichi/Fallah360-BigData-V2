@@ -71,7 +71,7 @@ void main() {
   });
 
   group('lecture des réponses de l\'API', () {
-    final modele = {'nom': 'm2_debit', 'version': 3, 'outil': 'h2o', 'execution': null, 'porte_qualite': 'ok'};
+    final modele = {'nom': 'm2_debit', 'version': 3, 'outil': 'spark-mllib', 'execution': null, 'porte_qualite': 'ok'};
     test('débit, avec observation', () {
       final d = ReponseDebit.fromJson({
         'modele': modele,
@@ -90,26 +90,14 @@ void main() {
     });
     test('catalogue des périodes', () {
       final c = Catalogue({
-        'saison': {
-          'stations': {
-            'agadir': {'debut': '1986', 'fin': '2024'},
-          },
-        },
         'debit': {
           'stations': {
             'talaint': {'debut': '1993-09-01', 'fin': '2024-08-30'},
           },
         },
         'barrages': {'barrages': <String, dynamic>{}},
-        'rendement': {
-          'saisons': {'debut': 2010, 'fin': 2021},
-          'produits': ['Orge'],
-        },
       });
-      expect(c.saisons('agadir'), (1986, 2024));
       expect(c.periodeDebit('talaint').$2, '2024-08-30');
-      expect(c.saisonsRendement, (2010, 2021));
-      expect(c.produits, ['Orge']);
     });
   });
 }

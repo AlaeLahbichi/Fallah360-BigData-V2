@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 import { useLangue } from "@/lib/i18n";
-import { BARRAGES, STATIONS, type Barrage, type StationPluie } from "@/lib/lieux";
+import { BARRAGES, STATIONS, STATIONS_DEBIT, type Barrage, type StationDebit, type StationPluie } from "@/lib/lieux";
 
 function icone(html: string) {
   return L.divIcon({ html, className: "", iconSize: [34, 34], iconAnchor: [17, 17], popupAnchor: [0, -14] });
@@ -55,7 +55,7 @@ export default function CarteRegion({ infos }: { infos: Partial<Record<StationPl
                 <p style={{ fontWeight: 700, margin: 0 }}>{langue === "ar" ? l.nomAr : l.nom}</p>
                 <p style={{ margin: "2px 0 6px", opacity: 0.7 }}>{langue === "ar" ? l.detailAr : l.detail}</p>
                 {info && <p style={{ margin: 0 }}>{info.ligne}</p>}
-                <Link href="/saison">→ M1</Link>
+                {STATIONS_DEBIT.includes(s as StationDebit) && <Link href="/eau">→ M2</Link>}
               </Popup>
             </Marker>
           );

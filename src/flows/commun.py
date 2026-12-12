@@ -1,10 +1,10 @@
-"""Phase 8 · Outils communs des flows Prefect : lancer une commande du projet, prévenir Node-RED.
+"""Outils communs des flows Prefect : lancer une commande du projet, prévenir Node-RED.
 
 Événement envoyé à Node-RED (POST NODERED_URL, par défaut http://localhost:1880/evenement) :
     {"type": "...", "niveau": "info" | "attention" | "alerte", "titre": "...", "message": "...",
      "source": "<flow>", "date": "<ISO>", "details": {...}}
-Types : nouvelles_donnees, previsions, alerte_saison, crue, reserve_basse, simulation, derive, reentrainement,
-promotion, promotion_refusee, deploiement, retour_arriere, echec_flow.
+Types : nouvelles_donnees, crue, reserve_basse, flux_arrete, reentrainement, promotion, promotion_refusee,
+echec_flow.
 Node-RED injoignable : l'événement reste dans le journal, le flow continue (une alerte ne doit jamais casser
 la chaîne de prévision).
 """
