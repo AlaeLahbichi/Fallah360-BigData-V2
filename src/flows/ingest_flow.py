@@ -5,9 +5,9 @@
 2. telecharger : data.gov.ma (seulement les ressources qui ont changé : manifeste + sha256) ; avec complet=True
                (chaque dimanche), aussi NASA POWER (stations et barrages du Tensift) ;
 3. versionner : dvc add des dossiers bruts ; on compare les empreintes .dvc avant / après ;
-4. si quelque chose a changé : dvc push (bucket « dvc » de MinIO) et événement « nouvelles_donnees » (Node-RED).
-Étapes 2 et 13 du plan Big Data : les fichiers bruts iront aussi dans la couche bronze du data lake, puis Spark
-reconstruira silver et gold.
+4. si quelque chose a changé : dvc push (bucket « dvc » de MinIO), copie dans la couche bronze du lac
+   (src/ingest/bronze.py), silver reconstruit par Spark (src/spark/silver.py), puis événement « nouvelles_donnees »
+   (Node-RED). Gold est recalculé par gold_flow (06:40).
 
 Lancer une fois : make ingest-flow   (DEPOT_SEUL=1 : sans téléchargement, seulement le dépôt)
 """
@@ -90,8 +90,15 @@ def pousser_dvc() -> None:
         get_run_logger().warning("dvc push impossible (%s) : à refaire plus tard", e)
 
 
+@task(name="bronze puis silver (Spark)")
+def bronze_silver() -> None:
+    lancer([PY, "-m", "src.ingest.bronze"], lignes=5)
+    lancer([PY, "-m", "src.spark.silver"], lignes=5)
+
+
 @flow(name="ingest_flow", log_prints=True, on_failure=[sur_echec])
-def ingest_flow(telecharger_sources: bool = True, complet: bool = False, pousser: bool = True) -> dict:
+def ingest_flow(telecharger_sources: bool = True, complet: bool = False, pousser: bool = True,
+                lac: bool = True) -> dict:
     importes = importer_depot()
     if telecharger_sources:
         telecharger(complet)
@@ -103,6 +110,8 @@ def ingest_flow(telecharger_sources: bool = True, complet: bool = False, pousser
         return resume
     if pousser:
         pousser_dvc()
+    if lac:
+        bronze_silver()
     envoyer("nouvelles_donnees", "info", "Nouvelles données",
             f"Données mises à jour : {', '.join(changes)}"
             + (f" ({len(importes)} fichier(s) déposé(s) à la main)" if importes else "") + ".",

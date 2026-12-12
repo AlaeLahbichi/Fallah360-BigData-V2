@@ -47,6 +47,7 @@ class BackendSpark:
         self._catalogue: dict | None = None
         self._metriques: dict[str, dict] = {}
         self._verrou = threading.Lock()
+        self._app = None
 
     # --- démarrage -------------------------------------------------------------------------------------------------
     def demarrer(self, app) -> None:
@@ -61,7 +62,22 @@ class BackendSpark:
         self._metriques = self._lire_metriques()
         app.state.modeles = self.modeles
         app.state.backend = self
+        self._app = app
         log.info("backend Spark prêt en %.1f s (%d modèles)", time.time() - debut, len(self.modeles))
+
+    def actualiser(self) -> None:
+        """Prend le nouveau champion s'il a changé (vérifié au plus toutes les MODELES_VERIF_S secondes)."""
+        avant = {c: m.version for c, m in self.modeles.items()}
+        try:
+            self.modeles = prevision.charger_modeles(self.params)   # même dictionnaire, modifié sur place
+            if self._app is not None:
+                self._app.state.modeles = self.modeles
+        except Exception as e:  # noqa: BLE001
+            log.warning("actualisation des modèles impossible : %s", e)
+            return
+        if {c: m.version for c, m in self.modeles.items()} != avant:
+            self._metriques = self._lire_metriques()
+            log.info("modèles actualisés : %s", {c: m.version for c, m in self.modeles.items()})
 
     def _lire_metriques(self) -> dict[str, dict]:
         from mlflow.tracking import MlflowClient
@@ -77,6 +93,7 @@ class BackendSpark:
     def _exiger(self, *cles: str) -> None:
         if self.spark is None:
             raise service.Indisponible("backend Spark non démarré")
+        self.actualiser()
         manquants = [self.params["mlflow"]["modeles"][c] for c in cles if c not in self.modeles]
         if manquants:
             raise service.Indisponible(f"pas de modèle @champion pour : {', '.join(manquants)} (make entrainer)")

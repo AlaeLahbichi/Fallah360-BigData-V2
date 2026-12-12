@@ -2,23 +2,23 @@
   "tables": {
     "features_m2": {
       "chemin": "s3a://gold/features_m2",
-      "version_delta": 1
+      "version_delta": 3
     },
     "features_m4": {
       "chemin": "s3a://gold/features_m4",
-      "version_delta": 1
+      "version_delta": 4
     },
     "crues_annuelles": {
       "chemin": "s3a://gold/agregats/crues_annuelles",
-      "version_delta": 1
+      "version_delta": 3
     },
     "debits_mensuels": {
       "chemin": "s3a://gold/agregats/debits_mensuels",
-      "version_delta": 1
+      "version_delta": 3
     },
     "barrages_saisons": {
       "chemin": "s3a://gold/agregats/barrages_saisons",
-      "version_delta": 1
+      "version_delta": 3
     }
   },
   "features_m2": [
@@ -71,5 +71,5 @@
     "barrages_saisons": 1140
   },
   "m4_paires_reelles": 525,
-  "duree_s": 44.1
+  "duree_s": 39.0
 }

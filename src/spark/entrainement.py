@@ -18,8 +18,9 @@ validation est retenu. Le rapport donne aussi :
   - une ablation : le même modèle sans les facteurs météo, pour mesurer ce que la pluie apporte ;
   - pour la crue, la règle « débit prévu par la régression ≥ seuil », à comparer au classifieur.
 
-Portes de qualité, fixées avant l'entraînement (le modèle n'est promu @champion que s'il les passe ; sinon la version
-est enregistrée et le champion précédent reste servi) :
+Portes de qualité, fixées avant l'entraînement. Le modèle n'est promu @champion que s'il passe sa porte ET fait
+mieux que le champion en place sur le même test (RMSE du débit, AUC-PR de la crue, MAE réelle de M4) ; sinon la
+version est enregistrée et le champion précédent reste servi :
   m2_debit_spark   RMSE ET MAE du test (en m³/s) < persistance. (Une première porte en échelle log a été
                    abandonnée : sur les jours à sec, la persistance y est exacte et masque les crues.)
   m2_crue_spark    rappel du test ≥ persistance ET AUC-PR ≥ 2 × taux de crue du test (mieux que le hasard) ;
@@ -245,6 +246,24 @@ def enregistrer(modele: PipelineModel, nom: str, promu: bool, alias: str, tags: 
     return version
 
 
+def face_au_champion(nom: str, alias: str, metrique: str, valeur: float, plus_petit_meilleur: bool) -> dict:
+    """Compare le nouveau modèle au champion en place, sur la même métrique du même jeu de test.
+    Rend {"champion": version | None, "valeur_champion": float | None, "meilleur": bool}. Pas de champion (ou
+    champion sans cette métrique) : le nouveau modèle est considéré meilleur. À égalité, le champion reste."""
+    from mlflow.exceptions import MlflowException
+    client = MlflowClient()
+    try:
+        v = client.get_model_version_by_alias(nom, alias)
+    except MlflowException:
+        return {"champion": None, "valeur_champion": None, "meilleur": True}
+    ancienne = client.get_run(v.run_id).data.metrics.get(metrique)
+    if ancienne is None:
+        return {"champion": str(v.version), "valeur_champion": None, "meilleur": True}
+    meilleur = valeur < ancienne if plus_petit_meilleur else valeur > ancienne
+    return {"champion": str(v.version), "valeur_champion": round(ancienne, 4), "meilleur": meilleur,
+            "metrique": metrique}
+
+
 def journaliser(params_run: dict, metriques: dict, artefacts: dict) -> None:
     mlflow.log_params({k: (json.dumps(v) if isinstance(v, (list, dict)) else v) for k, v in params_run.items()})
     plat = {}
@@ -346,7 +365,9 @@ def entrainer_m2(spark: SparkSession, params: dict) -> dict:
                                                         - np.mean(np.abs(d.debit_j1 - d.debit_j))),
                            boot["tirages"], conf["graine"])}
     retenus, scores = meilleurs_params(cv, est)
-    promu = t["rmse"] < tp["rmse"] and t["mae"] < tp["mae"]
+    porte = t["rmse"] < tp["rmse"] and t["mae"] < tp["mae"]
+    face = face_au_champion(conf_ml["modeles"]["debit"], conf_ml["alias"], "test_rmse", t["rmse"], True)
+    promu = porte and face["meilleur"]
     tags_fourchette = {f"residu_{reg}_{q}": round(v, 5) for reg, (q10, q90) in fourchette.items()
                        for q, v in (("q10", q10), ("q90", q90))}
     nom_algo = NOMS_ALGOS[algo]["regression"]
@@ -361,8 +382,9 @@ def entrainer_m2(spark: SparkSession, params: dict) -> dict:
                      "comparaison_algorithmes": comparaison, "bootstrap": ic})
         version = enregistrer(modele, conf_ml["modeles"]["debit"], promu, conf_ml["alias"],
                               {**tags_fourchette, "algorithme": nom_algo,
-                               "porte_qualite": "passee" if promu else "refusee"})
-    resultats["m2_debit"] = {"version": version, "promu": promu, "algorithme": nom_algo, "duree_cv_s": duree,
+                               "porte_qualite": "passee" if porte else "refusee"})
+    resultats["m2_debit"] = {"version": version, "promu": promu, "porte_qualite": porte, "face_au_champion": face,
+                             "algorithme": nom_algo, "duree_cv_s": duree,
                              "params": retenus, "metriques": metriques, "bootstrap_ecart_persistance": ic,
                              "comparaison_algorithmes": comparaison, "fourchette_residu_log": fourchette,
                              "importances": dict(list(importances(modele, colonnes).items())[:10]),
@@ -419,8 +441,11 @@ def entrainer_m2(spark: SparkSession, params: dict) -> dict:
                           boot["tirages"], conf["graine"]),
           "crues_test": int(y.sum())}
     retenus, scores = meilleurs_params(cv, est)
-    promu = (metriques["test"]["rappel"] >= metriques["test_persistance"]["rappel"]
+    porte = (metriques["test"]["rappel"] >= metriques["test_persistance"]["rappel"]
              and metriques["test"]["auc_pr"] >= 2 * taux)
+    face = face_au_champion(conf_ml["modeles"]["crue"], conf_ml["alias"], "test_auc_pr",
+                            metriques["test"]["auc_pr"], False)
+    promu = porte and face["meilleur"]
     nom_algo = NOMS_ALGOS[algo]["classification"]
     with mlflow.start_run(run_name="m2_crue", tags={"etape": "7", "modele": "M2", "cible": "crue_j1"}):
         journaliser({**source, **retenus, "algorithme": nom_algo, "cible": "crue_j1",
@@ -434,8 +459,9 @@ def entrainer_m2(spark: SparkSession, params: dict) -> dict:
                      "comparaison_algorithmes": comparaison, "bootstrap": ic})
         version = enregistrer(modele, conf_ml["modeles"]["crue"], promu, conf_ml["alias"],
                               {"seuil_decision": seuil, "algorithme": nom_algo,
-                               "porte_qualite": "passee" if promu else "refusee"})
-    resultats["m2_crue"] = {"version": version, "promu": promu, "algorithme": nom_algo, "duree_cv_s": duree,
+                               "porte_qualite": "passee" if porte else "refusee"})
+    resultats["m2_crue"] = {"version": version, "promu": promu, "porte_qualite": porte, "face_au_champion": face,
+                            "algorithme": nom_algo, "duree_cv_s": duree,
                             "params": retenus, "metriques": metriques, "seuil_decision": seuil,
                             "critere_seuil": f"F{beta}", "bootstrap_ecart_persistance": ic,
                             "comparaison_algorithmes": comparaison,
@@ -523,7 +549,9 @@ def entrainer_m4(spark: SparkSession, params: dict) -> dict:
                                                         - np.mean(np.abs(d.reserve_j7 - d.reserve_j))),
                            m4["bootstrap"]["tirages"], conf["graine"])}
     retenus, scores = meilleurs_params(cv, est)
-    promu = r["mae"] < rp["mae"]
+    porte = r["mae"] < rp["mae"]
+    face = face_au_champion(conf_ml["modeles"]["barrages"], conf_ml["alias"], "reel_mae", r["mae"], True)
+    promu = porte and face["meilleur"]
     nom_algo = NOMS_ALGOS[algo]["regression"]
     amort = {"amortissement": a, "mae_calage_par_amortissement": {str(k): round(v, 4) for k, v in mae_a.items()}}
     with mlflow.start_run(run_name="m4_barrages", tags={"etape": "7", "modele": "M4", "cible": "reserve_j7"}):
@@ -538,8 +566,9 @@ def entrainer_m4(spark: SparkSession, params: dict) -> dict:
                      "comparaison_algorithmes": comparaison, "bootstrap": ic, "amortissement": amort})
         version = enregistrer(modele, conf_ml["modeles"]["barrages"], promu, conf_ml["alias"],
                               {"residu_rel_q10": q10, "residu_rel_q90": q90, "amortissement": a,
-                               "algorithme": nom_algo, "porte_qualite": "passee" if promu else "refusee"})
-    return {"m4_barrages": {"version": version, "promu": promu, "algorithme": nom_algo, "duree_cv_s": duree,
+                               "algorithme": nom_algo, "porte_qualite": "passee" if porte else "refusee"})
+    return {"m4_barrages": {"version": version, "promu": promu, "porte_qualite": porte, "face_au_champion": face,
+                            "algorithme": nom_algo, "duree_cv_s": duree,
                             "params": retenus, "metriques": metriques, "par_barrage": par_barrage,
                             "bootstrap_ecart_persistance": ic, "comparaison_algorithmes": comparaison, **amort,
                             "importances": dict(list(importances(modele, colonnes).items())[:10]),

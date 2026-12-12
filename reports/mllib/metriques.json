@@ -1,9 +1,16 @@
 {
   "m2_debit": {
-    "version": "5",
-    "promu": true,
+    "version": "6",
+    "promu": false,
+    "porte_qualite": true,
+    "face_au_champion": {
+      "champion": "5",
+      "valeur_champion": 9.7183,
+      "meilleur": false,
+      "metrique": "test_rmse"
+    },
     "algorithme": "RandomForestRegressor",
-    "duree_cv_s": 115.8,
+    "duree_cv_s": 111.4,
     "params": {
       "maxDepth": 12,
       "numTrees": 120,
@@ -89,13 +96,13 @@
     "comparaison_algorithmes": {
       "gbt": {
         "algorithme": "GBTRegressor",
-        "duree_cv_s": 82.8,
+        "duree_cv_s": 78.3,
         "score_cv": 0.34848,
         "score_validation": 44.4486
       },
       "rf": {
         "algorithme": "RandomForestRegressor",
-        "duree_cv_s": 32.4,
+        "duree_cv_s": 32.3,
         "score_cv": 0.32917,
         "score_validation": 8.6944
       },
@@ -130,10 +137,17 @@
     }
   },
   "m2_crue": {
-    "version": "5",
-    "promu": true,
+    "version": "6",
+    "promu": false,
+    "porte_qualite": true,
+    "face_au_champion": {
+      "champion": "5",
+      "valeur_champion": 0.6129,
+      "meilleur": false,
+      "metrique": "test_auc_pr"
+    },
     "algorithme": "RandomForestClassifier",
-    "duree_cv_s": 80.1,
+    "duree_cv_s": 94.8,
     "params": {
       "maxDepth": 12,
       "numTrees": 120,
@@ -226,13 +240,13 @@
     "comparaison_algorithmes": {
       "rf": {
         "algorithme": "RandomForestClassifier",
-        "duree_cv_s": 23.0,
+        "duree_cv_s": 21.1,
         "score_cv": 0.76049,
         "score_validation": 0.61924
       },
       "gbt": {
         "algorithme": "GBTClassifier",
-        "duree_cv_s": 56.6,
+        "duree_cv_s": 73.4,
         "score_cv": 0.69415,
         "score_validation": 0.49124
       },
@@ -402,5 +416,5 @@
       "evaluation_reelle": 395
     }
   },
-  "duree_totale_s": 240.5
+  "duree_totale_s": 252.9
 }

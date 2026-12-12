@@ -1,0 +1,120 @@
+{
+  "retenir_heures": 168,
+  "vacuum": true,
+  "duree_s": 145.5,
+  "tables": [
+    {
+      "table": "bronze/kafka",
+      "statut": "ok",
+      "fichiers_avant": 10,
+      "fichiers_apres": 2,
+      "duree_s": 34.6
+    },
+    {
+      "table": "silver/lieux",
+      "statut": "ok",
+      "fichiers_avant": 5,
+      "fichiers_apres": 1,
+      "duree_s": 9.9
+    },
+    {
+      "table": "silver/meteo",
+      "statut": "ok",
+      "fichiers_avant": 9,
+      "fichiers_apres": 9,
+      "duree_s": 5.6
+    },
+    {
+      "table": "silver/debits",
+      "statut": "ok",
+      "fichiers_avant": 18,
+      "fichiers_apres": 2,
+      "duree_s": 7.6
+    },
+    {
+      "table": "silver/barrages",
+      "statut": "ok",
+      "fichiers_avant": 45,
+      "fichiers_apres": 5,
+      "duree_s": 7.7
+    },
+    {
+      "table": "silver/debits_flux",
+      "statut": "ok",
+      "fichiers_avant": 2,
+      "fichiers_apres": 2,
+      "duree_s": 6.1
+    },
+    {
+      "table": "silver/barrages_flux",
+      "statut": "ok",
+      "fichiers_avant": 5,
+      "fichiers_apres": 5,
+      "duree_s": 7.0
+    },
+    {
+      "table": "silver/agregats_debits_7j",
+      "statut": "ok",
+      "fichiers_avant": 2,
+      "fichiers_apres": 2,
+      "duree_s": 7.1
+    },
+    {
+      "table": "silver/agregats_barrages_7j",
+      "statut": "ok",
+      "fichiers_avant": 5,
+      "fichiers_apres": 5,
+      "duree_s": 7.0
+    },
+    {
+      "table": "gold/features_m2",
+      "statut": "ok",
+      "fichiers_avant": 2,
+      "fichiers_apres": 2,
+      "duree_s": 10.9
+    },
+    {
+      "table": "gold/features_m4",
+      "statut": "ok",
+      "fichiers_avant": 40,
+      "fichiers_apres": 5,
+      "duree_s": 8.2
+    },
+    {
+      "table": "gold/agregats/crues_annuelles",
+      "statut": "ok",
+      "fichiers_avant": 1,
+      "fichiers_apres": 1,
+      "duree_s": 6.0
+    },
+    {
+      "table": "gold/agregats/debits_mensuels",
+      "statut": "ok",
+      "fichiers_avant": 1,
+      "fichiers_apres": 1,
+      "duree_s": 6.7
+    },
+    {
+      "table": "gold/agregats/barrages_saisons",
+      "statut": "ok",
+      "fichiers_avant": 1,
+      "fichiers_apres": 1,
+      "duree_s": 5.7
+    },
+    {
+      "table": "gold/predictions",
+      "statut": "ok",
+      "fichiers_avant": 2,
+      "fichiers_apres": 2,
+      "duree_s": 5.8
+    },
+    {
+      "table": "gold/alertes",
+      "statut": "ok",
+      "fichiers_avant": 1,
+      "fichiers_apres": 1,
+      "duree_s": 7.0
+    }
+  ],
+  "conflits": []
+}

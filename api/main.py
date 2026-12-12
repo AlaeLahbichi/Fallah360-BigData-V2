@@ -156,6 +156,8 @@ def creer_app(chargeur: Callable[[FastAPI], None] = charger_tout,
 
     @app.get("/modeles", response_model=list[s.ModeleCharge], tags=["service"], dependencies=[tous])
     def modeles() -> list:
+        if app.state.backend:
+            app.state.backend.actualiser()               # nouveau champion pris sans redémarrage
         metriques = app.state.backend.metriques() if app.state.backend else {}
         return [{"nom": m.nom, "version": m.version, "charge_le": m.charge_le,
                  "execution": getattr(m, "run_id", None),

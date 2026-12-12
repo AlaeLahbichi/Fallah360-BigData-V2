@@ -18,6 +18,7 @@ from __future__ import annotations
 import logging
 import os
 import threading
+import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -55,6 +56,25 @@ class Modele:
 
 _CACHE: dict[str, Modele] = {}
 _VERROU = threading.Lock()
+# Un nouveau champion (réentraînement, promotion) est pris sans redémarrage : toutes les MODELES_VERIF_S secondes,
+# on compare les versions de l'alias @champion à celles chargées. _CACHE est modifié sur place : l'API et le
+# streaming, qui gardent une référence à ce dictionnaire, voient aussitôt les nouveaux modèles.
+VERIF_S = float(os.getenv("MODELES_VERIF_S", "300"))
+_VERIFIE_LE = [0.0]
+
+
+def versions_champion(params: dict = PARAMS) -> dict[str, str | None]:
+    """{"debit", "crue", "barrages"} → version portant l'alias @champion (None si aucune)."""
+    from mlflow.exceptions import MlflowException
+    from mlflow.tracking import MlflowClient
+
+    client, alias, sortie = MlflowClient(), params["mlflow"]["alias"], {}
+    for cle, nom in params["mlflow"]["modeles"].items():
+        try:
+            sortie[cle] = str(client.get_model_version_by_alias(nom, alias).version)
+        except MlflowException:
+            sortie[cle] = None
+    return sortie
 # Les requêtes débits et barrages tournent dans le même processus : leurs MERGE dans gold sont faits l'un après
 # l'autre (deux MERGE simultanés sur une même table Delta se gêneraient : ConcurrentAppendException).
 _VERROU_GOLD = threading.Lock()
@@ -67,13 +87,23 @@ def charger_modeles(params: dict = PARAMS, recharger: bool = False) -> dict[str,
     from mlflow.tracking import MlflowClient
 
     with _VERROU:
-        if _CACHE and not recharger:
-            return _CACHE
         os.environ.setdefault("MLFLOW_TRACKING_URI", "http://localhost:5000")
+        if _CACHE and not recharger:
+            if time.time() - _VERIFIE_LE[0] < VERIF_S:
+                return _CACHE
+            _VERIFIE_LE[0] = time.time()
+            try:
+                actuelles = versions_champion(params)
+            except Exception as e:  # noqa: BLE001 — MLflow injoignable : on garde les modèles chargés
+                log.warning("vérification des champions impossible : %s", e)
+                return _CACHE
+            if actuelles == {cle: (m.version if (m := _CACHE.get(cle)) else None) for cle in actuelles}:
+                return _CACHE
+            log.info("nouveau champion %s : rechargement des modèles", actuelles)
         client, alias = MlflowClient(), params["mlflow"]["alias"]
         tmp = Path(os.getenv("FELLAH_TMP", "/tmp")) / "fellah360-mlflow"
         tmp.mkdir(parents=True, exist_ok=True)
-        _CACHE.clear()
+        nouveaux: dict[str, Modele] = {}
         for cle, nom in params["mlflow"]["modeles"].items():
             try:
                 v = client.get_model_version_by_alias(nom, alias)
@@ -81,8 +111,11 @@ def charger_modeles(params: dict = PARAMS, recharger: bool = False) -> dict[str,
                 log.warning("pas de modèle %s@%s : %s", nom, alias, e)
                 continue
             pipeline = mlflow.spark.load_model(f"models:/{nom}@{alias}", dfs_tmpdir=str(tmp))
-            _CACHE[cle] = Modele(nom, str(v.version), pipeline, dict(v.tags), v.run_id)
+            nouveaux[cle] = Modele(nom, str(v.version), pipeline, dict(v.tags), v.run_id)
             log.info("modèle chargé : %s v%s", nom, v.version)
+        _CACHE.clear()                                   # remplacement en une fois, sur place
+        _CACHE.update(nouveaux)
+        _VERIFIE_LE[0] = time.time()
         return _CACHE
 
 
