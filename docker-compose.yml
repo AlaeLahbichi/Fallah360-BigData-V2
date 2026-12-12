@@ -103,7 +103,7 @@ services:
   # API (backend Spark) : http://localhost:8000/docs
   api:
     build: .
-    image: fellah360-api:0.2
+    image: fellah360-api:0.3
     depends_on:
       mlflow: {condition: service_started}
       kafka-init: {condition: service_completed_successfully}

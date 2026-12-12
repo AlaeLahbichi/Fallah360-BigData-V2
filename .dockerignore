@@ -3,6 +3,7 @@
 # variables d'environnement (docker compose), les données par le data lake (MinIO).
 *
 !requirements-api.txt
+!params.yaml
 !src/
 !api/
 !docker/mlflow.Dockerfile

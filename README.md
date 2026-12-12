@@ -50,10 +50,15 @@ Prefect orchestre : collecte, producteur Kafka, jobs Spark SQL, réentraînement
 | 6 | Spark SQL vers gold (Delta) : `features_m2`, `features_m4` (fonctions de fenêtre), agrégats décisionnels | ✅ `make gold` |
 | 7 | Spark MLlib (GBT, Random Forest) + MLflow : M2 débit et crue, M4 barrages, validation croisée, registre `@champion` | ✅ `make entrainer` |
 | 8 | Prévision en direct : chaque jour reçu par le flux → M2 / M4 `@champion` → `gold/predictions`, règles de risque → `gold/alertes` + topic Kafka `alertes` | ✅ `make streaming` |
-| 9 à 17 | API Spark, web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
+| 9 | Backend Spark : FastAPI + SparkSession qui lit gold (Spark SQL) et sert les modèles `@champion` (JWT conservé, assistant LLM branché sur M2 / M4) | ✅ `make api` · `make docker-api` |
+| 10 à 17 | Web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
 
-Tant que l'étape 9 n'est pas faite, l'API définit déjà le contrat des prévisions (`/predict/debit`,
-`/predict/barrages`, `/alertes`, `/stations`), mais ces points d'accès répondent 503.
+L'API (http://localhost:8000/docs) démarre une SparkSession et charge les trois modèles `@champion` une seule
+fois (≈ 20 s en local, ≈ 1 min 30 dans Docker au premier lancement : téléchargement des connecteurs). Points
+d'accès : `/predict/debit` et `/predict/barrages` (facteurs gold + modèle MLlib, à la demande, pour tout jour de la
+période), `/alertes`, `/flux`, `/previsions` (gold/predictions écrit par le flux), `/agregats/{table}` (gold),
+`/modeles` (version, porte de qualité, métriques MLflow), `/stations`, `/assistant`. Image Docker : Java 21 +
+PySpark (`Dockerfile`).
 
 ## Couche silver (Delta Lake)
 

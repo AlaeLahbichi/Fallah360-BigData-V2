@@ -325,9 +325,11 @@ def fiche(outil: str, r: Any, langue: Langue) -> Fiche:
                      lignes=lignes, lien="/eau")
 
     if outil == "alertes":
-        types = {"crue": T("Crue", "فيضان"), "reserve_basse": T("Réserve basse", "مخزون منخفض")}
+        types = {"crue": T("Crue", "فيضان"), "reserve_basse": T("Réserve basse", "مخزون منخفض"),
+                 "baisse_rapide": T("Baisse rapide", "انخفاض سريع")}
+        tons = {"critique": "alerte", "vigilance": "attention"}
         lignes = [Ligne(libelle=types.get(a["type"], a["type"]), valeur=a["message"], detail=a.get("date"),
-                        ton=a["niveau"]) for a in r if a["niveau"] != "info"]
+                        ton=tons.get(a["niveau"], "info")) for a in r if a["niveau"] != "information"]
         if not lignes:
             lignes = [Ligne(libelle=T("État", "الحالة"), valeur=T("Aucune alerte active", "لا توجد تنبيهات"),
                             ton="ok")]

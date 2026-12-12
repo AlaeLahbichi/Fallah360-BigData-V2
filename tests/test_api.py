@@ -37,7 +37,7 @@ def barrage_j7(d):
 
 
 def alertes(_):
-    return [{"type": "crue", "niveau": "alerte", "modele": "m2_debit", "date": "2026-12-12",
+    return [{"type": "crue", "niveau": "critique", "modele": "M2", "date": "2026-12-12",
              "message": "ait_melloul : crue prévue demain (probabilité 80 %)"}]
 
 
@@ -45,8 +45,9 @@ OUTILS = {"crue": crue, "barrage_j7": barrage_j7, "alertes": alertes}
 
 
 def modeles() -> dict:
-    return {"debit": SimpleNamespace(nom="m2_debit", version="1"),
-            "barrages": SimpleNamespace(nom="m4_barrages", version="1")}
+    return {"debit": SimpleNamespace(nom="m2_debit_spark", version="1"),
+            "crue": SimpleNamespace(nom="m2_crue_spark", version="1"),
+            "barrages": SimpleNamespace(nom="m4_barrages_spark", version="1")}
 
 
 def _client(monkeypatch, **kwargs):
@@ -82,13 +83,14 @@ def entete(client, role: str = "agriculteur") -> dict:
 def test_sante_publique(client):
     r = client.get("/health")
     assert r.status_code == 200 and r.json()["statut"] == "ok"
-    assert r.json()["modeles"] == {"debit": "m2_debit v1", "barrages": "m4_barrages v1"}
+    assert r.json()["modeles"] == {"debit": "m2_debit_spark v1", "crue": "m2_crue_spark v1",
+                                   "barrages": "m4_barrages_spark v1"}
     assert float(r.headers["X-Temps-Ms"]) >= 0                     # latence mesurée sur chaque réponse
 
 
 def test_sante_degradee_sans_modeles(client_vide):
     r = client_vide.get("/health").json()
-    assert r["statut"] == "degrade" and r["modeles"] == {"debit": None, "barrages": None}
+    assert r["statut"] == "degrade" and r["modeles"] == {"debit": None, "crue": None, "barrages": None}
 
 
 # --- sécurité : 401 et 403 -------------------------------------------------------------------------------------

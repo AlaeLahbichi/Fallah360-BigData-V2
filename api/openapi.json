@@ -3,7 +3,7 @@
   "info": {
     "title": "Fellah360 · HydroTwin — API (backend Spark)",
     "description": "Prévisions M2 (débit, crue) et M4 (barrages) calculées par Spark. Obtenir un jeton avec POST /token, puis « Authorize » (Bearer).",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "paths": {
     "/health": {
@@ -221,21 +221,91 @@
     "/alertes": {
       "get": {
         "tags": [
-          "prévisions"
+          "flux"
         ],
         "summary": "Alertes",
         "operationId": "alertes_alertes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limite"
+            }
+          },
+          {
+            "name": "niveau",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "vigilance",
+                    "critique"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Niveau"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
+                  "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/Alerte"
                   },
-                  "type": "array",
                   "title": "Response Alertes Alertes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/flux": {
+      "get": {
+        "tags": [
+          "flux"
+        ],
+        "summary": "Flux",
+        "operationId": "flux_flux_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EtatFlux"
                 }
               }
             }
@@ -246,6 +316,158 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/previsions": {
+      "get": {
+        "tags": [
+          "flux"
+        ],
+        "summary": "Previsions",
+        "operationId": "previsions_previsions_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "modele",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "M2",
+                "M4"
+              ],
+              "type": "string",
+              "title": "Modele"
+            }
+          },
+          {
+            "name": "lieu",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40,
+              "title": "Lieu"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 1,
+              "default": 120,
+              "title": "Limite"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Prevision"
+                  },
+                  "title": "Response Previsions Previsions Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/agregats/{table}": {
+      "get": {
+        "tags": [
+          "gold"
+        ],
+        "summary": "Agregats",
+        "operationId": "agregats_agregats__table__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "table",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "crues_annuelles",
+                "debits_mensuels",
+                "barrages_saisons"
+              ],
+              "type": "string",
+              "title": "Table"
+            }
+          },
+          {
+            "name": "lieu",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Lieu"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  },
+                  "title": "Response Agregats Agregats  Table  Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/modeles": {
@@ -407,20 +629,32 @@
       },
       "Alerte": {
         "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
           "type": {
             "type": "string",
             "enum": [
               "crue",
-              "reserve_basse"
+              "reserve_basse",
+              "baisse_rapide"
             ],
             "title": "Type"
           },
           "niveau": {
             "type": "string",
             "enum": [
-              "info",
-              "attention",
-              "alerte"
+              "information",
+              "vigilance",
+              "critique"
             ],
             "title": "Niveau"
           },
@@ -441,7 +675,107 @@
                 "type": "null"
               }
             ],
-            "title": "Date"
+            "title": "Date",
+            "description": "Jour concerné (date prévue)."
+          },
+          "lieu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lieu"
+          },
+          "nom_lieu": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nom Lieu"
+          },
+          "date_prevue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Prevue"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "valeur_prevue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valeur Prevue"
+          },
+          "probabilite_crue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probabilite Crue"
+          },
+          "taux_prevu_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taux Prevu Pct"
+          },
+          "version_modele": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Modele"
+          },
+          "cree_le": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cree Le"
           }
         },
         "type": "object",
@@ -674,6 +1008,74 @@
           "questions"
         ],
         "title": "EtatAssistant"
+      },
+      "EtatFlux": {
+        "properties": {
+          "actif": {
+            "type": "boolean",
+            "title": "Actif"
+          },
+          "previsions": {
+            "type": "integer",
+            "title": "Previsions"
+          },
+          "mis_a_jour_le": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mis A Jour Le"
+          },
+          "debut": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Debut"
+          },
+          "fin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fin"
+          },
+          "dernieres": {
+            "items": {
+              "$ref": "#/components/schemas/Prevision"
+            },
+            "type": "array",
+            "title": "Dernieres",
+            "default": []
+          },
+          "agregats_7j": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Agregats 7J",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "actif",
+          "previsions"
+        ],
+        "title": "EtatFlux"
       },
       "Fiche": {
         "properties": {
@@ -996,6 +1398,22 @@
           "charge_le": {
             "type": "string",
             "title": "Charge Le"
+          },
+          "metriques": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Metriques",
+            "description": "Métriques MLflow de l'exécution."
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Params",
+            "description": "Paramètres MLflow de l'exécution."
           }
         },
         "type": "object",
@@ -1052,6 +1470,159 @@
           "libelle"
         ],
         "title": "Option"
+      },
+      "Prevision": {
+        "properties": {
+          "modele": {
+            "type": "string",
+            "enum": [
+              "M2",
+              "M4"
+            ],
+            "title": "Modele"
+          },
+          "lieu": {
+            "type": "string",
+            "title": "Lieu"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "date_prevue": {
+            "type": "string",
+            "title": "Date Prevue"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "valeur_j": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valeur J"
+          },
+          "valeur_prevue": {
+            "type": "number",
+            "title": "Valeur Prevue"
+          },
+          "bas": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bas"
+          },
+          "haut": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Haut"
+          },
+          "probabilite_crue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probabilite Crue"
+          },
+          "crue_prevue": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crue Prevue"
+          },
+          "taux_prevu_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taux Prevu Pct"
+          },
+          "capacite_mm3": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacite Mm3"
+          },
+          "version_modele": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version Modele"
+          },
+          "predit_le": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predit Le"
+          },
+          "observe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observe",
+            "description": "Valeur observée à la date prévue (si connue)."
+          }
+        },
+        "type": "object",
+        "required": [
+          "modele",
+          "lieu",
+          "date",
+          "date_prevue",
+          "source",
+          "valeur_prevue"
+        ],
+        "title": "Prevision"
       },
       "QuantilesDebit": {
         "properties": {
@@ -1227,6 +1798,18 @@
               }
             ],
             "title": "Reserve J7 Observee Mm3"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "description": "Réserve du jour J : reel (data.gov.ma) ou simule."
           }
         },
         "type": "object",
@@ -1283,6 +1866,28 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/ObserveDebit"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "description": "Débit du jour J : reel (data.gov.ma) ou simule."
+          },
+          "modele_crue": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InfoModele"
               },
               {
                 "type": "null"

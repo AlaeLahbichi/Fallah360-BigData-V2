@@ -1,5 +1,5 @@
 # Image de l'API (Dockerfile), aux MÊMES versions que l'environnement de développement (contrainte requirements.txt).
-# Étape 9 : PySpark, Delta Lake et mlflow-skinny (modèles MLlib du registre) quand l'API devient le backend Spark.
+# Backend Spark (étape 9) : PySpark, Delta Lake, mlflow (saveur mlflow.spark des modèles MLlib du registre MLflow).
 -c requirements.txt
 fastapi
 uvicorn[standard]
@@ -8,3 +8,6 @@ pyjwt
 httpx
 numpy
 pyyaml
+pyspark
+delta-spark
+mlflow

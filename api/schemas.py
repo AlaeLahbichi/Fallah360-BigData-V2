@@ -2,7 +2,7 @@
 
 Une demande mal formée (station inconnue, date invalide, champ en trop ou manquant) est refusée AVANT d'atteindre
 Spark : 422 avec le champ en cause. Les listes de valeurs suivent params.yaml (vérifié par tests/test_api.py).
-Les réponses M2 et M4 fixent le contrat des clients web et mobile ; Spark les remplit à l'étape 9.
+Les réponses M2 et M4 fixent le contrat des clients web et mobile ; Spark les remplit (api/backend.py).
 """
 from __future__ import annotations
 
@@ -57,6 +57,8 @@ class InfoModele(BaseModel):
 class ModeleCharge(InfoModele):
     service: str = Field("spark", description="Moteur qui sert le modèle.")
     charge_le: str
+    metriques: dict[str, float] = Field(default_factory=dict, description="Métriques MLflow de l'exécution.")
+    params: dict[str, str] = Field(default_factory=dict, description="Paramètres MLflow de l'exécution.")
 
 
 # --- M2 · débit de J+1 et crue ---------------------------------------------------------------------------------
@@ -80,6 +82,8 @@ class ReponseDebit(BaseModel):
     probabilite_crue: float
     debit_m3s: QuantilesDebit = Field(description="Débit de J+1 : médiane et fourchette 10 %–90 %.")
     observe: ObserveDebit | None = None
+    source: str | None = Field(None, description="Débit du jour J : reel (data.gov.ma) ou simule.")
+    modele_crue: InfoModele | None = None
 
 
 # --- M4 · réserve des barrages à J+7 ---------------------------------------------------------------------------
@@ -100,11 +104,52 @@ class ReponseBarrage(BaseModel):
     fourchette_mm3: Fourchette
     taux_remplissage_j7_pct: float
     reserve_j7_observee_mm3: float | None = None
+    source: str | None = Field(None, description="Réserve du jour J : reel (data.gov.ma) ou simule.")
 
 
+# --- alertes et flux (gold, écrits par Spark Structured Streaming) ----------------------------------------------
 class Alerte(BaseModel):
-    type: Literal["crue", "reserve_basse"]
-    niveau: Literal["info", "attention", "alerte"]
+    id: str | None = None
+    type: Literal["crue", "reserve_basse", "baisse_rapide"]
+    niveau: Literal["information", "vigilance", "critique"]
     modele: str
     message: str
-    date: str | None = None
+    date: str | None = Field(None, description="Jour concerné (date prévue).")
+    lieu: str | None = None
+    nom_lieu: str | None = None
+    date_prevue: str | None = None
+    source: str | None = None
+    valeur_prevue: float | None = None
+    probabilite_crue: float | None = None
+    taux_prevu_pct: float | None = None
+    version_modele: str | None = None
+    cree_le: str | None = None
+
+
+class Prevision(BaseModel):
+    modele: Literal["M2", "M4"]
+    lieu: str
+    date: str
+    date_prevue: str
+    source: str
+    valeur_j: float | None = None
+    valeur_prevue: float
+    bas: float | None = None
+    haut: float | None = None
+    probabilite_crue: float | None = None
+    crue_prevue: bool | None = None
+    taux_prevu_pct: float | None = None
+    capacite_mm3: float | None = None
+    version_modele: str | None = None
+    predit_le: str | None = None
+    observe: float | None = Field(None, description="Valeur observée à la date prévue (si connue).")
+
+
+class EtatFlux(BaseModel):
+    actif: bool
+    previsions: int
+    mis_a_jour_le: str | None = None
+    debut: str | None = None
+    fin: str | None = None
+    dernieres: list[Prevision] = []
+    agregats_7j: list[dict] = []

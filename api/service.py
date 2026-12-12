@@ -1,12 +1,16 @@
 """Couche de service de l'API (backend Spark).
 
-Étape 9 : les points d'accès liront les tables gold (Delta Lake, MinIO) avec Spark SQL et serviront les prévisions
-des modèles MLlib M2 et M4 (registre MLflow, alias @champion). Ce module garde pour l'instant ce qui est commun :
-les noms des modèles et les erreurs que l'API transforme en réponses claires.
+Le backend Spark (api/backend.py) lit les tables gold (Delta Lake, MinIO) avec Spark SQL et sert les prévisions des
+modèles MLlib M2 et M4 (registre MLflow, alias @champion). Ce module garde ce qui est commun : les noms des modèles
+(params.yaml) et les erreurs que l'API transforme en réponses claires.
 """
 from __future__ import annotations
 
-NOMS = {"debit": "m2_debit", "barrages": "m4_barrages"}
+from pathlib import Path
+
+import yaml
+
+NOMS = yaml.safe_load((Path(__file__).resolve().parents[1] / "params.yaml").read_text(encoding="utf-8"))["mlflow"]["modeles"]
 
 
 class Introuvable(Exception):
