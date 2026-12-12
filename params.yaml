@@ -167,36 +167,58 @@ m2:
     utilises:
       - station_idx
       - mois_saison
+      - saison_sin                     # jour de l'année en sinus / cosinus
+      - saison_cos
       - debit_j
       - debit_j_1
       - debit_j_2
       - montee_j
+      - montee_3j
       - debit_max_7j
+      - debit_moy_7j
       - debit_moy_30j
+      - debit_max_30j
+      - jours_crue_30j                 # mémoire des crues récentes (sols saturés, oued déjà en eau)
+      - ratio_debit_30j                # débit du jour / débit moyen sur 30 jours
       - pluie_ybt_j
       - pluie_ybt_3j
       - pluie_ybt_7j
+      - pluie_ybt_30j
       - pluie_agadir_j
       - pluie_agadir_3j
       - pluie_agadir_7j
       - pluie_station_j
       - pluie_station_3j
       - pluie_station_7j
+      - pluie_station_14j
       - pluie_station_30j
+      - pluie_station_90j
+      - pluie_station_max_7j           # intensité : la plus forte pluie journalière des 7 derniers jours
       - cumul_pluie_saison
       - bilan_30j
       - t2m_j
     categoriels: [station]
+    # ablation : mêmes modèles sans ces facteurs, pour mesurer ce qu'apporte la météo
+    meteo: [pluie_ybt_j, pluie_ybt_3j, pluie_ybt_7j, pluie_ybt_30j, pluie_agadir_j, pluie_agadir_3j,
+            pluie_agadir_7j, pluie_station_j, pluie_station_3j, pluie_station_7j, pluie_station_14j,
+            pluie_station_30j, pluie_station_90j, pluie_station_max_7j, cumul_pluie_saison, bilan_30j, t2m_j]
   entrainement:
     graine: 42
     plis_cv: 4                         # validation croisée : une saison entière toujours dans le même pli
     parallelisme: 4                    # modèles de la grille entraînés en même temps (12 cœurs)
-    regression:                        # GBT sur log(1 + débit) : les crues ne dominent pas l'erreur
-      max_iter: 60
-      grille: {maxDepth: [4, 6], stepSize: [0.05, 0.1]}
-    classification:                    # Random Forest, poids des classes équilibrés (crues rares)
-      num_trees: 120
-      grille: {maxDepth: [8, 12], minInstancesPerNode: [1, 5]}
+    # Deux algorithmes par cible, chacun réglé par validation croisée ; le meilleur sur la VALIDATION est retenu
+    # (le test ne sert qu'à l'évaluation finale).
+    regression:                        # correction à la persistance, en log : les crues ne dominent pas l'erreur
+      gbt: {max_iter: 60, grille: {maxDepth: [4, 6], stepSize: [0.05, 0.1]}}
+      rf: {num_trees: 120, grille: {maxDepth: [8, 12], minInstancesPerNode: [5, 20]}}
+    classification:                    # poids des classes équilibrés (crues rares)
+      rf: {num_trees: 120, grille: {maxDepth: [8, 12], minInstancesPerNode: [1, 5]}}
+      gbt: {max_iter: 60, grille: {maxDepth: [3, 5], stepSize: [0.05, 0.1]}}
+      beta_seuil: 2                    # seuil choisi sur la validation pour le F2 : rater une crue coûte plus
+                                       # cher qu'une fausse alerte (rappel compté 2 fois plus que la précision)
+  bootstrap:                           # intervalles de confiance à 95 % de l'écart modèle − persistance
+    tirages: 1000
+    bloc: mois                         # tirage par blocs « station × mois » (les jours voisins se ressemblent)
 
 # M4 : réserve des barrages à J+7 (Mm³). data.gov.ma ne publie que 4 mois réels (août–nov. 2026, 5 barrages du
 # Tensift) : on entraîne sur le réservoir SIMULÉ (réserve + apports − prélèvements − évaporation, vraies capacités)
@@ -218,21 +240,29 @@ m4:
       - taux_j
       - variation_1j
       - variation_3j
-      - variation_7j
-      - mois
+      - variation_7j                   # (variations sur 14 / 30 jours : calculées dans gold, mais le réel ne
+      - mois                           #  commence qu'en août 2026 → aucune ligne de calage ; non utilisées)
+      - saison_sin
+      - saison_cos
       - pluie_7j
       - pluie_30j
+      - pluie_90j
       - et0_7j
       - bilan_30j
       - t2m_j
     categoriels: [barrage, groupe]
+    meteo: [pluie_7j, pluie_30j, pluie_90j, et0_7j, bilan_30j, t2m_j]
   entrainement:
     graine: 42
     plis_cv: 4                         # plis par années : une année entière toujours dans le même pli
     parallelisme: 4
-    regression:                        # GBT sur la variation à 7 jours (rapportée à la capacité)
-      max_iter: 60
-      grille: {maxDepth: [4, 6], stepSize: [0.05, 0.1]}
+    regression:                        # variation à 7 jours rapportée à la capacité
+      gbt: {max_iter: 60, grille: {maxDepth: [4, 6], stepSize: [0.05, 0.1]}}
+      rf: {num_trees: 120, grille: {maxDepth: [8, 12], minInstancesPerNode: [5, 20]}}
+    # Amortissement calé sur le réel d'août (jamais sur l'évaluation) : réserve prévue = réserve J + a × variation
+    # prévue, a ∈ [0, 1]. Corrige l'écart simulé → réel (le modèle apprend sur un réservoir simulé).
+    amortissement: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+  bootstrap: {tirages: 1000, bloc: semaine}    # blocs « barrage × semaine »
 
 # MLflow : expérience et registre (alias « champion » = modèle servi par le flux et l'API). Noms en « _spark » :
 # les anciens modèles scikit-learn du projet MLOps (m2_debit, m4_barrages) restent dans le registre, sans mélange.

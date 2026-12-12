@@ -151,7 +151,10 @@ def predire_m2(features: DataFrame, modeles: dict[str, Modele], params: dict = P
             .select(F.lit("M2").alias("modele"), F.col("station").alias("lieu"), "date",
                     F.date_add("date", 1).alias("date_prevue"), "source",
                     F.col("debit_j").alias("valeur_j"), vers_debit(base).alias("valeur_prevue"),
-                    vers_debit(base + q("q10")).alias("bas"), vers_debit(base + q("q90")).alias("haut"),
+                    # fourchette 10 %–90 % élargie si besoin pour contenir la prévision (en régime sec, le modèle
+                    # surestime un peu : les deux quantiles des résidus de validation y sont négatifs)
+                    vers_debit(F.least(base, base + q("q10"))).alias("bas"),
+                    vers_debit(F.greatest(base, base + q("q90"))).alias("haut"),
                     F.col("proba").alias("probabilite_crue"), (F.col("proba") >= seuil).alias("crue_prevue"),
                     F.lit(None).cast("double").alias("taux_prevu_pct"),
                     F.lit(None).cast("double").alias("capacite_mm3"),
@@ -168,12 +171,14 @@ def predire_m4(features: DataFrame, modeles: dict[str, Modele], params: dict = P
     h = params["m4"]["horizon_j"]
     cap = F.col("capacite_mm3")
     borner = lambda x: F.least(F.greatest(x, F.lit(0.0)), cap)
-    reserve = lambda d: borner(F.col("reserve_j") + (F.col("prediction") + F.lit(d)) * cap)
+    a = m.tag("amortissement", 1.0)                 # calé sur le réel d'août à l'entraînement
+    reserve = lambda d: borner(F.col("reserve_j") + (F.lit(a) * F.col("prediction") + F.lit(d)) * cap)
     return (m.pipeline.transform(features.dropna(subset=colonnes))
             .select(F.lit("M4").alias("modele"), F.col("barrage").alias("lieu"), "date",
                     F.date_add("date", h).alias("date_prevue"), "source",
                     F.col("reserve_j").alias("valeur_j"), reserve(0.0).alias("valeur_prevue"),
-                    reserve(m.tag("residu_rel_q10")).alias("bas"), reserve(m.tag("residu_rel_q90")).alias("haut"),
+                    reserve(min(m.tag("residu_rel_q10"), 0.0)).alias("bas"),
+                    reserve(max(m.tag("residu_rel_q90"), 0.0)).alias("haut"),
                     F.lit(None).cast("double").alias("probabilite_crue"),
                     F.lit(None).cast("boolean").alias("crue_prevue"),
                     (100 * reserve(0.0) / cap).alias("taux_prevu_pct"), cap.alias("capacite_mm3"),

@@ -2,22 +2,11 @@
 from __future__ import annotations
 
 import datetime as dt
-import os
-import sys
-
-import pytest
 
 from src.spark import prevision
 
 J = dt.date(2026, 11, 12)
 
-
-@pytest.fixture(scope="module")
-def spark():
-    from pyspark.sql import SparkSession
-    os.environ["PYSPARK_PYTHON"] = os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
-    yield (SparkSession.builder.master("local[1]").appName("test-prevision")
-           .config("spark.sql.session.timeZone", "UTC").config("spark.ui.enabled", "false").getOrCreate())
 
 
 def _prevision(modele, lieu, valeur_j, valeur, proba=None, crue=None, taux=None, cap=None):

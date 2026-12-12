@@ -47,8 +47,15 @@ def _fenetre(partition: str, debut: int, fin: int = 0) -> str:
     return f"OVER (PARTITION BY {partition} ORDER BY unix_date(date) RANGE BETWEEN {borne(debut)} AND {borne(fin)})"
 
 
+def _saisonnalite(col: str) -> str:
+    """Jour de l'année en sinus / cosinus : décembre et janvier sont voisins (ce que « mois » ne dit pas)."""
+    a = f"2 * pi() * dayofyear({col}) / 365.25"
+    return f"sin({a}) AS saison_sin, cos({a}) AS saison_cos"
+
+
 def meteo_cumuls_sql(params: dict, meteo: str = "meteo") -> str:
-    """Pluie du jour et cumuls (3, 7, 30 jours, saison), bilan pluie − ET0, ET0 sur 7 jours, par lieu."""
+    """Pluie du jour, cumuls (3, 7, 14, 30, 90 jours, saison), pluie max sur 7 jours, bilan pluie − ET0, ET0 sur
+    7 jours, par lieu."""
     p = "coalesce(pluie_mm, 0)"
     w = lambda n: _fenetre("lieu", n - 1)
     return f"""
@@ -56,7 +63,10 @@ def meteo_cumuls_sql(params: dict, meteo: str = "meteo") -> str:
            {p}                                         AS pluie_j,
            sum({p}) {w(3)}                              AS pluie_3j,
            sum({p}) {w(7)}                              AS pluie_7j,
+           sum({p}) {w(14)}                             AS pluie_14j,
            sum({p}) {w(30)}                             AS pluie_30j,
+           sum({p}) {w(90)}                             AS pluie_90j,
+           max({p}) {w(7)}                              AS pluie_max_7j,
            sum({p}) OVER (PARTITION BY lieu, {_saison(params)} ORDER BY date
                           ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS cumul_pluie_saison,
            sum({p} - coalesce(et0_mm, 0)) {w(30)}       AS bilan_30j,
@@ -71,6 +81,7 @@ def features_m2_sql(params: dict, debits: str = "debits", meteo_cumuls: str = "m
     stations = ", ".join(f"'{s}'" for s in m2["stations"])
     ybt, agadir = m2["pluviometres"]
     w = lambda a, b=0: _fenetre("station", a, b)
+    seuil = m2["seuil_crue_m3s"]
     return f"""
     WITH d AS (
       SELECT lieu AS station, date, debit_m3s, source FROM {debits} WHERE lieu IN ({stations})
@@ -80,23 +91,33 @@ def features_m2_sql(params: dict, debits: str = "debits", meteo_cumuls: str = "m
              debit_m3s                                  AS debit_j,
              first_value(debit_m3s) {w(1, 1)}           AS debit_j_1,
              first_value(debit_m3s) {w(2, 2)}           AS debit_j_2,
+             first_value(debit_m3s) {w(3, 3)}           AS debit_j_3,
              max(debit_m3s) {w(6)}                      AS debit_max_7j,
+             avg(debit_m3s) {w(6)}                      AS debit_moy_7j,
              avg(debit_m3s) {w(29)}                     AS debit_moy_30j,
+             max(debit_m3s) {w(29)}                     AS debit_max_30j,
+             sum(CAST(debit_m3s >= {seuil} AS INT)) {w(29)} AS jours_crue_30j,
              first_value(debit_m3s) {w(-1, -1)}         AS debit_j1,
              first_value(source) {w(-1, -1)}            AS source_cible
       FROM d
     )
     SELECT f.station, f.date, {_saison(params, 'f.date')} AS saison,
            (month(f.date) + 3) % 12 + 1                 AS mois_saison,
+           {_saisonnalite('f.date')},
            f.source, f.source_cible,
            f.debit_j, f.debit_j_1, f.debit_j_2, f.debit_j - f.debit_j_1 AS montee_j,
-           f.debit_max_7j, f.debit_moy_30j,
+           f.debit_j - f.debit_j_3                      AS montee_3j,
+           f.debit_max_7j, f.debit_moy_7j, f.debit_moy_30j, f.debit_max_30j, f.jours_crue_30j,
+           f.debit_j / (f.debit_moy_30j + 0.1)          AS ratio_debit_30j,
            y.pluie_j  AS pluie_{ybt}_j,  y.pluie_3j AS pluie_{ybt}_3j,  y.pluie_7j AS pluie_{ybt}_7j,
+           y.pluie_30j AS pluie_{ybt}_30j,
            a.pluie_j  AS pluie_{agadir}_j, a.pluie_3j AS pluie_{agadir}_3j, a.pluie_7j AS pluie_{agadir}_7j,
            s.pluie_j  AS pluie_station_j, s.pluie_3j AS pluie_station_3j, s.pluie_7j AS pluie_station_7j,
-           s.pluie_30j AS pluie_station_30j, s.cumul_pluie_saison, s.bilan_30j, s.t2m_j,
+           s.pluie_14j AS pluie_station_14j, s.pluie_30j AS pluie_station_30j,
+           s.pluie_90j AS pluie_station_90j, s.pluie_max_7j AS pluie_station_max_7j,
+           s.cumul_pluie_saison, s.bilan_30j, s.t2m_j,
            f.debit_j1,
-           CAST(f.debit_j1 >= {m2['seuil_crue_m3s']} AS INT) AS crue_j1
+           CAST(f.debit_j1 >= {seuil} AS INT) AS crue_j1
     FROM f
     LEFT JOIN {meteo_cumuls} y ON y.lieu = '{ybt}' AND y.date = f.date
     LEFT JOIN {meteo_cumuls} a ON a.lieu = '{agadir}' AND a.date = f.date
@@ -120,16 +141,21 @@ def features_m4_sql(params: dict, barrages: str = "barrages", lieux: str = "lieu
              first_value(reserve_mm3) {w(1, 1)}         AS reserve_j_1,
              first_value(reserve_mm3) {w(3, 3)}         AS reserve_j_3,
              first_value(reserve_mm3) {w(7, 7)}         AS reserve_j_7,
+             first_value(reserve_mm3) {w(14, 14)}       AS reserve_j_14,
+             first_value(reserve_mm3) {w(30, 30)}       AS reserve_j_30,
              first_value(reserve_mm3) {w(-h, -h)}       AS reserve_j7
       FROM b
     )
     SELECT f.barrage, f.date, f.source, year(f.date) AS annee, month(f.date) AS mois,
+           {_saisonnalite('f.date')},
            CASE WHEN l.capacite_mm3 >= {m4['seuil_grand_mm3']} THEN 'grand' ELSE 'petit' END AS groupe,
            l.capacite_mm3, f.reserve_j, f.taux_j,
            f.reserve_j - f.reserve_j_1 AS variation_1j,
            f.reserve_j - f.reserve_j_3 AS variation_3j,
            f.reserve_j - f.reserve_j_7 AS variation_7j,
-           m.pluie_7j, m.pluie_30j, m.et0_7j, m.bilan_30j, m.t2m_j,
+           f.reserve_j - f.reserve_j_14 AS variation_14j,
+           f.reserve_j - f.reserve_j_30 AS variation_30j,
+           m.pluie_7j, m.pluie_30j, m.pluie_90j, m.et0_7j, m.bilan_30j, m.t2m_j,
            f.reserve_j7,
            f.reserve_j7 - f.reserve_j                   AS delta_7j,
            (f.reserve_j7 - f.reserve_j) / l.capacite_mm3 AS delta_7j_rel

@@ -80,6 +80,9 @@ def session(nom: str = "fellah360") -> SparkSession:
         .config("spark.sql.session.timeZone", "UTC")         # des dates journalières : aucun décalage horaire
         .config("spark.sql.shuffle.partitions", os.getenv("SPARK_PARTITIONS", "8"))
         .config("spark.ui.showConsoleProgress", "false")
+        # Les requêtes gold empilent des dizaines de colonnes de fenêtre : l'inférence des contraintes du planificateur
+        # (simple optimisation) y croît de façon explosive et épuise la mémoire du driver. On la coupe.
+        .config("spark.sql.constraintPropagation.enabled", "false")
         # Delta Lake
         .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
         .config("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")

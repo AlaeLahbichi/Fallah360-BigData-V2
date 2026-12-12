@@ -99,8 +99,8 @@ valeur d'un autre jour.
 
 | Table | Une ligne par | Contenu |
 |---|---|---|
-| `features_m2` | station, jour J | débits de J, J-1, J-2, montée de l'oued, max 7 j, moyenne 30 j ; pluies Y.B. Tachfine, Agadir et station sur 1, 3, 7, 30 jours ; cumul de la saison ; bilan pluie − ET0 ; température ; cibles débit et crue de J+1 |
-| `features_m4` | barrage, jour J, source | réserve, taux, variations sur 1, 3, 7 jours, pluie 7 / 30 j, ET0 7 j, bilan 30 j, groupe (grand / petit) ; cible réserve de J+7. Réel et simulé forment deux séries séparées |
+| `features_m2` | station, jour J | débits de J, J-1, J-2, montée sur 1 et 3 jours, max 7 / 30 j, moyenne 7 / 30 j, rapport débit / moyenne 30 j, **jours de crue des 30 derniers jours** ; pluies Y.B. Tachfine, Agadir et station sur 1 à 90 jours, pluie max sur 7 j (intensité) ; cumul de la saison ; bilan pluie − ET0 ; température ; jour de l'année (sinus, cosinus) ; cibles débit et crue de J+1 |
+| `features_m4` | barrage, jour J, source | réserve, taux, variations sur 1, 3, 7, 14, 30 jours, pluie 7 / 30 / 90 j, ET0 7 j, bilan 30 j, jour de l'année (sinus, cosinus), groupe (grand / petit) ; cible réserve de J+7. Réel et simulé forment deux séries séparées |
 | `agregats/crues_annuelles` | station, saison | jours de crue, débit max (et son rang), débit moyen, volume écoulé, pluie de la saison |
 | `agregats/debits_mensuels` | station, mois | débit moyen et max, jours de crue, écart à la normale du mois |
 | `agregats/barrages_saisons` | barrage, saison climatique, source | remplissage moyen, min, max, réserve en fin de saison, écart à la normale |
@@ -109,27 +109,47 @@ Contrôle : `reports/gold/resume.json` (volumes, version Delta de chaque table, 
 
 ## Modèles Spark MLlib (MLflow)
 
-`make entrainer` (≈ 5 min sur 12 cœurs) entraîne trois pipelines MLlib (`StringIndexer` → `VectorAssembler` →
-modèle), choisit les hyperparamètres par **validation croisée** (`CrossValidator`, plis = saisons ou années
-entières, `parallelism` = 4), les évalue, puis les journalise dans MLflow (expérience `fellah360-bigdata`) :
-paramètres, métriques, importance des facteurs, **version Delta** des tables gold lues, modèle (`mlflow.spark`).
-Spark MLlib ne calcule que sur CPU (pas de backend GPU Metal sur Mac) : l'entraînement utilise tous les cœurs.
+`make entrainer` (≈ 15 min sur 12 cœurs) entraîne trois pipelines MLlib (`StringIndexer` → `VectorAssembler` →
+modèle). Pour chaque cible, **deux algorithmes** (GBT et Random Forest) sont réglés par **validation croisée**
+(`CrossValidator`, plis = saisons ou années entières, `parallelism` = 4) ; le meilleur sur la **validation** est
+retenu (le test ne sert qu'à l'évaluation finale). Tout est journalisé dans MLflow (expérience `fellah360-bigdata`) :
+paramètres, métriques, comparaison des algorithmes, importance des facteurs, intervalles de confiance, **version
+Delta** des tables gold lues, modèle (`mlflow.spark`). Spark MLlib ne calcule que sur CPU (pas de backend GPU Metal
+sur Mac) : l'entraînement utilise tous les cœurs.
 
-| Modèle (registre) | Algorithme · cible | Données | Test | Persistance |
-|---|---|---|---|---|
-| `m2_debit_spark` | GBT · correction de la persistance en log | réel, train 1981-2015, test 2020-2023 | RMSE 11,02 m³/s · MAE 0,40 · R² 0,46 | RMSE 11,31 · MAE 0,47 · R² 0,43 |
-| `m2_crue_spark` | Random Forest pondéré · crue de J+1 | idem (seuil de décision choisi sur 2016-2019) | rappel 57 % · précision 31 % · F1 0,40 · AUC-PR 0,64 | rappel 57 % · précision 57 % · F1 0,57 |
-| `m4_barrages_spark` | GBT · variation à 7 j / capacité | train simulé (1970-2020), évaluation réelle sept.-nov. 2026 (395 paires) | MAE 0,91 Mm³ · RMSE 1,87 | MAE 0,93 · RMSE 1,87 |
+| Modèle (registre) | Algorithme retenu · cible | Données | Test | Persistance | Compétence |
+|---|---|---|---|---|---|
+| `m2_debit_spark` | Random Forest (GBT : 44 m³/s de RMSE en validation, écarté) · correction de la persistance en log | réel, train 1981-2015, validation 2016-2019, test 2020-2023 | RMSE 9,72 m³/s · MAE 0,38 · R² 0,58 | RMSE 11,31 · MAE 0,47 · R² 0,43 | +14 % (RMSE), +18 % (MAE) |
+| `m2_crue_spark` | Random Forest pondéré (AUC-PR validation 0,62 contre 0,49 pour GBT) · crue de J+1, seuil 0,4 choisi pour le F2 sur la validation | idem | rappel 57 % · précision 21 % · F2 0,43 · AUC-PR 0,61 (256 × le hasard) | rappel 57 % · précision 57 % · F2 0,57 | — |
+| `m4_barrages_spark` | Random Forest · variation à 7 j / capacité | train simulé, choix et calage sur le réel d'août 2026, évaluation réelle sept.-nov. 2026 (395 paires) | MAE 0,88 Mm³ · RMSE 1,85 | MAE 0,93 · RMSE 1,87 | +6 % (MAE) |
+
+Compétence = 1 − erreur du modèle / erreur de la persistance (« demain comme aujourd'hui »), la référence la plus
+dure à battre en hydrologie au pas journalier.
+
+**Analyses ajoutées** (`reports/mllib/metriques.json`) :
+
+| Analyse | Ce qu'elle montre |
+|---|---|
+| Bootstrap par blocs (1 000 tirages, blocs station × mois ou barrage × semaine) | écart modèle − persistance avec un intervalle à 95 % : débit RMSE −1,59 [−2,76 ; +0,14], M4 MAE −0,056 [−0,150 ; +0,039]. Le modèle est meilleur dans 73 % (débit) et 87 % (M4) des tirages, mais l'intervalle touche encore 0 : **le gain est probable, pas démontré** sur 4 saisons sèches et 3 mois réels |
+| Ablation (même modèle sans les facteurs météo) | la météo apporte au débit : RMSE 10,09 sans elle contre 9,72 ; à la crue : AUC-PR 0,54 contre 0,61 ; à M4 : MAE 0,92 contre 0,88 |
+| Régime d'écoulement seul (24 jours du test où l'oued coule) | RMSE 107 m³/s contre 125 pour la persistance : c'est là que se joue la prévision, l'oued étant à sec 99 % du temps |
+| Crue déduite du débit prévu (≥ 10 m³/s) | meilleure sur le test (F1 0,62), moins bonne sur la validation (F2 0,53 contre 0,69 pour le classifieur) : le protocole garde le classifieur, l'écart sur le test (7 jours de crue) relève du hasard d'échantillon |
+| Amortissement de M4 (réserve J + a × variation prévue, a calé sur août réel) | a = 1 : la variation prévue n'a pas besoin d'être réduite, le transfert simulé → réel tient |
+| Importances | crue : débit du jour, rapport au débit moyen sur 30 j, débits max récents, **jours de crue des 30 derniers jours** ; M4 : variations récentes de la réserve, puis pluie 7 j et saison |
 
 Un modèle n'est promu `@champion` que s'il passe sa **porte de qualité** (meilleur que la persistance :
 RMSE et MAE en m³/s pour le débit ; rappel ≥ persistance et AUC-PR ≥ 2 × taux de crue pour la crue ; MAE réelle
 pour M4). Ce qu'il faut savoir en lisant ces chiffres :
 - la période de test 2020-2023 est sèche (7 jours de crue seulement) : les scores de crue sont très incertains, et
-  aucun des 3 *débuts* de crue n'est anticipé ;
-- M4 apprend sur un réservoir simulé : sur le réel, il fait à peine mieux que la persistance (sa prévision de la
-  *variation* à 7 jours n'explique presque rien, R² ≈ 0) ; sa fourchette 80 % couvre 70 % des cas réels ;
+  aucun des 3 *débuts* de crue n'est anticipé. Sans prévision météo (aucune n'est inventée), une crue causée par la
+  pluie du lendemain est imprévisible ; le modèle reconnaît les crues qui durent, pas celles qui commencent ;
+- le seuil de crue favorise le rappel (F2) : plus de fausses alertes (15 sur 4 ans) pour ne pas rater une crue ;
+- M4 apprend sur un réservoir simulé ; il bat la persistance sur 3 barrages sur 5 (pas sur Moulay Abderrahmane
+  ni Sidi M. Ben Slimane) ; sa fourchette 80 % couvre 68 % des cas réels ;
+- les variations de réserve sur 14 et 30 jours sont dans gold mais pas dans M4 : le réel ne commence qu'en août
+  2026, il n'y aurait aucune ligne de calage ;
 - la porte du débit était d'abord calculée en échelle log ; elle a été changée pour l'échelle m³/s, car sur les
-  jours à sec la persistance y est exacte et masque les crues (modèle v1 non promu, v2 promu).
+  jours à sec la persistance y est exacte et masque les crues.
 
 Détail : `reports/mllib/metriques.json` et l'interface MLflow (http://localhost:5000).
 

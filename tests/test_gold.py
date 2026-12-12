@@ -2,11 +2,8 @@
 from __future__ import annotations
 
 import datetime as dt
-import os
-import sys
 from pathlib import Path
 
-import pytest
 import yaml
 
 from src.spark import gold
@@ -14,14 +11,6 @@ from src.spark import gold
 PARAMS = yaml.safe_load(Path("params.yaml").read_text(encoding="utf-8"))
 J = lambda s: dt.date.fromisoformat(s)
 
-
-@pytest.fixture(scope="module")
-def spark():
-    from pyspark.sql import SparkSession
-    os.environ["PYSPARK_PYTHON"] = os.environ["PYSPARK_DRIVER_PYTHON"] = sys.executable
-    s = (SparkSession.builder.master("local[1]").appName("test-gold")
-         .config("spark.sql.session.timeZone", "UTC").config("spark.ui.enabled", "false").getOrCreate())
-    yield s
 
 
 def _vues(spark, debits, barrages=(), meteo=None):
@@ -68,3 +57,16 @@ def test_m4_reel_et_simule_ne_se_melangent_pas(spark):
     assert r[("reel", "2026-08-08")].variation_7j == -7.0
     assert r[("simule", "2026-08-08")].variation_7j == 0.0
     assert r[("reel", "2026-08-03")].reserve_j7 is None    # 10/08 hors série
+
+
+def test_nouveaux_facteurs_m2(spark):
+    jours = [J("2026-08-01") + dt.timedelta(days=i) for i in range(6)]
+    debits = [("ait_melloul", d, v, "reel") for d, v in zip(jours, [1.0, 12.0, 20.0, 5.0, 2.0, 3.0], strict=True)]
+    p = {**PARAMS, "m2": {**PARAMS["m2"], "debut": "2026-08-01"}}
+    _vues(spark, debits)
+    r = {x.date.isoformat(): x for x in spark.sql(gold.features_m2_sql(p)).collect()}
+    j = r["2026-08-05"]
+    assert j.jours_crue_30j == 2 and j.debit_max_30j == 20.0
+    assert j.montee_3j == 2.0 - 12.0                      # débit J − débit J-3
+    assert j.pluie_station_max_7j == 1.0 and j.pluie_station_14j == 5.0
+    assert abs(j.saison_sin ** 2 + j.saison_cos ** 2 - 1) < 1e-9
