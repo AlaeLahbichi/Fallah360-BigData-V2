@@ -12,6 +12,11 @@ après un arrêt :
   5. agregats_barrages     mêmes fenêtres par barrage : réserve au début et à la fin, variation
                            → MERGE dans silver/agregats_barrages_7j.
 
+Étape 8 : après le MERGE silver de chaque micro-lot (requêtes 2 et 3), les modèles @champion (MLflow) prévoient
+le débit et la crue de J+1 (M2) et la réserve de J+7 (M4) pour chaque jour reçu → MERGE dans gold/predictions ;
+les règles de risque écrivent gold/alertes et envoient les alertes nouvelles dans le topic Kafka « alertes »
+(src/spark/prevision.py).
+
 Les tables *_flux sont séparées de la base historique (silver/debits, silver/barrages : étape 3), qu'elles
 n'écrasent jamais. Un message reçu deux fois ne crée pas de doublon : il est écarté dans la limite du watermark,
 et le MERGE sur (lieu, date) rend l'écriture idempotente (un micro-lot rejoué après une panne ne change rien).
@@ -22,7 +27,9 @@ Usage :
   python -m src.spark.streaming              # en continu (Ctrl+C pour arrêter proprement)
   python -m src.spark.streaming --une-fois   # traite ce qui attend dans Kafka puis s'arrête (Prefect, tests)
   python -m src.spark.streaming --bilan      # compte messages Kafka / lignes bronze / lignes silver
-  python -m src.spark.streaming --repartir   # efface tables *_flux, agrégats, bronze/kafka et checkpoints
+  python -m src.spark.streaming --repartir   # efface tables *_flux, agrégats, bronze/kafka, gold/predictions,
+                                             # gold/alertes et checkpoints
+  python -m src.spark.streaming --sans-previsions   # flux sans M2 / M4
 
 Prérequis : make services ; messages envoyés par make produire.
 """
@@ -37,6 +44,7 @@ from pyspark.sql import Column, DataFrame, SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
+from src.spark.prevision import traiter_lot
 from src.spark.session import chemin, kafka_bootstrap, session
 
 RACINE = Path(__file__).resolve().parents[2]
@@ -64,6 +72,8 @@ SCHEMA_BRONZE = T.StructType([
 
 BRONZE = chemin("bronze", "kafka")
 TABLES_SILVER = ["debits_flux", "barrages_flux", "agregats_debits_7j", "agregats_barrages_7j"]
+TABLES_GOLD = ["predictions", "alertes"]           # sorties de l'étape 8 (prévisions du flux)
+PREVOIR = True                                     # --sans-previsions : silver seulement
 REQUETES = ["bronze_kafka", "silver_debits_flux", "silver_barrages_flux", "agregats_debits", "agregats_barrages"]
 
 
@@ -105,9 +115,10 @@ def mesures(spark: SparkSession, type_: str) -> DataFrame:
             .withWatermark("horodatage_mesure", CONF["streaming"]["watermark"]))
 
 
-def fusion(table: str, cles: list[str]):
-    """Fonction foreachBatch : MERGE du micro-lot dans silver/<table> (créée au premier lot), clé `cles`."""
-    def fusionner(lot: DataFrame, _id_lot: int) -> None:
+def fusion(table: str, cles: list[str], apres=None):
+    """Fonction foreachBatch : MERGE du micro-lot dans silver/<table> (créée au premier lot), clé `cles` ;
+    puis `apres(lot, id_lot)` (prévisions M2 / M4 et alertes, étape 8), une fois le lot écrit dans silver."""
+    def fusionner(lot: DataFrame, id_lot: int) -> None:
         lot = lot.dropDuplicates(cles)
         if lot.isEmpty():
             return
@@ -117,6 +128,8 @@ def fusion(table: str, cles: list[str]):
         condition = " AND ".join(f"c.{k} = n.{k}" for k in cles)
         (DeltaTable.forPath(spark, dest).alias("c").merge(lot.alias("n"), condition)
          .whenMatchedUpdateAll().whenNotMatchedInsertAll().execute())
+        if apres is not None and PREVOIR:
+            apres(lot, id_lot)
     return fusionner
 
 
@@ -172,9 +185,9 @@ def lancer(df: DataFrame, nom: str, une_fois: bool, *, delta: str | None = None,
 def requetes_silver(spark: SparkSession, une_fois: bool) -> list:
     return [
         lancer(flux_silver(spark, "debits"), "silver_debits_flux", une_fois,
-               fusionner=fusion("debits_flux", ["lieu", "date"])),
+               fusionner=fusion("debits_flux", ["lieu", "date"], apres=traiter_lot("debits"))),
         lancer(flux_silver(spark, "barrages"), "silver_barrages_flux", une_fois,
-               fusionner=fusion("barrages_flux", ["lieu", "date"])),
+               fusionner=fusion("barrages_flux", ["lieu", "date"], apres=traiter_lot("barrages"))),
         lancer(flux_agregats_debits(spark), "agregats_debits", une_fois, mode="update",
                fusionner=fusion("agregats_debits_7j", ["lieu", "debut"])),
         lancer(flux_agregats_barrages(spark), "agregats_barrages", une_fois, mode="update",
@@ -235,7 +248,8 @@ def repartir(spark: SparkSession) -> None:
     """Efface les sorties du streaming (pas la base historique silver) pour rejouer depuis le début de Kafka."""
     jvm = spark.sparkContext._jvm
     conf = spark.sparkContext._jsc.hadoopConfiguration()
-    for c in [BRONZE, *(chemin("silver", t) for t in TABLES_SILVER), *(point(n) for n in REQUETES)]:
+    gold = [chemin("gold", t) for t in TABLES_GOLD]
+    for c in [BRONZE, *(chemin("silver", t) for t in TABLES_SILVER), *gold, *(point(n) for n in REQUETES)]:
         p = jvm.org.apache.hadoop.fs.Path(c)
         fs = p.getFileSystem(conf)
         if fs.exists(p):
@@ -249,7 +263,10 @@ def main() -> None:
     g.add_argument("--une-fois", action="store_true", help="traite ce qui attend dans Kafka puis s'arrête")
     g.add_argument("--bilan", action="store_true", help="compte messages / lignes et vérifie la cohérence")
     g.add_argument("--repartir", action="store_true", help="efface les sorties du streaming et les checkpoints")
+    p.add_argument("--sans-previsions", action="store_true", help="silver seulement (pas de M2 / M4, ni d'alertes)")
     a = p.parse_args()
+    global PREVOIR
+    PREVOIR = not a.sans_previsions
 
     spark = session("fellah360-streaming")
     if a.bilan:

@@ -49,7 +49,8 @@ Prefect orchestre : collecte, producteur Kafka, jobs Spark SQL, réentraînement
 | 5 | Spark Structured Streaming : Kafka → `bronze/kafka` → silver (MERGE, watermark, fenêtres de 7 jours) | ✅ `make streaming` |
 | 6 | Spark SQL vers gold (Delta) : `features_m2`, `features_m4` (fonctions de fenêtre), agrégats décisionnels | ✅ `make gold` |
 | 7 | Spark MLlib (GBT, Random Forest) + MLflow : M2 débit et crue, M4 barrages, validation croisée, registre `@champion` | ✅ `make entrainer` |
-| 8 à 17 | Prévision dans le flux, API Spark, web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
+| 8 | Prévision en direct : chaque jour reçu par le flux → M2 / M4 `@champion` → `gold/predictions`, règles de risque → `gold/alertes` + topic Kafka `alertes` | ✅ `make streaming` |
+| 9 à 17 | API Spark, web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
 
 Tant que l'étape 9 n'est pas faite, l'API définit déjà le contrat des prévisions (`/predict/debit`,
 `/predict/barrages`, `/alertes`, `/stations`), mais ces points d'accès répondent 503.
@@ -133,6 +134,8 @@ silver/debits, silver/barrages ──make produire──▶ Kafka (debits, barra
    ──make streaming──▶ bronze/kafka (messages bruts, Delta)
    ──▶ silver/debits_flux, silver/barrages_flux (MERGE sur lieu + date)
    ──▶ silver/agregats_debits_7j, silver/agregats_barrages_7j (fenêtres glissantes de 7 jours)
+   ──▶ M2 / M4 @champion (MLflow) ──▶ gold/predictions (MERGE sur modèle + lieu + date + source)
+   ──▶ règles de risque ──▶ gold/alertes + topic Kafka « alertes » (alertes nouvelles seulement)
 ```
 
 | Point | Détail |
@@ -143,10 +146,14 @@ silver/debits, silver/barrages ──make produire──▶ Kafka (debits, barra
 | Agrégats | débit moyen, débit max, jours de crue par station ; réserve au début et à la fin, variation par barrage |
 | Reprise | checkpoints dans `s3a://checkpoints/<requête>` ; après un arrêt (même brutal), le flux repart au message suivant |
 | Contrôle | `make streaming-bilan` : messages Kafka = lignes bronze, lignes silver = couples (lieu, date) distincts, aucun doublon |
+| Prévisions | après le MERGE silver de chaque micro-lot : facteurs gold recalculés en Spark SQL (historique + flux + lot, même SQL que `make gold`), modèles `@champion` chargés une fois depuis MLflow, débit et crue de J+1 (M2), réserve de J+7 (M4), fourchette 10 %–90 % |
+| Alertes | crue : probabilité ≥ 70 % → critique, ≥ 40 % (ou crue prévue) → vigilance ; barrage : remplissage prévu < 20 % → critique, < 30 % → vigilance, perte ≥ 5 points en 7 jours → vigilance (`params.yaml`, section `alertes`). Une alerte a un identifiant (type, lieu, date) : rejouer un lot ne la renvoie pas dans Kafka |
 
 Les tables `*_flux` sont séparées de la base historique (`debits`, `barrages`), qui n'est jamais modifiée par le flux.
 Pour tout rejouer depuis le début : `python -m src.spark.streaming --repartir` (efface bronze/kafka, les tables du
-flux et les checkpoints, pas la base historique).
+flux, gold/predictions, gold/alertes et les checkpoints, pas la base historique). `--sans-previsions` : flux sans M2 / M4.
+Rejeu complet du 01/08 au 11/12/2026 : 266 prévisions M2, 650 prévisions M4 (les 7 premiers jours réels n'ont pas
+encore leur variation sur 7 jours), 1 alerte de vigilance crue (Aït Melloul, 13/11/2026).
 
 ## Prérequis
 
