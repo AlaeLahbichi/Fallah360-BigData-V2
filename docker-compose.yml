@@ -131,9 +131,22 @@ services:
     environment:
       TZ: Africa/Casablanca
       MAILPIT_URL: http://mailpit:8025/api/v1/send
-    volumes: ["./nodered:/data"]       # flows.json (versionné) ; Node-RED y écrit aussi ses fichiers internes
+      KAFKA_BOOTSTRAP: kafka:9092                       # topic « alertes » écrit par Spark Structured Streaming
+      # e-mails : EMAIL_MODE=mailpit (tests, http://localhost:8025) ou resend (vraie boîte, EMAIL_DESTINATAIRE)
+      EMAIL_MODE: ${EMAIL_MODE:-mailpit}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      EMAIL_DESTINATAIRE: ${EMAIL_DESTINATAIRE:-}
+      EMAIL_EXPEDITEUR: ${EMAIL_EXPEDITEUR:-Fellah360 <onboarding@resend.dev>}
+      # push Firebase (FCM v1, sujet « alertes ») : clé du compte de service montée en lecture seule
+      FIREBASE_CREDENTIALS: /run/secrets/firebase.json
+      FCM_TOPIC: alertes
+    volumes:
+      - ./nodered:/data                 # flows.json (versionné) ; Node-RED y écrit aussi ses fichiers internes
+      - ./secrets/firebase-service-account.json:/run/secrets/firebase.json:ro
     ports: ["1880:1880"]
-    depends_on: [mailpit]
+    depends_on:
+      mailpit: {condition: service_started}
+      kafka-init: {condition: service_completed_successfully}
     restart: unless-stopped
 
   # E-mails : Mailpit capture les messages en local (aucun envoi réel) ; boîte de réception http://localhost:8025

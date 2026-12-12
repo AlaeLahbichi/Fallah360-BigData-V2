@@ -53,7 +53,8 @@ Prefect orchestre : collecte, producteur Kafka, jobs Spark SQL, réentraînement
 | 9 | Backend Spark : FastAPI + SparkSession qui lit gold (Spark SQL) et sert les modèles `@champion` (JWT conservé, assistant LLM branché sur M2 / M4) | ✅ `make api` · `make docker-api` |
 | 10 | Interface web Next.js : flux en direct, eau (M2 crues, M4 barrages), modèles et métriques MLflow, alertes | ✅ `make web` |
 | 11 | Mobile Flutter : onglet Flux, nouvelles alertes, Firebase Cloud Messaging (sujet `alertes`, un appui ouvre l'onglet Alertes) | ✅ APK construit · réception sur téléphone à vérifier (`make mobile`) |
-| 12 à 17 | Alertes Node-RED, Prefect, Kubernetes, notebook, Databricks | à faire |
+| 12 | Alertes Node-RED : topic Kafka `alertes`, webhooks Prefect, e-mails colorés (Resend ou Mailpit), push Firebase | ✅ |
+| 13 à 17 | Prefect, Kubernetes, notebook, Databricks | à faire |
 
 L'API (http://localhost:8000/docs) démarre une SparkSession et charge les trois modèles `@champion` une seule
 fois (≈ 20 s en local, ≈ 1 min 30 dans Docker au premier lancement : téléchargement des connecteurs). Points
@@ -199,6 +200,20 @@ Identifiants MinIO de DVC (une fois, hors Git) :
 | MLflow | http://localhost:5000 | Entraînements et registre des modèles |
 | API | http://localhost:8000/docs | FastAPI (`make api` ou `make docker-api`) |
 | Node-RED · Mailpit | http://localhost:1880 · http://localhost:8025 | Alertes · e-mails de test (`make alertes`) |
+
+### Alertes (Node-RED)
+
+Node-RED (onglet « 1 · Réception et diffusion ») a deux entrées :
+
+- le **topic Kafka `alertes`**, écrit par Spark Structured Streaming (groupe de consommateurs `nodered-alertes`) ;
+- les **webhooks Prefect** : `POST http://localhost:1880/evenement` (format dans `src/flows/commun.py`).
+
+Chaque événement reçoit un gabarit HTML coloré : **critique** (rouge), **vigilance** (orange), **incident** (violet),
+**modèle promu** (vert) ou **information** (bleu). Les e-mails partent par **Resend** quand `EMAIL_MODE=resend`
+(vers `EMAIL_DESTINATAIRE`), sinon dans **Mailpit** (tests, par défaut), au plus un par seconde. Les alertes critiques
+et de vigilance, ainsi que les promotions de modèle, partent aussi en **push Firebase** (FCM v1) sur le sujet `alertes`,
+auquel l'application mobile est abonnée. La clé du compte de service (`secrets/firebase-service-account.json`) est
+montée en lecture seule et n'est jamais versionnée.
 | Prefect | http://localhost:4200 | Orchestration (`make prefect-serveur`) |
 
 `make help` liste toutes les commandes.

@@ -26,7 +26,7 @@
         "z": "tab_reception",
         "x": 330,
         "y": 40,
-        "name": "Fellah360 · les flows Prefect envoient leurs événements ici (POST http://localhost:1880/evenement)",
+        "name": "Fellah360 · entrées : topic Kafka « alertes » (Spark) et webhooks Prefect (POST http://localhost:1880/evenement)",
         "info": "Format : {type, niveau (info | attention | alerte), titre, message, source, date, details}.\nÉmetteurs : ingest_flow, simulate_flow, predict_flow, monitor_flow, train_flow, deploy_flow, rollback, promote (porte de qualité), et tout flow en échec."
     },
     {
@@ -128,7 +128,7 @@
         "rules": [
             {
                 "t": "regex",
-                "v": "^(alerte_saison|crue|reserve_basse|simulation)$",
+                "v": "^(alerte_saison|crue|reserve_basse|baisse_rapide|simulation)$",
                 "vt": "str",
                 "case": false
             },
@@ -170,7 +170,7 @@
         "z": "tab_reception",
         "x": 1130,
         "y": 200,
-        "name": "Agricole : alerte_saison · crue · reserve_basse · simulation → téléphone des agriculteurs + e-mail conseillers"
+        "name": "Agricole : alerte_saison · crue · reserve_basse · baisse_rapide · simulation → push Firebase (sujet alertes) + e-mail conseillers"
     },
     {
         "id": "vers_agri_tel",
@@ -178,8 +178,8 @@
         "z": "tab_reception",
         "x": 1090,
         "y": 240,
-        "name": "sujet « fellah360 » (agriculteurs)",
-        "func": "msg.destinataires = { Email: \"agriculteurs@fellah360.local\", Name: \"Agriculteurs\" };\nmsg.sujet = \"fellah360\";\nreturn msg;",
+        "name": "push : agriculteurs",
+        "func": "msg.destinataires = { Email: \"agriculteurs@fellah360.local\", Name: \"Agriculteurs\" };\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -188,7 +188,7 @@
         "libs": [],
         "wires": [
             [
-                "ntfy"
+                "push"
             ]
         ]
     },
@@ -218,7 +218,7 @@
         "z": "tab_reception",
         "x": 1160,
         "y": 340,
-        "name": "MLOps : derive · reentrainement · promotion(_refusee) · deploiement · retour_arriere · echec_flow → e-mail équipe (+ téléphone si alerte)"
+        "name": "MLOps : derive · reentrainement · promotion(_refusee) · deploiement · retour_arriere · echec_flow → e-mail équipe (+ push si alerte ou promotion)"
     },
     {
         "id": "vers_equipe_mail",
@@ -246,8 +246,8 @@
         "z": "tab_reception",
         "x": 1090,
         "y": 420,
-        "name": "sujet « fellah360-equipe »",
-        "func": "msg.destinataires = { Email: \"equipe-mlops@fellah360.local\", Name: \"Équipe MLOps\" };\nmsg.sujet = \"fellah360-equipe\";\nreturn msg;",
+        "name": "push : équipe MLOps",
+        "func": "msg.destinataires = { Email: \"equipe-mlops@fellah360.local\", Name: \"Équipe MLOps\" };\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -266,14 +266,14 @@
         "z": "tab_reception",
         "x": 1310,
         "y": 420,
-        "name": "niveau = alerte ?",
-        "property": "payload.niveau",
+        "name": "alerte ou promotion ?",
+        "property": "payload",
         "propertyType": "msg",
         "rules": [
             {
-                "t": "eq",
-                "v": "alerte",
-                "vt": "str"
+                "t": "jsonata_exp",
+                "v": "payload.niveau = 'alerte' or payload.type = 'promotion'",
+                "vt": "jsonata"
             }
         ],
         "checkall": "true",
@@ -281,7 +281,7 @@
         "outputs": 1,
         "wires": [
             [
-                "ntfy"
+                "push"
             ]
         ]
     },
@@ -311,33 +311,13 @@
         "wires": []
     },
     {
-        "id": "ntfy",
-        "type": "function",
-        "z": "tab_reception",
-        "x": 1560,
-        "y": 260,
-        "name": "Notification téléphone (ntfy)",
-        "func": "const tags = {\n    alerte_saison: [\"sunny\", \"warning\"], crue: [\"ocean\", \"rotating_light\"], reserve_basse: [\"droplet\", \"warning\"],\n    simulation: [\"game_die\"], derive: [\"chart_with_downwards_trend\"], reentrainement: [\"arrows_counterclockwise\"],\n    promotion: [\"trophy\"], promotion_refusee: [\"no_entry\"], deploiement: [\"rocket\"],\n    retour_arriere: [\"leftwards_arrow_with_hook\"], echec_flow: [\"x\"], nouvelles_donnees: [\"inbox_tray\"],\n    previsions: [\"calendar\"]\n};\n// Notification sur le téléphone (application ntfy, serveur LOCAL) : seulement « attention » et « alerte »\nconst e = msg.payload;\nif (e.niveau === \"info\") { return null; }\nconst sujet = msg.sujet || env.get(\"NTFY_TOPIC\") || \"fellah360\";\nmsg.url = env.get(\"NTFY_URL\") || \"http://ntfy:80\";\nmsg.method = \"POST\";\nmsg.headers = { \"Content-Type\": \"application/json\" };\nmsg.payload = {\n    topic: sujet, title: e.titre, message: e.message,\n    priority: e.niveau === \"alerte\" ? 5 : 3,\n    tags: tags[e.type] || [\"bell\"]\n};\nnode.status({ fill: e.niveau === \"alerte\" ? \"red\" : \"yellow\", shape: \"dot\", text: `${sujet} : ${e.titre}` });\nreturn msg;\n",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "wires": [
-            [
-                "post_ntfy"
-            ]
-        ]
-    },
-    {
         "id": "mail",
         "type": "function",
         "z": "tab_reception",
         "x": 1540,
         "y": 340,
-        "name": "E-mail (Mailpit)",
-        "func": "// E-mail via Mailpit (capture locale, aucun envoi réel) : http://localhost:8025\nconst e = msg.payload;\nconst dest = msg.destinataires;\nconst details = JSON.stringify(e.details || {}, null, 2);\nmsg.url = env.get(\"MAILPIT_URL\") || \"http://mailpit:8025/api/v1/send\";\nmsg.method = \"POST\";\nmsg.headers = { \"Content-Type\": \"application/json\" };\nconst couleur = { info: \"#1d5fa8\", attention: \"#b54708\", alerte: \"#b42318\" }[e.niveau];\nmsg.payload = {\n    From: { Email: \"alertes@fellah360.local\", Name: \"Fellah360 · alertes\" },\n    To: [dest],\n    Subject: `[Fellah360][${e.niveau.toUpperCase()}] ${e.titre}`,\n    Text: `${e.message}\\n\\nType : ${e.type}\\nSource : ${e.source}\\nDate : ${e.date || e.recu_le}\\n\\nDétails :\\n${details}`,\n    HTML: `<div style=\"font-family:sans-serif\"><p style=\"color:${couleur};font-weight:bold\">${e.niveau.toUpperCase()} · ${e.titre}</p>`\n        + `<p>${e.message}</p><p style=\"color:#4b5b52\">Type : <b>${e.type}</b> · source : ${e.source} · ${e.date || e.recu_le}</p>`\n        + `<pre style=\"background:#f8f4ea;padding:8px\">${details.replace(/</g, \"&lt;\")}</pre></div>`\n};\nnode.status({ fill: \"blue\", shape: \"dot\", text: `${dest.Email} : ${e.titre}` });\nreturn msg;\n",
+        "name": "E-mail coloré (Resend ou Mailpit)",
+        "func": "// E-mail HTML coloré. EMAIL_MODE=resend → Resend (vers EMAIL_DESTINATAIRE) ; sinon Mailpit (capture locale).\nconst e = msg.payload;\nconst esc = s => String(s == null ? \"\" : s).replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\");\nconst INCIDENTS = [\"echec_flow\", \"flux_arrete\", \"retour_arriere\", \"promotion_refusee\", \"derive\"];\nconst cat = e.type === \"promotion\" ? \"modele_promu\"\n    : (INCIDENTS.includes(e.type) && e.niveau !== \"info\") ? \"incident\"\n    : e.niveau === \"alerte\" ? \"critique\" : e.niveau === \"attention\" ? \"vigilance\" : \"information\";\nconst G = {\n    critique:     { libelle: \"CRITIQUE\",     couleur: \"#b42318\", fond: \"#fef3f2\", icone: \"&#9888;\" },\n    vigilance:    { libelle: \"VIGILANCE\",    couleur: \"#b54708\", fond: \"#fffaeb\", icone: \"&#9888;\" },\n    incident:     { libelle: \"INCIDENT\",     couleur: \"#6941c6\", fond: \"#f4f3ff\", icone: \"&#9881;\" },\n    modele_promu: { libelle: \"MODÈLE PROMU\", couleur: \"#216744\", fond: \"#eef7f1\", icone: \"&#9733;\" },\n    information:  { libelle: \"INFORMATION\",  couleur: \"#1d5fa8\", fond: \"#eff8ff\", icone: \"&#8505;\" }\n}[cat];\nconst quand = e.date || e.recu_le;\nconst lignes = Object.entries(e.details || {}).map(([k, v]) =>\n    `<tr><td style=\"padding:4px 12px 4px 0;color:#4b5b52\">${esc(k)}</td>`\n    + `<td style=\"padding:4px 0;color:#0f2e20\"><b>${esc(typeof v === \"object\" ? JSON.stringify(v) : v)}</b></td></tr>`).join(\"\");\nconst html = `<!DOCTYPE html><html><body style=\"margin:0;background:#faf7f0;font-family:Arial,Helvetica,sans-serif\">\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#faf7f0;padding:24px 0\"><tr><td align=\"center\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ffffff;border:1px solid #e5d7b5;border-radius:12px;overflow:hidden\">\n<tr><td style=\"background:#16412d;padding:16px 24px;color:#ffffff;font-size:18px;font-weight:bold\">Fellah360 · HydroTwin\n<span style=\"font-weight:normal;font-size:13px;color:#aed8bc\">&nbsp;Souss-Massa</span></td></tr>\n<tr><td style=\"background:${G.couleur};padding:10px 24px;color:#ffffff;font-size:14px;font-weight:bold;letter-spacing:1px\">${G.icone}&nbsp; ${G.libelle}</td></tr>\n<tr><td style=\"background:${G.fond};padding:20px 24px;border-left:6px solid ${G.couleur}\">\n<div style=\"font-size:20px;font-weight:bold;color:${G.couleur};margin-bottom:8px\">${esc(e.titre)}</div>\n<div style=\"font-size:15px;line-height:22px;color:#0f2e20\">${esc(e.message)}</div></td></tr>\n<tr><td style=\"padding:16px 24px\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"font-size:13px\">\n<tr><td style=\"padding:4px 12px 4px 0;color:#4b5b52\">type</td><td><b>${esc(e.type)}</b></td></tr>\n<tr><td style=\"padding:4px 12px 4px 0;color:#4b5b52\">source</td><td><b>${esc(e.source)}</b></td></tr>\n<tr><td style=\"padding:4px 12px 4px 0;color:#4b5b52\">date</td><td><b>${esc(quand)}</b></td></tr>${lignes}</table></td></tr>\n<tr><td style=\"background:#f8f4ea;padding:12px 24px;font-size:11px;color:#4b5b52\">Message automatique de la plateforme Fellah360 (Node-RED).\nDonnées : data.gov.ma, ABH Souss-Massa ; modèles Spark MLlib.</td></tr>\n</table></td></tr></table></body></html>`;\nconst sujet = `[Fellah360][${G.libelle}] ${e.titre}`;\nconst texte = `${G.libelle} · ${e.titre}\\n\\n${e.message}\\n\\nType : ${e.type}\\nSource : ${e.source}\\nDate : ${quand}\\n`\n    + Object.entries(e.details || {}).map(([k, v]) => `${k} : ${typeof v === \"object\" ? JSON.stringify(v) : v}`).join(\"\\n\");\nmsg.method = \"POST\";\nif ((env.get(\"EMAIL_MODE\") || \"mailpit\") === \"resend\") {\n    const a = env.get(\"EMAIL_DESTINATAIRE\");\n    if (!env.get(\"RESEND_API_KEY\") || !a) { node.warn(\"Resend : RESEND_API_KEY ou EMAIL_DESTINATAIRE manquant\"); return null; }\n    msg.url = \"https://api.resend.com/emails\";\n    msg.headers = { \"Authorization\": `Bearer ${env.get(\"RESEND_API_KEY\")}`, \"Content-Type\": \"application/json\" };\n    msg.payload = { from: env.get(\"EMAIL_EXPEDITEUR\") || \"Fellah360 <onboarding@resend.dev>\", to: [a],\n                    subject: sujet, html, text: texte };\n    node.status({ fill: \"green\", shape: \"dot\", text: `Resend → ${a} : ${G.libelle}` });\n} else {\n    msg.url = env.get(\"MAILPIT_URL\") || \"http://mailpit:8025/api/v1/send\";\n    msg.headers = { \"Content-Type\": \"application/json\" };\n    msg.payload = { From: { Email: \"alertes@fellah360.local\", Name: \"Fellah360 · alertes\" },\n                    To: [msg.destinataires], Subject: sujet, Text: texte, HTML: html };\n    node.status({ fill: \"blue\", shape: \"dot\", text: `Mailpit → ${msg.destinataires.Email} : ${G.libelle}` });\n}\nreturn msg;\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -346,31 +326,7 @@
         "libs": [],
         "wires": [
             [
-                "post_mail"
-            ]
-        ]
-    },
-    {
-        "id": "post_ntfy",
-        "type": "http request",
-        "z": "tab_reception",
-        "x": 1790,
-        "y": 260,
-        "name": "POST ntfy",
-        "method": "use",
-        "ret": "txt",
-        "paytoqs": "ignore",
-        "url": "",
-        "tls": "",
-        "persist": false,
-        "proxy": "",
-        "insecureHTTPParser": false,
-        "authType": "",
-        "senderr": false,
-        "headers": [],
-        "wires": [
-            [
-                "resultat"
+                "limiter"
             ]
         ]
     },
@@ -378,9 +334,9 @@
         "id": "post_mail",
         "type": "http request",
         "z": "tab_reception",
-        "x": 1790,
+        "x": 2000,
         "y": 340,
-        "name": "POST Mailpit",
+        "name": "POST Resend / Mailpit",
         "method": "use",
         "ret": "txt",
         "paytoqs": "ignore",
@@ -407,7 +363,7 @@
         "name": "réponse du service",
         "active": false,
         "tosidebar": true,
-        "console": false,
+        "console": true,
         "tostatus": true,
         "complete": "statusCode",
         "targetType": "msg",
@@ -421,7 +377,7 @@
         "z": "tab_reception",
         "x": 130,
         "y": 300,
-        "name": "erreurs (ntfy ou Mailpit arrêté…)",
+        "name": "erreurs (Kafka, FCM, Resend ou Mailpit…)",
         "scope": null,
         "uncaught": false,
         "wires": [
@@ -1016,6 +972,105 @@
         "mode": "link",
         "links": [
             "lien_demo_in"
+        ]
+    },
+    {
+        "id": "kafka_alertes",
+        "type": "function",
+        "z": "tab_reception",
+        "x": 150,
+        "y": 40,
+        "name": "Kafka : topic « alertes » (Spark)",
+        "func": "return msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// Consommateur Kafka du topic « alertes » (écrit par Spark Structured Streaming, src/spark/prevision.py)\nconst brokers = (env.get(\"KAFKA_BOOTSTRAP\") || \"kafka:9092\").split(\",\");\nconst sujet = env.get(\"KAFKA_TOPIC_ALERTES\") || \"alertes\";\nconst niveaux = { critique: \"alerte\", vigilance: \"attention\", information: \"info\" };\nconst titres = { crue: \"Risque de crue\", reserve_basse: \"Réserve basse\", baisse_rapide: \"Baisse rapide de la réserve\" };\nconst kafka = new kafkajs.Kafka({ clientId: \"nodered\", brokers, logLevel: kafkajs.logLevel.WARN,\n                                  retry: { retries: 30, initialRetryTime: 1000 } });\nconst consommateur = kafka.consumer({ groupId: \"nodered-alertes\" });\ncontext.set(\"consommateur\", consommateur);\nnode.status({ fill: \"grey\", shape: \"ring\", text: `connexion à ${brokers.join(\",\")}…` });\n(async () => {\n    try {\n        await consommateur.connect();\n        await consommateur.subscribe({ topic: sujet, fromBeginning: false });\n        node.status({ fill: \"green\", shape: \"dot\", text: `abonné au topic ${sujet}` });\n        await consommateur.run({\n            eachMessage: async ({ message }) => {\n                let a;\n                try { a = JSON.parse(message.value.toString()); }\n                catch (err) { node.warn(`message Kafka illisible : ${err.message}`); return; }\n                const e = {\n                    type: a.type, niveau: niveaux[a.niveau] || \"info\", niveau_spark: a.niveau,\n                    titre: `${titres[a.type] || a.type} · ${a.nom_lieu || a.lieu}`,\n                    message: a.message, source: \"spark-streaming (topic alertes)\",\n                    date: a.cree_le, recu_le: new Date().toISOString(),\n                    details: { id: a.id, modele: a.modele, lieu: a.nom_lieu || a.lieu, date_prevue: a.date_prevue,\n                               donnees: a.source, valeur_prevue: a.valeur_prevue, probabilite_crue: a.probabilite_crue,\n                               taux_prevu_pct: a.taux_prevu_pct, version_modele: a.version_modele }\n                };\n                Object.keys(e.details).forEach(k => e.details[k] == null && delete e.details[k]);\n                node.status({ fill: e.niveau === \"alerte\" ? \"red\" : \"yellow\", shape: \"dot\", text: e.titre });\n                node.send({ payload: e, topic: e.type });\n            }\n        });\n    } catch (err) {\n        node.status({ fill: \"red\", shape: \"ring\", text: err.message });\n        node.error(`Kafka : ${err.message}`);\n    }\n})();\n",
+        "finalize": "const c = context.get(\"consommateur\");\nif (c) { c.disconnect().catch(() => {}); }\n",
+        "libs": [
+            {
+                "var": "kafkajs",
+                "module": "kafkajs"
+            }
+        ],
+        "wires": [
+            [
+                "memoriser"
+            ]
+        ]
+    },
+    {
+        "id": "push",
+        "type": "function",
+        "z": "tab_reception",
+        "x": 1560,
+        "y": 260,
+        "name": "Push Firebase (FCM v1)",
+        "func": "// Notification push Firebase Cloud Messaging (API HTTP v1) sur le sujet « alertes » :\n// l'application mobile y est abonnée ; un appui ouvre l'écran Alertes.\nconst e = msg.payload;\nif (e.niveau === \"info\" && e.type !== \"promotion\") { return null; }\nlet jeton, projet;\ntry {\n    const auth = context.get(\"auth\");\n    jeton = await auth.getAccessToken();\n    projet = await auth.getProjectId();\n} catch (err) {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"compte de service Firebase absent ou invalide\" });\n    node.warn(`FCM désactivé : ${err.message}`);\n    return null;\n}\nconst sujet = env.get(\"FCM_TOPIC\") || \"alertes\";\nconst couleur = { alerte: \"#b42318\", attention: \"#b54708\", info: \"#216744\" }[e.niveau];\nmsg.url = `https://fcm.googleapis.com/v1/projects/${projet}/messages:send`;\nmsg.method = \"POST\";\nmsg.headers = { \"Authorization\": `Bearer ${jeton}`, \"Content-Type\": \"application/json\" };\nmsg.payload = { message: {\n    topic: sujet,\n    notification: { title: e.titre, body: e.message },\n    data: { type: String(e.type), niveau: String(e.niveau), ecran: \"alertes\" },\n    android: { priority: \"HIGH\", notification: { color: couleur, sound: \"default\" } }\n} };\nnode.status({ fill: e.niveau === \"alerte\" ? \"red\" : \"yellow\", shape: \"dot\", text: `${sujet} : ${e.titre}` });\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "// Jeton OAuth du compte de service Firebase (fichier monté en lecture seule, jamais versionné)\nconst fichier = env.get(\"FIREBASE_CREDENTIALS\") || \"/run/secrets/firebase.json\";\ncontext.set(\"auth\", new google.GoogleAuth({ keyFile: fichier, scopes: [\"https://www.googleapis.com/auth/firebase.messaging\"] }));\n",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "google",
+                "module": "google-auth-library"
+            }
+        ],
+        "wires": [
+            [
+                "post_push"
+            ]
+        ]
+    },
+    {
+        "id": "post_push",
+        "type": "http request",
+        "z": "tab_reception",
+        "x": 1790,
+        "y": 260,
+        "name": "POST FCM",
+        "method": "use",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "wires": [
+            [
+                "resultat"
+            ]
+        ]
+    },
+    {
+        "id": "limiter",
+        "type": "delay",
+        "z": "tab_reception",
+        "x": 1790,
+        "y": 300,
+        "name": "1 e-mail / s",
+        "pauseType": "rate",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "allowrate": false,
+        "outputs": 1,
+        "wires": [
+            [
+                "post_mail"
+            ]
         ]
     }
 ]
