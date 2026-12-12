@@ -29,7 +29,7 @@ from pathlib import Path
 import yaml
 from pyspark.sql import DataFrame, SparkSession
 
-from src.spark.session import RACINE, chemin, session
+from src.spark.session import RACINE, cacher, chemin, session
 
 log = logging.getLogger("gold")
 RAPPORT = RACINE / "reports" / "gold" / "resume.json"
@@ -248,7 +248,7 @@ def construire(params: dict) -> dict:
     debut = time.time()
     spark = session("fellah360-gold")
     vues_silver(spark, params)
-    spark.table("meteo_cumuls").cache()
+    spark.table("meteo_cumuls").transform(cacher)
 
     sorties = {
         "features_m2": ecrire(spark.sql(features_m2_sql(params)), params, "features_m2", "station"),

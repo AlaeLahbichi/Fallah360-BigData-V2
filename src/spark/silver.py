@@ -45,7 +45,7 @@ from src.features.et0 import et0_fao56
 from src.parse.barrages import SituationIllisible, lire_situation
 from src.parse.grilles import GrilleIllisible, est_synthese, lire_grille
 from src.spark import hydrologie as h
-from src.spark.session import RACINE, chemin, session
+from src.spark.session import RACINE, cacher, chemin, session
 
 log = logging.getLogger("silver")
 RAPPORTS = RACINE / "reports"
@@ -247,7 +247,7 @@ def table_debits(spark: SparkSession, params: dict, grilles: DataFrame, meteo: D
                              "nse_validation": round(score, 3), "derniere_mesure": derniere.date(),
                              "coefficients": json.dumps(dict(zip(h.NOMS_DEBIT, np.round(coef, 4).tolist())))})
 
-    simules = entree.groupBy("lieu").applyInPandas(simuler, SCHEMA_DEBITS_SIMULES).cache()
+    simules = entree.groupBy("lieu").applyInPandas(simuler, SCHEMA_DEBITS_SIMULES).transform(cacher)
     debits = (reels.withColumn("source", F.lit("reel"))
               .unionByName(simules.select("lieu", "date", "debit_m3s", F.lit("simulee").alias("qualite"),
                                           F.lit("simule").alias("source")))
@@ -282,7 +282,7 @@ def table_barrages(spark: SparkSession, params: dict, reels: DataFrame, meteo: D
                              "apport_mm3_par_mm": round(apport, 5), "prelevement_base_mm3_j": round(prelevement, 5),
                              "remplissage_cible_pct": round(100 * cible, 2)})
 
-    simules = entree.groupBy("lieu").applyInPandas(simuler, SCHEMA_BARRAGES_SIMULES).cache()
+    simules = entree.groupBy("lieu").applyInPandas(simuler, SCHEMA_BARRAGES_SIMULES).transform(cacher)
     colonnes = ["lieu", "date", "reserve_mm3", "taux_remplissage_pct", "source"]
     barrages = (reels.withColumn("source", F.lit("reel")).select(*colonnes)
                 .unionByName(simules.withColumn("source", F.lit("simule")).select(*colonnes)))
@@ -338,15 +338,15 @@ def graphique_m4(spark: SparkSession, params: dict) -> dict:
 def construire(params: dict) -> dict:
     debut = time.time()
     spark = session("fellah360-silver")
-    grilles = lire_grilles(spark, params).cache()
-    reels = lire_barrages_reels(spark, params).cache()
-    nasa = lire_nasa(spark).cache()
+    grilles = lire_grilles(spark, params).transform(cacher)
+    reels = lire_barrages_reels(spark, params).transform(cacher)
+    nasa = lire_nasa(spark).transform(cacher)
 
-    lieux = table_lieux(spark, params, reels).cache()
+    lieux = table_lieux(spark, params, reels).transform(cacher)
     ecrire(lieux, "lieux", partition=None)
     meteo, facteurs = table_meteo(spark, params, grilles, nasa, lieux)
     ecrire(meteo, "meteo")
-    meteo = spark.read.format("delta").load(chemin("silver", "meteo")).cache()     # relue : calcul fait une fois
+    meteo = spark.read.format("delta").load(chemin("silver", "meteo")).transform(cacher)     # relue : calcul fait une fois
 
     debits, controle_debits = table_debits(spark, params, grilles, meteo)
     ecrire(debits, "debits")

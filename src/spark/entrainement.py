@@ -57,7 +57,7 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from src.spark.gold import destination, version_delta
-from src.spark.session import RACINE, session
+from src.spark.session import RACINE, cacher, session
 
 log = logging.getLogger("entrainement")
 RAPPORT = RACINE / "reports" / "mllib" / "metriques.json"
@@ -294,7 +294,7 @@ def donnees_m2(spark: SparkSession, params: dict) -> tuple[DataFrame, dict]:
           .where("jeu IS NOT NULL")
           .withColumn("pli", (F.col("saison") % k).cast("int"))
           .withColumn("bloc", F.concat_ws("_", "station", F.date_format("date", "yyyy-MM")))
-          .cache())
+          .transform(cacher))
     return df, {"gold_features_m2": chemin, "gold_features_m2_version": version}
 
 
@@ -334,7 +334,7 @@ def entrainer_m2(spark: SparkSession, params: dict) -> dict:
                          # régime de la fourchette : oued à sec si le débit du jour ET le débit prévu sont < 1 m³/s
                          .withColumn("regime", F.when(F.greatest("debit_j", "debit_pred") >= 1, "ecoulement")
                                      .otherwise("sec")))
-    p_val, p_test = predire(val).cache(), predire(test).cache()
+    p_val, p_test = predire(val).transform(cacher), predire(test).transform(cacher)
     fourchette = {reg: p_val.where(f"regime = '{reg}'").approxQuantile("residu_log", [0.1, 0.9], 0.001)
                   for reg in ("sec", "ecoulement")}
     couverture = p_test.join(spark.createDataFrame([(k, *v) for k, v in fourchette.items()], "regime string, "
@@ -410,10 +410,10 @@ def entrainer_m2(spark: SparkSession, params: dict) -> dict:
     duree = round(time.time() - debut, 1)
     predire = lambda d: (probas(modele)(d)
                          .withColumn("persistance", (F.col("debit_j") >= seuil_crue).cast("double")))
-    p_val, p_test = predire(val).cache(), predire(test).cache()
+    p_val, p_test = predire(val).transform(cacher), predire(test).transform(cacher)
     seuil = seuil_fbeta(p_val, "proba", "crue_j1", beta)
     p_test = p_test.join(reg_test, ["station", "date"]) \
-        .withColumn("via_debit", (F.col("debit_pred") >= seuil_crue).cast("double")).cache()
+        .withColumn("via_debit", (F.col("debit_pred") >= seuil_crue).cast("double")).transform(cacher)
     metriques = {
         "validation": metriques_classification(p_val, "proba", "crue_j1", seuil),
         "test": metriques_classification(p_test, "proba", "crue_j1", seuil),
@@ -482,13 +482,13 @@ def entrainer_m4(spark: SparkSession, params: dict) -> dict:
     df = (df.dropna(subset=[*bruts, "reserve_j7"]).withColumn("pli", (F.col("annee") % conf["plis_cv"]).cast("int"))
           .withColumn("bloc", F.concat_ws("_", "barrage", F.weekofyear("date").cast("string"))))
     annee_val = m4["annee_validation"]
-    train = df.where(f"source = 'simule' AND annee < {annee_val}").cache()
-    val = df.where(f"source = 'simule' AND annee >= {annee_val}").cache()
+    train = df.where(f"source = 'simule' AND annee < {annee_val}").transform(cacher)
+    val = df.where(f"source = 'simule' AND annee >= {annee_val}").transform(cacher)
     sr = m4["split_reel"]
     entre = lambda bornes: (f"source = 'reel' AND date BETWEEN DATE '{bornes[0]}' AND DATE '{bornes[1]}' "
                             f"AND date_add(date, {m4['horizon_j']}) <= DATE '{bornes[1]}'")
-    calage = df.where(entre(sr["calage"])).cache()
-    reel = df.where(entre(sr["evaluation"])).cache()
+    calage = df.where(entre(sr["calage"])).transform(cacher)
+    reel = df.where(entre(sr["evaluation"])).transform(cacher)
     tailles = {"train_simule": train.count(), "validation_simulee": val.count(), "calage_reel": calage.count(),
                "evaluation_reelle": reel.count()}
 
@@ -521,7 +521,7 @@ def entrainer_m4(spark: SparkSession, params: dict) -> dict:
     a = min(mae_a, key=lambda x: (round(mae_a[x], 6), -x))
     predire = predire_avec(modele, a)
 
-    p_val, p_reel = predire_avec(modele)(val).cache(), predire(reel).cache()
+    p_val, p_reel = predire_avec(modele)(val).transform(cacher), predire(reel).transform(cacher)
     q10, q90 = predire(calage).approxQuantile("residu_rel", [0.1, 0.9], 0.001)     # fourchette calée sur août réel
     couverture = p_reel.where(F.col("residu_rel").between(q10, q90)).count() / max(p_reel.count(), 1)
     metriques = {

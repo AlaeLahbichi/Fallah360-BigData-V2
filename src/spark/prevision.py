@@ -30,7 +30,7 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from src.spark import gold
-from src.spark.session import RACINE, chemin, kafka_bootstrap
+from src.spark.session import RACINE, cacher, chemin, kafka_bootstrap, liberer
 
 log = logging.getLogger("prevision")
 PARAMS = yaml.safe_load((RACINE / "params.yaml").read_text(encoding="utf-8"))
@@ -296,7 +296,7 @@ def publier(spark: SparkSession, previsions: DataFrame | None, params: dict = PA
     """MERGE des prévisions et des alertes dans gold ; les alertes nouvelles partent dans Kafka. Idempotent."""
     if previsions is None:
         return {"previsions": 0, "alertes": 0, "nouvelles": 0}
-    previsions = previsions.cache()
+    previsions = previsions.transform(cacher)
     n = previsions.count()
     if n == 0:
         return {"previsions": 0, "alertes": 0, "nouvelles": 0}
@@ -311,13 +311,13 @@ def _publier(spark: SparkSession, previsions: DataFrame, n: int, tables: dict, p
     s = uuid.uuid4().hex[:8]
     previsions.createOrReplaceTempView(f"previsions_lot_{s}")
     spark.read.format("delta").load(chemin("silver", "lieux")).createOrReplaceTempView(f"lieux_alertes_{s}")
-    alertes = spark.sql(alertes_sql(params, f"previsions_lot_{s}", f"lieux_alertes_{s}")).cache()
+    alertes = spark.sql(alertes_sql(params, f"previsions_lot_{s}", f"lieux_alertes_{s}")).transform(cacher)
     dest = chemin("gold", tables["alertes"])
     if DeltaTable.isDeltaTable(spark, dest):
         nouvelles = alertes.join(spark.read.format("delta").load(dest).select("id"), "id", "left_anti")
     else:
         nouvelles = alertes
-    nouvelles = nouvelles.cache()
+    nouvelles = nouvelles.transform(cacher)
     n_nouvelles = nouvelles.count()
     if alertes.count():
         _merge(spark, alertes, tables["alertes"], ["id"], mise_a_jour=False)
@@ -327,9 +327,7 @@ def _publier(spark: SparkSession, previsions: DataFrame, n: int, tables: dict, p
          .write.format("kafka").option("kafka.bootstrap.servers", kafka_bootstrap())
          .option("topic", params["alertes"]["topic"]).save())
     resultat = {"previsions": n, "alertes": alertes.count(), "nouvelles": n_nouvelles}
-    previsions.unpersist()
-    alertes.unpersist()
-    nouvelles.unpersist()
+    liberer(previsions, alertes, nouvelles)
     return resultat
 
 

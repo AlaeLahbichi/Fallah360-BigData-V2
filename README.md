@@ -57,7 +57,7 @@ Prefect orchestre : collecte, producteur Kafka, jobs Spark SQL, réentraînement
 | 13 | Prefect : collecte, producteur, gold, surveillance du streaming, réentraînement avec promotion si meilleur, maintenance Delta (OPTIMIZE, VACUUM), incidents vers Node-RED | ✅ `make flows` |
 | 14 | Kubernetes (kind) : Kafka, job Spark Structured Streaming, API Spark ×2, MLflow, web, Prefect | ✅ `./start.sh --k8s` |
 | 15 | Notebook livrable : collecte, streaming Kafka, Spark SQL, Delta (historique, MERGE, voyage dans le temps), MLlib, décision | ✅ `make notebook` |
-| 16 | Databricks (bonus) : bronze dans un Volume, flux de fichiers, MLflow géré | à faire |
+| 16 | Databricks (bonus) : bronze dans un Volume, flux de fichiers, MLflow géré | ✅ `make databricks` |
 | 17 | Finalisation : README, tests, lancement de zéro | en cours |
 
 L'API (http://localhost:8000/docs) démarre une SparkSession et charge les trois modèles `@champion` une seule
@@ -205,6 +205,36 @@ encore leur variation sur 7 jours), 1 alerte de vigilance crue (Aït Melloul, 13
 Prérequis : `./start.sh` (ou `make services`), puis `make silver gold entrainer` faits une fois. Sur Databricks, la
 cellule de configuration bascule seule : bronze lu dans un Volume Unity Catalog, flux simulé par des fichiers JSON au
 lieu de Kafka, MLflow de Databricks.
+
+## Databricks (bonus)
+
+Le **même notebook** tourne sur Databricks Free Edition (calcul serverless), sans être réécrit : sa cellule de
+configuration détecte la plateforme et ne change que ce qui doit l'être.
+
+| | Local (`make notebook`) | Databricks (`make databricks`) |
+|---|---|---|
+| Données | MinIO (`s3a://bronze`, `silver`, `gold`) | Volume Unity Catalog `/Volumes/workspace/hydrotwin/donnees` |
+| Flux temps réel | Kafka | dossier de fichiers JSON lu par Structured Streaming |
+| MLflow | serveur local (expérience `fellah360-notebook`) | MLflow de Databricks (expérience `mlflow-hydrotwin`, à côté du notebook) |
+| Cache Spark | `.cache()` | aucun (interdit en serverless) : `cacher()` de `src/spark/session.py` |
+
+`make databricks` (= `python -m src.cloud.databricks`, [src/cloud/databricks.py](src/cloud/databricks.py)) :
+
+1. crée le schéma `hydrotwin` et le Volume `donnees` (catalogue `workspace` de Free Edition, faute de pouvoir en créer un) ;
+2. y dépose le bronze de `data/raw` (fichiers déjà présents et de même taille sautés) ;
+3. importe `src/`, `params.yaml` et le notebook dans `/Users/<vous>/fellah360` ;
+4. lance le notebook une fois (job serverless), suit son exécution et exporte le résultat, adresse e-mail masquée, dans
+   [reports/databricks/hydrotwin_databricks.html](reports/databricks/hydrotwin_databricks.html).
+
+Options : `ARGS=--sans-donnees` (bronze déjà déposé), `ARGS=--sans-lancer` (préparer sans exécuter), `--sans-code`.
+Prérequis : `DATABRICKS_HOST` et `DATABRICKS_TOKEN` dans `.env` (jeton personnel : Settings → Developer → Access
+tokens, portée **`all-apis`**). Sans ces deux variables, rien n'est envoyé : tout le reste du projet fonctionne sans
+Databricks.
+
+Contraintes du calcul serverless, prises en compte dans le notebook : environnement serverless **4** (métadonnées du
+notebook, nécessaire à MLlib), `openpyxl` installé par `%pip`, `SPARKML_TEMP_DFS_PATH` dans le Volume, adresses du
+suivi et du registre MLflow fixées, chemin du `MERGE` calculé hors de `foreachBatch`. Résultat (12/12/2026) :
+exécution complète en 7 min 38 s, mêmes métriques qu'en local (M2 débit RMSE 10.38 contre 11.31 pour la persistance).
 
 ## Prérequis
 

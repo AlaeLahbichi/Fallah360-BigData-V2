@@ -8,7 +8,7 @@ VENV_BIN := .venv/bin
 
 ADB ?= $(HOME)/Library/Android/sdk/platform-tools/adb
 
-.PHONY: help setup lock services services-down socle-verifier ingest silver gold entrainer produire streaming streaming-une-fois streaming-bilan prefect-serveur api openapi docker-api docker-api-down eval-assistant web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes ingest-flow flows maintenance notebook test lint
+.PHONY: help setup lock services services-down socle-verifier ingest silver gold entrainer produire streaming streaming-une-fois streaming-bilan prefect-serveur api openapi docker-api docker-api-down eval-assistant web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes ingest-flow flows maintenance notebook databricks test lint
 
 help:            ## Affiche cette aide
 	@grep -hE '^[a-z0-9-]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -130,6 +130,8 @@ flows:           ## Étape 13 : sert les flows Prefect avec leurs plannings (col
 	$(PY) -m src.flows.deploiements
 maintenance:     ## Étape 13 : OPTIMIZE + VACUUM des tables Delta (bronze/kafka, silver, gold)
 	$(PY) -m src.spark.maintenance
+databricks:      ## Étape 16 : bronze dans un Volume, code et notebook importés, notebook lancé sur Databricks (serverless)
+	$(PY) -m src.cloud.databricks $(ARGS)
 notebook:        ## Étape 15 : exécute notebooks/hydrotwin.ipynb de bout en bout (NB_RECONSTRUIRE=1 : recalcule silver et gold)
 	cd notebooks && ../$(VENV_BIN)/jupyter nbconvert --to notebook --execute --inplace \
 		--ExecutePreprocessor.timeout=1800 --ExecutePreprocessor.kernel_name=python3 hydrotwin.ipynb

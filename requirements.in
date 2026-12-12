@@ -31,6 +31,9 @@ ipykernel
 nbconvert
 nbclient
 matplotlib
+# Databricks (étape 16) : dépôt du bronze dans un Volume, import du code et lancement du notebook
+databricks-sdk
+
 # Qualité
 pytest
 ruff

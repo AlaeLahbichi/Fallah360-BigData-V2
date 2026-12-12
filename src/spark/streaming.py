@@ -121,12 +121,16 @@ def mesures(spark: SparkSession, type_: str) -> DataFrame:
 
 def fusion(table: str, cles: list[str], apres=None):
     """Fonction foreachBatch : MERGE du micro-lot dans silver/<table> (créée au premier lot), clé `cles` ;
-    puis `apres(lot, id_lot)` (prévisions M2 / M4 et alertes, étape 8), une fois le lot écrit dans silver."""
+    puis `apres(lot, id_lot)` (prévisions M2 / M4 et alertes, étape 8), une fois le lot écrit dans silver.
+    Le chemin est calculé ici, une fois : sur Databricks serverless, foreachBatch s'exécute dans un autre processus
+    Python, qui ne voit pas l'environnement du notebook (FELLAH_VOLUME, DATABRICKS_RUNTIME_VERSION)."""
+    dest = chemin("silver", table)
+
     def fusionner(lot: DataFrame, id_lot: int) -> None:
         lot = lot.dropDuplicates(cles)
         if lot.isEmpty():
             return
-        spark, dest = lot.sparkSession, chemin("silver", table)
+        spark = lot.sparkSession
         if not DeltaTable.isDeltaTable(spark, dest):
             lot.limit(0).write.format("delta").partitionBy("lieu").save(dest)
         condition = " AND ".join(f"c.{k} = n.{k}" for k in cles)

@@ -47,6 +47,19 @@ def sur_databricks() -> bool:
     return "DATABRICKS_RUNTIME_VERSION" in os.environ
 
 
+def cacher(df):
+    """df.cache() ; sur Databricks serverless (Spark Connect), où le cache est interdit, df tel quel.
+    S'emploie avec transform : df.transform(cacher)."""
+    return df if sur_databricks() else df.cache()
+
+
+def liberer(*dfs) -> None:
+    """unpersist() des DataFrames mis en cache par cacher (rien sur Databricks)."""
+    if not sur_databricks():
+        for df in dfs:
+            df.unpersist()
+
+
 def kafka_bootstrap() -> str:
     return os.getenv("KAFKA_BOOTSTRAP", "localhost:9094")
 
