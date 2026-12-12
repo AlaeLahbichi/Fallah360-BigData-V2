@@ -10,20 +10,21 @@ htmlcov/
 # Secrets : ne jamais commiter
 .env
 
-# Données : suivies par DVC, pas par Git. DVC écrit lui-même les .gitignore de data/
-# pour chaque sortie ; seuls les petits fichiers .dvc et dvc.lock vont dans Git.
+# Données : suivies par DVC, pas par Git. DVC écrit lui-même les .gitignore de data/ ;
+# seuls les petits fichiers .dvc vont dans Git. Les couches bronze / silver / gold vivent dans MinIO.
 
-# Modèles enregistrés par les workflows Orange (recréés à chaque ouverture)
-orange/orange_M*/modeles/
+# Spark (fichiers locaux créés au lancement d'une session)
+spark-warehouse/
+metastore_db/
+derby.log
 
 # Journaux d'entraînement (volumineux, recréés à chaque exécution)
 reports/logs/
 reports/latence/
 
-# MLflow / H2O en local
+# MLflow en local
 mlruns/
 mlartifacts/
-h2o_logs/
 
 # Outils
 graphify-out/
@@ -32,12 +33,9 @@ graphify-out/
 .vscode/
 node_modules/
 
-# Phase 8 · Automatisation : fichiers déposés, résultats des flows (recréés), état local de la surveillance
+# Automatisation : fichiers déposés à la main, résultats des flows (recréés)
 data/depot/
-reports/previsions/
-reports/simulations/
-reports/surveillance/*
-!reports/surveillance/reference_*.json
+reports/ingestion.json
 # Node-RED : seul flows.json est versionné (la clé des identifiants est dans .config.runtime.json)
 nodered/*
 !nodered/flows.json
@@ -48,3 +46,9 @@ mlflow.db
 presentation/
 soutenance/
 *.pdf
+mobile/android/app/google-services.json
+secrets/
+
+# Configuration locale de l'éditeur et des assistants (hors dépôt)
+CLAUDE.md
+.claude/

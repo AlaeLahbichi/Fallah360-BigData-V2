@@ -1,29 +1,24 @@
 # Dépendances directes. La version figée est dans requirements.txt (pip-compile).
-# Données
-pandas
+# Java 17 est nécessaire pour Spark.
+#
+# Traitement Big Data : Spark (Structured Streaming, Spark SQL, MLlib) et Delta Lake.
+# delta-spark 4.4 accepte au plus PySpark 4.2.0 : les deux versions vont ensemble.
+pyspark==4.2.0
+delta-spark==4.4.1
+# Données (collecte data.gov.ma et NASA POWER, lecture des fichiers Excel)
+pandas<3                           # PySpark 4.2 ne gère pas encore complètement pandas 3
 numpy
 openpyxl
 pyarrow
 requests
 pyyaml
-pyproj
-# Versionnement et suivi
+# Versionnement et suivi des modèles
 dvc[s3]
 mlflow
 boto3
-# Modélisation (AutoML et modèles explicables)
-scikit-learn
-flaml[automl]
-h2o<3.48                           # 3.48 exige une licence commerciale au démarrage : 3.46 = dernière version libre
-interpret
-mapie
-# Explicabilité et équité
-shap
-lime
-fairlearn
 # Orchestration
 prefect
-# API
+# API (backend Spark)
 fastapi
 uvicorn[standard]
 pydantic
@@ -32,4 +27,3 @@ httpx
 # Qualité
 pytest
 ruff
-locust

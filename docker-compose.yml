@@ -1,5 +1,8 @@
-# Services du projet : base de données, stockage objet, serveur MLflow (make services) ;
-# phase 6 : API de prévision et scoreur H2O (make docker-api) ; phase 8 : alertes Node-RED, ntfy, Mailpit (make alertes).
+# Services de Fellah360 · HydroTwin (version Big Data) :
+#   socle    : PostgreSQL (base de MLflow), MinIO (data lake bronze / silver / gold, DVC, artefacts MLflow), MLflow
+#   flux     : Kafka (mode KRaft, sans ZooKeeper) et la création des topics
+#   appli    : API (backend Spark)
+#   alertes  : Node-RED et Mailpit (tests des e-mails)
 # Arrêter : docker compose down
 services:
   postgres:
@@ -56,33 +59,60 @@ services:
       - --artifacts-destination=s3://mlflow-artifacts
       - --serve-artifacts
       # Noms acceptés dans l'en-tête Host (protection DNS rebinding de MLflow 3) : le Mac, et « mlflow » pour
-      # les conteneurs du même réseau (API, scoreur H2O).
+      # les conteneurs du même réseau (API).
       - --allowed-hosts=localhost,localhost:5000,127.0.0.1,127.0.0.1:5000,mlflow,mlflow:5000
     ports: ["5000:5000"]
 
-  # Phase 6 · Scoreur H2O : fait tourner les champions H2O (Java + H2O), pour que l'API reste légère.
-  # Réseau interne seulement (aucun port publié) : seule l'API l'appelle.
-  scoreur-h2o:
-    build: {context: ., dockerfile: docker/scoreur-h2o.Dockerfile}
-    image: fellah360-scoreur-h2o:0.1
-    depends_on: [mlflow]
+  # Kafka en mode KRaft (un seul nœud, broker et contrôleur à la fois, sans ZooKeeper).
+  # Deux portes d'entrée : kafka:9092 pour les conteneurs du réseau Docker, localhost:9094 pour le Mac
+  # (producteur, Spark Structured Streaming lancé depuis .venv).
+  kafka:
+    image: apache/kafka:4.3.2
     environment:
-      MLFLOW_TRACKING_URI: http://mlflow:5000
-      H2O_MEMOIRE: 1G
-    expose: ["8001"]
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNE://:9092,EXTERNE://:9094,CONTROLEUR://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNE://kafka:9092,EXTERNE://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNE:PLAINTEXT,EXTERNE:PLAINTEXT,CONTROLEUR:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNE
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLEUR
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"      # les topics sont créés explicitement par kafka-init
+      KAFKA_LOG_RETENTION_HOURS: 168
+    ports: ["9094:9094"]
+    volumes: [kafkadata:/var/lib/kafka/data]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
     restart: unless-stopped
 
-  # Phase 6 · API de prévision : http://localhost:8000/docs
-  # Charge les @champion depuis MLflow au démarrage ; tables de facteurs (DVC) en lecture seule.
+  # Crée les topics une fois au démarrage, puis s'arrête (voir docker/kafka-init.sh).
+  kafka-init:
+    image: apache/kafka:4.3.2
+    depends_on:
+      kafka: {condition: service_healthy}
+    volumes: ["./docker/kafka-init.sh:/kafka-init.sh:ro"]
+    entrypoint: ["/bin/bash", "/kafka-init.sh"]
+
+  # API (backend Spark) : http://localhost:8000/docs
   api:
     build: .
-    image: fellah360-api:0.1
+    image: fellah360-api:0.2
     depends_on:
       mlflow: {condition: service_started}
-      scoreur-h2o: {condition: service_healthy}
+      kafka-init: {condition: service_completed_successfully}
     environment:
       MLFLOW_TRACKING_URI: http://mlflow:5000
-      SCOREUR_H2O_URL: http://scoreur-h2o:8001
+      KAFKA_BOOTSTRAP: kafka:9092
+      S3_ENDPOINT: http://minio:9000
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
       API_JWT_SECRET: ${API_JWT_SECRET}
       API_MDP_AGRICULTEUR: ${API_MDP_AGRICULTEUR}
       API_MDP_CONSEILLER: ${API_MDP_CONSEILLER}
@@ -90,35 +120,20 @@ services:
       # assistant (LLM via OpenRouter) : facultatif ; sans clé, l'assistant répond avec les modèles seuls
       API_KEY_OPENROUTER: ${API_KEY_OPENROUTER:-}
       ASSISTANT_MODELES: ${ASSISTANT_MODELES:-}
-    # historiques NASA POWER (années analogues de la saison 2026-2027, M1 et M4) : lecture seule aussi
-    volumes: ["./data/processed:/app/data/processed:ro", "./data/raw/nasa_power:/app/data/raw/nasa_power:ro",
-              "./data/raw/nasa_power_tensift:/app/data/raw/nasa_power_tensift:ro"]
     ports: ["8000:8000"]
     restart: unless-stopped
 
-  # --- Phase 8 · Alertes (make alertes) -------------------------------------------------------------------------
-  # Node-RED reçoit les événements des flows Prefect (POST http://localhost:1880/evenement) et les répartit :
-  # notification sur le téléphone (ntfy), e-mail (Mailpit) et tableau de bord (http://localhost:1880/tableau).
+  # --- Alertes ----------------------------------------------------------------------------------------------------
+  # Node-RED reçoit les alertes (topic Kafka « alertes », événements Prefect sur POST http://localhost:1880/evenement)
+  # et les envoie par e-mail (Resend, ou Mailpit pendant les tests) et en notification push (Firebase).
   nodered:
     image: nodered/node-red:4.1
     environment:
       TZ: Africa/Casablanca
-      NTFY_URL: http://ntfy:80
-      NTFY_TOPIC: fellah360
       MAILPIT_URL: http://mailpit:8025/api/v1/send
     volumes: ["./nodered:/data"]       # flows.json (versionné) ; Node-RED y écrit aussi ses fichiers internes
     ports: ["1880:1880"]
-    depends_on: [ntfy, mailpit]
-    restart: unless-stopped
-
-  # Notifications sur le téléphone : serveur ntfy LOCAL (rien ne sort du Mac). Application ntfy sur le téléphone,
-  # abonnement « fellah360 » au serveur http://127.0.0.1:8090 (câble USB + adb reverse tcp:8090 tcp:8090).
-  ntfy:
-    image: binwiederhier/ntfy:v2.14.0
-    command: serve
-    environment:
-      NTFY_BASE_URL: http://localhost:8090
-    ports: ["8090:80"]
+    depends_on: [mailpit]
     restart: unless-stopped
 
   # E-mails : Mailpit capture les messages en local (aucun envoi réel) ; boîte de réception http://localhost:8025
@@ -130,3 +145,4 @@ services:
 volumes:
   pgdata:
   miniodata:
+  kafkadata:
