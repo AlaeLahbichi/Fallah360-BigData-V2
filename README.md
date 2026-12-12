@@ -48,7 +48,8 @@ Prefect orchestre : collecte, producteur Kafka, jobs Spark SQL, réentraînement
 | 4 | Producteur : rejoue silver jour par jour dans les topics Kafka `debits` et `barrages` | ✅ `make produire` |
 | 5 | Spark Structured Streaming : Kafka → `bronze/kafka` → silver (MERGE, watermark, fenêtres de 7 jours) | ✅ `make streaming` |
 | 6 | Spark SQL vers gold (Delta) : `features_m2`, `features_m4` (fonctions de fenêtre), agrégats décisionnels | ✅ `make gold` |
-| 7 à 17 | MLlib, API Spark, web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
+| 7 | Spark MLlib (GBT, Random Forest) + MLflow : M2 débit et crue, M4 barrages, validation croisée, registre `@champion` | ✅ `make entrainer` |
+| 8 à 17 | Prévision dans le flux, API Spark, web, mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
 
 Tant que l'étape 9 n'est pas faite, l'API définit déjà le contrat des prévisions (`/predict/debit`,
 `/predict/barrages`, `/alertes`, `/stations`), mais ces points d'accès répondent 503.
@@ -96,6 +97,32 @@ valeur d'un autre jour.
 | `agregats/barrages_saisons` | barrage, saison climatique, source | remplissage moyen, min, max, réserve en fin de saison, écart à la normale |
 
 Contrôle : `reports/gold/resume.json` (volumes, version Delta de chaque table, 525 paires réelles J → J+7 pour M4).
+
+## Modèles Spark MLlib (MLflow)
+
+`make entrainer` (≈ 5 min sur 12 cœurs) entraîne trois pipelines MLlib (`StringIndexer` → `VectorAssembler` →
+modèle), choisit les hyperparamètres par **validation croisée** (`CrossValidator`, plis = saisons ou années
+entières, `parallelism` = 4), les évalue, puis les journalise dans MLflow (expérience `fellah360-bigdata`) :
+paramètres, métriques, importance des facteurs, **version Delta** des tables gold lues, modèle (`mlflow.spark`).
+Spark MLlib ne calcule que sur CPU (pas de backend GPU Metal sur Mac) : l'entraînement utilise tous les cœurs.
+
+| Modèle (registre) | Algorithme · cible | Données | Test | Persistance |
+|---|---|---|---|---|
+| `m2_debit_spark` | GBT · correction de la persistance en log | réel, train 1981-2015, test 2020-2023 | RMSE 11,02 m³/s · MAE 0,40 · R² 0,46 | RMSE 11,31 · MAE 0,47 · R² 0,43 |
+| `m2_crue_spark` | Random Forest pondéré · crue de J+1 | idem (seuil de décision choisi sur 2016-2019) | rappel 57 % · précision 31 % · F1 0,40 · AUC-PR 0,64 | rappel 57 % · précision 57 % · F1 0,57 |
+| `m4_barrages_spark` | GBT · variation à 7 j / capacité | train simulé (1970-2020), évaluation réelle sept.-nov. 2026 (395 paires) | MAE 0,91 Mm³ · RMSE 1,87 | MAE 0,93 · RMSE 1,87 |
+
+Un modèle n'est promu `@champion` que s'il passe sa **porte de qualité** (meilleur que la persistance :
+RMSE et MAE en m³/s pour le débit ; rappel ≥ persistance et AUC-PR ≥ 2 × taux de crue pour la crue ; MAE réelle
+pour M4). Ce qu'il faut savoir en lisant ces chiffres :
+- la période de test 2020-2023 est sèche (7 jours de crue seulement) : les scores de crue sont très incertains, et
+  aucun des 3 *débuts* de crue n'est anticipé ;
+- M4 apprend sur un réservoir simulé : sur le réel, il fait à peine mieux que la persistance (sa prévision de la
+  *variation* à 7 jours n'explique presque rien, R² ≈ 0) ; sa fourchette 80 % couvre 70 % des cas réels ;
+- la porte du débit était d'abord calculée en échelle log ; elle a été changée pour l'échelle m³/s, car sur les
+  jours à sec la persistance y est exacte et masque les crues (modèle v1 non promu, v2 promu).
+
+Détail : `reports/mllib/metriques.json` et l'interface MLflow (http://localhost:5000).
 
 ## Flux temps réel (Kafka → Spark Structured Streaming)
 

@@ -204,7 +204,11 @@ m2:
 m4:
   seuil_grand_mm3: 40                  # groupe « grand » (≥ 40 Mm³) ou « petit » barrage
   horizon_j: 7
-  annee_validation: 2021               # simulé : années ≥ 2021 gardées pour la fourchette d'erreur
+  annee_validation: 2021               # simulé : années ≥ 2021 gardées pour la validation
+  # Réel (J et J+7 publiés) : août cale la fourchette d'erreur, septembre → novembre sert à l'évaluation
+  split_reel:
+    calage: ["2026-08-01", "2026-08-31"]
+    evaluation: ["2026-09-01", "2026-11-30"]
   facteurs:
     utilises:
       - barrage_idx
@@ -230,11 +234,12 @@ m4:
       max_iter: 60
       grille: {maxDepth: [4, 6], stepSize: [0.05, 0.1]}
 
-# MLflow : expérience et registre (alias « champion » = modèle servi par le flux et l'API)
+# MLflow : expérience et registre (alias « champion » = modèle servi par le flux et l'API). Noms en « _spark » :
+# les anciens modèles scikit-learn du projet MLOps (m2_debit, m4_barrages) restent dans le registre, sans mélange.
 mlflow:
   experience: fellah360-bigdata
   alias: champion
-  modeles: {debit: m2_debit, crue: m2_crue, barrages: m4_barrages}
+  modeles: {debit: m2_debit_spark, crue: m2_crue_spark, barrages: m4_barrages_spark}
 
 # Règles de risque appliquées à chaque prévision du flux (étape 8)
 alertes:

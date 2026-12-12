@@ -1,0 +1,198 @@
+{
+  "m2_debit": {
+    "version": "2",
+    "promu": true,
+    "duree_cv_s": 64.2,
+    "params": {
+      "maxDepth": 4,
+      "stepSize": 0.05,
+      "maxIter": 60,
+      "minInstancesPerNode": 1,
+      "subsamplingRate": 0.8,
+      "maxBins": 32
+    },
+    "metriques": {
+      "validation": {
+        "rmse": 9.4626,
+        "mae": 0.6778,
+        "r2": 0.1005,
+        "n": 2550
+      },
+      "test": {
+        "rmse": 11.0246,
+        "mae": 0.4047,
+        "r2": 0.4614,
+        "n": 2920,
+        "couverture_fourchette_80": 0.849
+      },
+      "test_log": {
+        "rmse": 0.1891,
+        "mae": 0.0304,
+        "r2": 0.3922,
+        "n": 2920
+      },
+      "test_persistance": {
+        "rmse": 11.31,
+        "mae": 0.468,
+        "r2": 0.4332,
+        "n": 2920
+      },
+      "test_persistance_log": {
+        "rmse": 0.1686,
+        "mae": 0.0131,
+        "r2": 0.5172,
+        "n": 2920
+      }
+    },
+    "fourchette_residu_log": {
+      "sec": [
+        -0.021297281027632918,
+        0.0027287390373485726
+      ],
+      "ecoulement": [
+        -2.8038471992332283,
+        1.4361944003165819
+      ]
+    },
+    "lignes": {
+      "train": 19350,
+      "validation": 2550,
+      "test": 2920
+    }
+  },
+  "m2_crue": {
+    "version": "2",
+    "promu": true,
+    "duree_cv_s": 18.6,
+    "params": {
+      "maxDepth": 12,
+      "numTrees": 120,
+      "minInstancesPerNode": 5,
+      "subsamplingRate": 0.8,
+      "maxBins": 32
+    },
+    "metriques": {
+      "validation": {
+        "precision": 0.55,
+        "rappel": 0.6875,
+        "f1": 0.6111,
+        "vrais_positifs": 11,
+        "faux_positifs": 9,
+        "faux_negatifs": 5,
+        "n": 2550,
+        "auc_pr": 0.6151,
+        "auc_roc": 0.9847
+      },
+      "test": {
+        "precision": 0.3077,
+        "rappel": 0.5714,
+        "f1": 0.4,
+        "vrais_positifs": 4,
+        "faux_positifs": 9,
+        "faux_negatifs": 3,
+        "n": 2920,
+        "auc_pr": 0.6388,
+        "auc_roc": 0.8557,
+        "debuts_crue": 3,
+        "rappel_debuts_crue": 0.0,
+        "taux_crue": 0.0024
+      },
+      "test_persistance": {
+        "precision": 0.5714,
+        "rappel": 0.5714,
+        "f1": 0.5714,
+        "vrais_positifs": 4,
+        "faux_positifs": 3,
+        "faux_negatifs": 3,
+        "n": 2920,
+        "rappel_debuts_crue": 0.0
+      }
+    },
+    "seuil_decision": 0.5,
+    "crues_train": 487
+  },
+  "m4_barrages": {
+    "version": "1",
+    "promu": true,
+    "duree_cv_s": 147.3,
+    "params": {
+      "maxDepth": 4,
+      "stepSize": 0.05,
+      "maxIter": 60,
+      "minInstancesPerNode": 1,
+      "subsamplingRate": 0.8,
+      "maxBins": 32
+    },
+    "metriques": {
+      "validation_simulee": {
+        "rmse": 0.5473,
+        "mae": 0.1864,
+        "r2": 0.9988,
+        "n": 10820
+      },
+      "reel": {
+        "rmse": 1.869,
+        "mae": 0.9088,
+        "r2": 0.9855,
+        "n": 395,
+        "couverture_fourchette_80": 0.699
+      },
+      "reel_variation": {
+        "rmse": 1.869,
+        "mae": 0.9088,
+        "r2": 0.0022,
+        "n": 395
+      },
+      "reel_persistance": {
+        "rmse": 1.871,
+        "mae": 0.9349,
+        "r2": 0.9855,
+        "n": 395
+      },
+      "reel_tendance": {
+        "rmse": 2.8595,
+        "mae": 1.3262,
+        "r2": 0.9662,
+        "n": 395
+      }
+    },
+    "par_barrage": {
+      "yacoub_el_mansour": {
+        "mae": 1.609,
+        "mae_persistance": 1.835,
+        "n": 79
+      },
+      "lalla_takerkoust": {
+        "mae": 1.958,
+        "mae_persistance": 1.961,
+        "n": 79
+      },
+      "moulay_abderrahmane": {
+        "mae": 0.612,
+        "mae_persistance": 0.511,
+        "n": 79
+      },
+      "abou_el_abbass_sebti": {
+        "mae": 0.174,
+        "mae_persistance": 0.23,
+        "n": 79
+      },
+      "sidi_m_ben_slimane": {
+        "mae": 0.191,
+        "mae_persistance": 0.137,
+        "n": 79
+      }
+    },
+    "fourchette_residu_rel": [
+      -0.0454428372517612,
+      0.004093131544638827
+    ],
+    "lignes": {
+      "train_simule": 91890,
+      "validation_simulee": 10820,
+      "calage_reel": 85,
+      "evaluation_reelle": 395
+    }
+  },
+  "duree_totale_s": 116.0
+}

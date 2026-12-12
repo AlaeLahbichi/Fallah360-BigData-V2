@@ -8,7 +8,7 @@ VENV_BIN := .venv/bin
 
 ADB ?= $(HOME)/Library/Android/sdk/platform-tools/adb
 
-.PHONY: help setup lock services services-down socle-verifier ingest silver gold produire streaming streaming-une-fois streaming-bilan prefect-serveur api openapi docker-api docker-api-down eval-assistant web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes ingest-flow test lint
+.PHONY: help setup lock services services-down socle-verifier ingest silver gold entrainer produire streaming streaming-une-fois streaming-bilan prefect-serveur api openapi docker-api docker-api-down eval-assistant web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes ingest-flow test lint
 
 help:            ## Affiche cette aide
 	@grep -hE '^[a-z0-9-]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -43,6 +43,9 @@ silver:          ## Étape 3 : bronze → silver (Delta) : meteo, debits, barrag
 
 gold:            ## Étape 6 : silver → gold (Spark SQL, Delta) : features M2 / M4 et agrégats décisionnels
 	$(PY) -m src.spark.gold
+
+entrainer:       ## Étape 7 : MLlib M2 + M4 → MLflow (registre, @champion) ; ARGS="--modeles m4" pour un seul
+	MLFLOW_DISABLE_AGENT_HINT=1 SPARK_DRIVER_MEMORY=8g SPARK_PARTITIONS=12 $(PY) -m src.spark.entrainement $(ARGS)
 
 produire:        ## Étape 4 : rejoue silver jour par jour dans Kafka (ARGS="--debut 2026-10-01 --vitesse 5")
 	$(PY) -m src.stream.producteur $(ARGS)
