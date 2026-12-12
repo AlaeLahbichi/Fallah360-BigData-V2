@@ -26,6 +26,11 @@ uvicorn[standard]
 pydantic
 pyjwt
 httpx
+# Notebook livrable (étape 15) : exécution de bout en bout (jupyter nbconvert --execute)
+ipykernel
+nbconvert
+nbclient
+matplotlib
 # Qualité
 pytest
 ruff
