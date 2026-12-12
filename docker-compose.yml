@@ -103,7 +103,7 @@ services:
   # API (backend Spark) : http://localhost:8000/docs
   api:
     build: .
-    image: fellah360-api:0.3
+    image: fellah360-api:0.4
     depends_on:
       mlflow: {condition: service_started}
       kafka-init: {condition: service_completed_successfully}
@@ -131,7 +131,8 @@ services:
     environment:
       TZ: Africa/Casablanca
       MAILPIT_URL: http://mailpit:8025/api/v1/send
-      KAFKA_BOOTSTRAP: kafka:9092                       # topic « alertes » écrit par Spark Structured Streaming
+      # topic « alertes » écrit par Spark Structured Streaming ; cluster kind : NODERED_KAFKA=host.docker.internal:19095
+      KAFKA_BOOTSTRAP: ${NODERED_KAFKA:-kafka:9092}
       # e-mails : EMAIL_MODE=mailpit (tests, http://localhost:8025) ou resend (vraie boîte, EMAIL_DESTINATAIRE)
       EMAIL_MODE: ${EMAIL_MODE:-mailpit}
       RESEND_API_KEY: ${RESEND_API_KEY:-}

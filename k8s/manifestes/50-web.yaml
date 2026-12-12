@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: fellah360-web:0.2
+          image: fellah360-web:0.3
           imagePullPolicy: IfNotPresent
           env:
             - {name: API_URL, valueFrom: {configMapKeyRef: {name: fellah360-config, key: API_URL}}}

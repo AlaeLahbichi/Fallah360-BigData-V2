@@ -36,6 +36,7 @@ Prérequis : make services ; messages envoyés par make produire.
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 
 import yaml
@@ -78,7 +79,10 @@ REQUETES = ["bronze_kafka", "silver_debits_flux", "silver_barrages_flux", "agreg
 
 
 def point(requete: str) -> str:
-    return chemin("checkpoints", requete)
+    """Checkpoint d'une requête. FLUX_CHECKPOINTS (ex. « k8s ») sépare les checkpoints d'un autre Kafka : les offsets
+    d'un checkpoint ne valent que pour le broker qui les a produits."""
+    prefixe = os.getenv("FLUX_CHECKPOINTS", "").strip("/")
+    return chemin("checkpoints", f"{prefixe}/{requete}" if prefixe else requete)
 
 
 # --- 1. Kafka → bronze/kafka ------------------------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-# Phase 8 · API de prévision : 2 copies, mise à jour sans coupure, sondes de santé sur /health.
+# Phase 8, étape 14 (backend Spark) · API de prévision : 2 copies, mise à jour sans coupure, sondes de santé sur /health.
 #   - startupProbe   : laisse jusqu'à 5 min au chargement des @champion (MLflow) et des tables de facteurs ;
 #   - readinessProbe : un pod ne reçoit des requêtes qu'une fois prêt ;
 #   - livenessProbe  : un pod qui ne répond plus est redémarré ;
@@ -13,7 +13,7 @@ metadata:
   namespace: fellah360
   labels: {app: api}
   annotations:
-    kubernetes.io/change-cause: "phase 8 : première mise en service"
+    kubernetes.io/change-cause: "étape 14 : backend Spark (gold Delta, modèles MLlib @champion)"
 spec:
   replicas: 2
   revisionHistoryLimit: 10
@@ -28,7 +28,7 @@ spec:
       terminationGracePeriodSeconds: 20
       containers:
         - name: api
-          image: fellah360-api:0.3
+          image: fellah360-api:0.4
           imagePullPolicy: IfNotPresent
           envFrom: [{configMapRef: {name: fellah360-config}}]
           env:
@@ -37,15 +37,20 @@ spec:
             - {name: API_MDP_CONSEILLER, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: API_MDP_CONSEILLER}}}
             - {name: API_MDP_ADMIN, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: API_MDP_ADMIN}}}
             - {name: API_KEY_OPENROUTER, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: API_KEY_OPENROUTER, optional: true}}}
+            # backend Spark : lac de données dans MinIO (Docker Compose), mémoire du driver
+            - {name: AWS_ACCESS_KEY_ID, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: MINIO_ROOT_USER}}}
+            - {name: AWS_SECRET_ACCESS_KEY, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: MINIO_ROOT_PASSWORD}}}
+            - {name: SPARK_DRIVER_MEMORY, value: 1g}
+            - {name: SPARK_PARTITIONS, value: "4"}
           ports: [{containerPort: 8000}]
           lifecycle:
             # Phase 10 (recette) : sans cette pause, ~1 % des requêtes échouaient pendant une mise à jour
             # (« connexion fermée sans réponse ») : le pod s'arrêtait avant d'être retiré du Service.
             preStop: {exec: {command: ["sleep", "8"]}}
-          startupProbe:
+          startupProbe:                         # connecteurs Maven + SparkSession + modèles : jusqu'à 10 min
             httpGet: {path: /health, port: 8000}
             periodSeconds: 5
-            failureThreshold: 60
+            failureThreshold: 120
           readinessProbe:
             httpGet: {path: /health, port: 8000}
             periodSeconds: 5
@@ -56,8 +61,8 @@ spec:
             timeoutSeconds: 5
             failureThreshold: 3
           resources:
-            requests: {cpu: 200m, memory: 512Mi}
-            limits: {memory: 1536Mi}
+            requests: {cpu: 200m, memory: 1Gi}
+            limits: {memory: 2Gi}                 # JVM Spark (1 Go de tas) + Python
 ---
 apiVersion: v1
 kind: Service

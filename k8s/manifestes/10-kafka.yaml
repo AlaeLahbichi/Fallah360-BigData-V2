@@ -1,0 +1,127 @@
+# Étape 14 · Kafka du cluster (KRaft, un nœud) : topics debits, barrages (producteur → streaming) et alertes
+# (streaming → Node-RED).
+# Trois portes d'entrée :
+#   INTERNE  kafka:9092                   pods du cluster (streaming, API)
+#   EXTERNE  localhost:19094              le Mac (producteur, flows Prefect)        NodePort 30994 → hôte 19094
+#   DOCKER   host.docker.internal:19095   conteneurs Docker Compose (Node-RED)      NodePort 30995 → hôte 19095
+# Données sur un volume persistant (les messages survivent au redémarrage du pod).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kafka-donnees
+  namespace: fellah360
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 2Gi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka
+  namespace: fellah360
+  labels: {app: kafka}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}             # un seul broker sur le volume, jamais deux en même temps
+  selector: {matchLabels: {app: kafka}}
+  template:
+    metadata:
+      labels: {app: kafka}
+    spec:
+      # Sans cela, Kubernetes injecte KAFKA_PORT=tcp://… (service « kafka ») que l'image prend pour un réglage
+      enableServiceLinks: false
+      securityContext: {fsGroup: 1000}
+      containers:
+        - name: kafka
+          image: apache/kafka:4.3.2
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: KAFKA_NODE_ID, value: "1"}
+            - {name: KAFKA_PROCESS_ROLES, value: "broker,controller"}
+            - {name: KAFKA_LISTENERS, value: "INTERNE://:9092,EXTERNE://:9094,DOCKER://:9095,CONTROLEUR://:9093"}
+            - {name: KAFKA_ADVERTISED_LISTENERS,
+               value: "INTERNE://kafka:9092,EXTERNE://localhost:19094,DOCKER://host.docker.internal:19095"}
+            - {name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP,
+               value: "INTERNE:PLAINTEXT,EXTERNE:PLAINTEXT,DOCKER:PLAINTEXT,CONTROLEUR:PLAINTEXT"}
+            - {name: KAFKA_INTER_BROKER_LISTENER_NAME, value: INTERNE}
+            - {name: KAFKA_CONTROLLER_LISTENER_NAMES, value: CONTROLEUR}
+            - {name: KAFKA_CONTROLLER_QUORUM_VOTERS, value: "1@localhost:9093"}
+            - {name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR, value: "1"}
+            - {name: KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR, value: "1"}
+            - {name: KAFKA_TRANSACTION_STATE_LOG_MIN_ISR, value: "1"}
+            - {name: KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS, value: "0"}
+            - {name: KAFKA_AUTO_CREATE_TOPICS_ENABLE, value: "false"}   # topics créés par le job kafka-topics
+            - {name: KAFKA_LOG_RETENTION_HOURS, value: "168"}
+            - {name: KAFKA_LOG_DIRS, value: /var/lib/kafka/data/journaux}
+            - {name: KAFKA_HEAP_OPTS, value: "-Xmx512m -Xms512m"}
+          ports:
+            - {containerPort: 9092}
+            - {containerPort: 9094}
+            - {containerPort: 9095}
+          readinessProbe:
+            exec: {command: ["sh", "-c", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            timeoutSeconds: 15
+          livenessProbe:
+            tcpSocket: {port: 9092}
+            initialDelaySeconds: 60
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 200m, memory: 768Mi}
+            limits: {memory: 1Gi}
+          volumeMounts: [{name: donnees, mountPath: /var/lib/kafka/data}]
+      volumes: [{name: donnees, persistentVolumeClaim: {claimName: kafka-donnees}}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka
+  namespace: fellah360
+spec:
+  selector: {app: kafka}
+  ports: [{name: interne, port: 9092, targetPort: 9092}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-externe
+  namespace: fellah360
+spec:
+  type: NodePort
+  selector: {app: kafka}
+  ports:
+    - {name: mac, port: 9094, targetPort: 9094, nodePort: 30994}
+    - {name: docker, port: 9095, targetPort: 9095, nodePort: 30995}
+---
+# Crée les topics (sans effet s'ils existent déjà), puis s'arrête. Relancer : supprimer le job et réappliquer.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: kafka-topics
+  namespace: fellah360
+spec:
+  backoffLimit: 10
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: OnFailure
+      enableServiceLinks: false
+      containers:
+        - name: topics
+          image: apache/kafka:4.3.2
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              K=/opt/kafka/bin/kafka-topics.sh
+              until $K --bootstrap-server kafka:9092 --list >/dev/null 2>&1; do echo "Kafka pas encore prêt"; sleep 5; done
+              for t in debits barrages alertes; do
+                $K --bootstrap-server kafka:9092 --create --if-not-exists --topic "$t" --partitions 3 --replication-factor 1
+              done
+              $K --bootstrap-server kafka:9092 --list
+          resources:
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {memory: 512Mi}

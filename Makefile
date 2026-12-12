@@ -8,7 +8,7 @@ VENV_BIN := .venv/bin
 
 ADB ?= $(HOME)/Library/Android/sdk/platform-tools/adb
 
-.PHONY: help setup lock services services-down socle-verifier ingest silver gold entrainer produire streaming streaming-une-fois streaming-bilan prefect-serveur api openapi docker-api docker-api-down eval-assistant web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes ingest-flow test lint
+.PHONY: help setup lock services services-down socle-verifier ingest silver gold entrainer produire streaming streaming-une-fois streaming-bilan prefect-serveur api openapi docker-api docker-api-down eval-assistant web web-demo web-test mobile mobile-test mobile-test-apk k8s-cluster k8s-images k8s-secret k8s-deployer k8s-statut alertes ingest-flow flows maintenance notebook test lint
 
 help:            ## Affiche cette aide
 	@grep -hE '^[a-z0-9-]+:.*##' Makefile | awk -F':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
@@ -107,17 +107,18 @@ PREFECT_K8S := PREFECT_API_URL=http://127.0.0.1:4200/api
 k8s-cluster:     ## Crée le cluster Kubernetes local « fellah360 » (kind, 1 nœud, ports 18000/13000/15000/4200)
 	kind create cluster --name fellah360 --config k8s/kind.yaml
 k8s-images:      ## Construit les images (API, web) et les charge dans le cluster avec MLflow, Prefect
-	docker build -t fellah360-api:0.3 .
-	docker build -t fellah360-web:0.2 web
+	docker build -t fellah360-api:0.4 .
+	docker build -t fellah360-web:0.3 web
 	docker compose build mlflow && docker tag projet_mlops-mlflow:latest fellah360-mlflow:0.1
 	docker pull prefecthq/prefect:3.9.6-python3.11
-	kind load docker-image --name fellah360 fellah360-api:0.3 fellah360-web:0.2 fellah360-mlflow:0.1 \
-	  prefecthq/prefect:3.9.6-python3.11
+	docker pull apache/kafka:4.3.2
+	kind load docker-image --name fellah360 fellah360-api:0.4 fellah360-web:0.3 fellah360-mlflow:0.1 \
+	  prefecthq/prefect:3.9.6-python3.11 apache/kafka:4.3.2
 k8s-secret:      ## Copie les secrets de .env dans le Secret Kubernetes « fellah360-secrets » (jamais dans Git)
 	sh k8s/creer-secret.sh
-k8s-deployer:    ## Applique les manifestes (MLflow, API ×2, web, Prefect) ; services Docker en marche
+k8s-deployer:    ## Applique les manifestes (Kafka, MLflow, API Spark ×2, streaming, web, Prefect) ; MinIO et PostgreSQL de Docker en marche
 	kubectl --context kind-fellah360 apply -f k8s/manifestes/
-	$(KUBECTL) rollout status deployment --timeout=300s
+	$(KUBECTL) rollout status deployment --timeout=600s
 k8s-statut:      ## État du cluster : pods, services, historique des déploiements de l'API
 	$(KUBECTL) get pods,svc -o wide
 	$(KUBECTL) rollout history deployment/api
@@ -125,6 +126,13 @@ alertes:         ## Node-RED (http://localhost:1880) et Mailpit, boîte de test 
 	docker compose up -d nodered mailpit
 ingest-flow:     ## Lance la collecte une fois (DEPOT_SEUL=1 : seulement les fichiers déposés dans data/depot/)
 	$(PY) -m src.flows.ingest_flow
+flows:           ## Étape 13 : sert les flows Prefect avec leurs plannings (collecte, producteur, gold, surveillance, maintenance, réentraînement)
+	$(PY) -m src.flows.deploiements
+maintenance:     ## Étape 13 : OPTIMIZE + VACUUM des tables Delta (bronze/kafka, silver, gold)
+	$(PY) -m src.spark.maintenance
+notebook:        ## Étape 15 : exécute notebooks/hydrotwin.ipynb de bout en bout (NB_RECONSTRUIRE=1 : recalcule silver et gold)
+	cd notebooks && ../$(VENV_BIN)/jupyter nbconvert --to notebook --execute --inplace \
+		--ExecutePreprocessor.timeout=1800 --ExecutePreprocessor.kernel_name=python3 hydrotwin.ipynb
 
 test:            ## Lance les tests
 	$(VENV_BIN)/pytest -q

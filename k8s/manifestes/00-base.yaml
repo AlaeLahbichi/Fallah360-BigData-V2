@@ -13,10 +13,12 @@ metadata:
 data:
   # Services du cluster (DNS interne)
   MLFLOW_TRACKING_URI: http://mlflow:5000
+  KAFKA_BOOTSTRAP: kafka:9092                    # Kafka du cluster (10-kafka.yaml)
   API_URL: http://api:8000                       # vu par le serveur Next.js (pod web)
   # Restent dans Docker Compose sur le Mac (registre MLflow : base PostgreSQL et stockage MinIO)
   POSTGRES_HOTE: host.docker.internal:5433
   MLFLOW_S3_ENDPOINT_URL: http://host.docker.internal:9000
+  S3_ENDPOINT: http://host.docker.internal:9000  # lac de données (bronze / silver / gold, checkpoints) pour Spark
   MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR: "false"
   MLFLOW_DISABLE_AGENT_HINT: "1"
   # Prefect : adresse de l'API vue par le NAVIGATEUR (port du Mac relié au NodePort 30420)

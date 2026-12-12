@@ -54,7 +54,11 @@ Prefect orchestre : collecte, producteur Kafka, jobs Spark SQL, réentraînement
 | 10 | Interface web Next.js : flux en direct, eau (M2 crues, M4 barrages), modèles et métriques MLflow, alertes | ✅ `make web` |
 | 11 | Mobile Flutter : onglet Flux, nouvelles alertes, Firebase Cloud Messaging (sujet `alertes`, un appui ouvre l'onglet Alertes) | ✅ APK construit · réception sur téléphone à vérifier (`make mobile`) |
 | 12 | Alertes Node-RED : topic Kafka `alertes`, webhooks Prefect, e-mails colorés (Resend ou Mailpit), push Firebase | ✅ |
-| 13 à 17 | Prefect, Kubernetes, notebook, Databricks | à faire |
+| 13 | Prefect : collecte, producteur, gold, surveillance du streaming, réentraînement avec promotion si meilleur, maintenance Delta (OPTIMIZE, VACUUM), incidents vers Node-RED | ✅ `make flows` |
+| 14 | Kubernetes (kind) : Kafka, job Spark Structured Streaming, API Spark ×2, MLflow, web, Prefect | ✅ `./start.sh --k8s` |
+| 15 | Notebook livrable : collecte, streaming Kafka, Spark SQL, Delta (historique, MERGE, voyage dans le temps), MLlib, décision | ✅ `make notebook` |
+| 16 | Databricks (bonus) : bronze dans un Volume, flux de fichiers, MLflow géré | à faire |
+| 17 | Finalisation : README, tests, lancement de zéro | en cours |
 
 L'API (http://localhost:8000/docs) démarre une SparkSession et charge les trois modèles `@champion` une seule
 fois (≈ 20 s en local, ≈ 1 min 30 dans Docker au premier lancement : téléchargement des connecteurs). Points
@@ -183,6 +187,25 @@ flux, gold/predictions, gold/alertes et les checkpoints, pas la base historique)
 Rejeu complet du 01/08 au 11/12/2026 : 266 prévisions M2, 650 prévisions M4 (les 7 premiers jours réels n'ont pas
 encore leur variation sur 7 jours), 1 alerte de vigilance crue (Aït Melloul, 13/11/2026).
 
+## Notebook livrable
+
+[`notebooks/hydrotwin.ipynb`](notebooks/hydrotwin.ipynb) rejoue toute la chaîne, de bout en bout, avec le code du projet :
+
+| Section | Contenu |
+|---|---|
+| 1. Contexte | problème, données data.gov.ma, architecture médaillon |
+| 2. Collecte | inventaire du bronze, silver fusionné (Spark SQL sur les tables Delta) |
+| 3. Streaming | 22 jours rejoués dans des topics Kafka réservés au notebook (`notebook_debits`, `notebook_barrages`), dont 3 jours envoyés deux fois ; Structured Streaming : watermark, doublons écartés, MERGE Delta, fenêtres glissantes de 7 jours |
+| 4. Spark SQL | gold (facteurs M2 / M4, agrégats), requêtes décisionnelles ; Delta : `DESCRIBE HISTORY`, `MERGE`, `VERSION AS OF` |
+| 5. MLlib | version compacte de M2 (débit, crue) et de M4 entraînée en direct (Random Forest, validation croisée), suivie dans MLflow (expérience `fellah360-notebook`, sans toucher aux champions) |
+| 6. Résultats et décision | champions face à la persistance, crue la plus forte du test, prévisions des jours reçus par le flux, alertes |
+| 7. Limites | ce que les résultats prouvent, et ce qu'ils ne prouvent pas |
+
+`make notebook` l'exécute en entier (« Exécuter tout » ; `NB_RECONSTRUIRE=1` recalcule aussi silver et gold).
+Prérequis : `./start.sh` (ou `make services`), puis `make silver gold entrainer` faits une fois. Sur Databricks, la
+cellule de configuration bascule seule : bronze lu dans un Volume Unity Catalog, flux simulé par des fichiers JSON au
+lieu de Kafka, MLflow de Databricks.
+
 ## Prérequis
 
 | Outil | Version | Pourquoi |
@@ -220,6 +243,7 @@ Identifiants MinIO de DVC (une fois, hors Git) :
 | MLflow | http://localhost:5000 | Entraînements et registre des modèles |
 | API | http://localhost:8000/docs | FastAPI (`make api` ou `make docker-api`) |
 | Node-RED · Mailpit | http://localhost:1880 · http://localhost:8025 | Alertes · e-mails de test (`make alertes`) |
+| Prefect | http://localhost:4200 | Orchestration (`make prefect-serveur`, puis `make flows`) |
 
 ### Alertes (Node-RED)
 
@@ -234,7 +258,54 @@ Chaque événement reçoit un gabarit HTML coloré : **critique** (rouge), **vig
 et de vigilance, ainsi que les promotions de modèle, partent aussi en **push Firebase** (FCM v1) sur le sujet `alertes`,
 auquel l'application mobile est abonnée. La clé du compte de service (`secrets/firebase-service-account.json`) est
 montée en lecture seule et n'est jamais versionnée.
-| Prefect | http://localhost:4200 | Orchestration (`make prefect-serveur`) |
+
+### Tout lancer, tout arrêter
+
+| Commande | Effet |
+|---|---|
+| `./start.sh` | Mode local (Docker Compose) : socle, API Spark, Node-RED, serveur Prefect et flows planifiés, Spark Structured Streaming en continu, web (3000) ; application mobile sur le téléphone branché en USB |
+| `./start.sh --k8s` | La plateforme dans le cluster kind (ports 18000, 13000, 15000, 4200, Kafka 19094) ; PostgreSQL, MinIO, Node-RED et Mailpit restent dans Docker Compose |
+| `./stop.sh` | Arrête tout (mobile, web, flows, serveur Prefect, streaming et calculs Spark, cluster mis en pause, Docker Compose) et vérifie que les ports sont libres. Données, images et application installée sont gardées |
+| `./stop.sh --nettoyer` · `--purge` | Supprime aussi le cluster et les images · et les volumes (irréversible) |
+
+Options de `start.sh` : `--sans-web`, `--sans-mobile`, `--sans-streaming`. Journaux : `.run/*.log`.
+L'application mobile n'est reconstruite et réinstallée que si quelque chose a changé (code et ressources de
+`mobile/`, `pubspec`, mots de passe de test) : sinon elle est seulement relancée. `adb reverse` redirige le
+`localhost:8000` du téléphone vers l'API du mode choisi.
+
+## Automatisation (Prefect)
+
+`make flows` (lancé par `start.sh`) sert six flows avec leur planning (heure du Maroc) ; les exécutions sont visibles
+dans l'interface Prefect (http://localhost:4200). Tout échec devient un événement `echec_flow` envoyé à Node-RED.
+
+| Flow | Planning | Rôle |
+|---|---|---|
+| `ingest_flow` | chaque jour 06:00 (complet le dimanche 05:00) | data.gov.ma (+ NASA POWER) → DVC → bronze → silver ; événement `nouvelles_donnees` |
+| `producteur_flow` | chaque jour 06:20 | rejoue le dernier jour de silver dans Kafka |
+| `gold_flow` | chaque jour 06:40 | silver → gold (Spark SQL) |
+| `surveillance_flow` | toutes les 10 min | retard du streaming : offsets de fin Kafka contre offsets du checkpoint (MinIO), âge du dernier micro-lot ; `flux_arrete` (alerte) à l'arrêt, « rétabli » au retour ; rattrapage `--une-fois` en option |
+| `maintenance_flow` | dimanche 02:00 | OPTIMIZE + VACUUM (rétention 7 jours) des 16 tables Delta ; réessai en cas de conflit avec le streaming |
+| `reentrainement_flow` | dimanche 03:00 | gold → MLlib ; promotion `@champion` seulement si porte de qualité passée **et** meilleur que le champion en place (même test) ; événements `promotion` / `promotion_refusee` |
+
+Un nouveau champion est pris **sans redémarrage** : l'API et le streaming vérifient l'alias `@champion` toutes les
+5 minutes (`MODELES_VERIF_S`) et rechargent les modèles s'il a changé.
+
+## Kubernetes (kind)
+
+`./start.sh --k8s` (ou `make k8s-cluster k8s-images k8s-secret k8s-deployer`) déploie dans le cluster local
+`fellah360` (`k8s/manifestes/`) :
+
+| Manifeste | Contenu |
+|---|---|
+| `00-base.yaml` | espace de noms, configuration commune (adresses Kafka, MLflow, MinIO) ; secrets copiés de `.env` par `k8s/creer-secret.sh` |
+| `10-kafka.yaml` | Kafka KRaft (volume persistant), trois portes : `kafka:9092` (pods), `localhost:19094` (Mac), `host.docker.internal:19095` (Node-RED) ; job de création des topics |
+| `20-mlflow.yaml` | serveur MLflow (même registre : PostgreSQL et MinIO de Docker Compose) |
+| `40-api.yaml` | API backend Spark, 2 copies, mise à jour sans coupure, sondes de santé |
+| `45-streaming.yaml` | job Spark Structured Streaming (1 copie, checkpoints `s3a://checkpoints/k8s/…`, redémarré s'il s'arrête) |
+| `50-web.yaml` · `60-prefect.yaml` | plateforme web · serveur Prefect (base sur volume persistant) |
+
+Le scoreur H2O du projet d'origine est retiré. Le lac de données (MinIO) et la base du registre (PostgreSQL)
+restent dans Docker Compose, partagés par les deux modes ; un seul streaming à la fois (local ou cluster).
 
 `make help` liste toutes les commandes.
 

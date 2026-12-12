@@ -1,0 +1,56 @@
+# Étape 14 · Job Spark Structured Streaming (src/spark/streaming.py) : Kafka du cluster → bronze/kafka → silver
+# (MERGE) → prévisions M2 / M4 (@champion) → gold/predictions, gold/alertes, topic « alertes ».
+#   - une seule copie (strategy Recreate) : deux writers sur les mêmes checkpoints se gêneraient ;
+#   - checkpoints à part (FLUX_CHECKPOINTS=k8s → s3a://checkpoints/k8s/…) : leurs offsets ne valent que pour CE
+#     Kafka ; le streaming lancé sur le Mac (Kafka de Docker Compose) garde les siens ;
+#   - lac de données : MinIO de Docker Compose (host.docker.internal:9000), comme le registre MLflow ;
+#   - redémarré par Kubernetes s'il s'arrête (le checkpoint assure la reprise sans perte ni doublon).
+# Un nouveau champion est pris sans redémarrage (vérification de l'alias toutes les 5 minutes).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: streaming
+  namespace: fellah360
+  labels: {app: streaming}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: streaming}}
+  template:
+    metadata:
+      labels: {app: streaming}
+    spec:
+      enableServiceLinks: false
+      initContainers:
+        # attend Kafka et les topics (job kafka-topics) avant de démarrer Spark
+        - name: attendre-kafka
+          image: apache/kafka:4.3.2
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c"]
+          args:
+            - until /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list 2>/dev/null | grep -qx barrages;
+              do echo "topics pas encore créés"; sleep 5; done
+      containers:
+        - name: streaming
+          image: fellah360-api:0.4
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "src.spark.streaming"]
+          envFrom: [{configMapRef: {name: fellah360-config}}]
+          env:
+            - {name: FLUX_CHECKPOINTS, value: k8s}
+            - {name: SPARK_DRIVER_MEMORY, value: 1536m}
+            - {name: SPARK_PARTITIONS, value: "4"}
+            - {name: AWS_ACCESS_KEY_ID, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: MINIO_ROOT_USER}}}
+            - {name: AWS_SECRET_ACCESS_KEY, valueFrom: {secretKeyRef: {name: fellah360-secrets, key: MINIO_ROOT_PASSWORD}}}
+          ports: [{containerPort: 4040, name: spark-ui}]
+          startupProbe:                         # connecteurs Maven + chargement des modèles : jusqu'à 10 min
+            tcpSocket: {port: 4040}
+            periodSeconds: 10
+            failureThreshold: 60
+          livenessProbe:                        # l'interface Spark répond tant que le driver est vivant
+            tcpSocket: {port: 4040}
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests: {cpu: 500m, memory: 1536Mi}
+            limits: {memory: 3Gi}

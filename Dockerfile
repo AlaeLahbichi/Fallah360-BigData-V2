@@ -1,5 +1,5 @@
 # Image de l'API Fellah360 · HydroTwin : FastAPI + Uvicorn.
-#   docker build -t fellah360-api:0.3 .
+#   docker build -t fellah360-api:0.4 .
 #   docker compose up -d --build api            (voir docker-compose.yml)
 # Backend Spark (étape 9) : Java 21 + PySpark (Spark SQL sur Delta Lake, modèles MLlib du registre MLflow).
 # Les connecteurs Delta / S3 / Kafka sont téléchargés au premier démarrage (Maven Central → ~/.ivy2).

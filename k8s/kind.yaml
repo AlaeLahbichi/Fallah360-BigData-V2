@@ -1,5 +1,6 @@
 # Cluster Kubernetes local (kind : Kubernetes dans Docker).   make k8s-cluster
-# - Ports du Mac → services du cluster (NodePort) : API 18000, web 13000, MLflow 15000, Prefect 4200.
+# - Ports du Mac → services du cluster (NodePort) : API 18000, web 13000, MLflow 15000, Prefect 4200,
+#   Kafka 19094 (Mac : producteur, flows) et 19095 (conteneurs Docker : Node-RED).
 #   (8000, 3000 et 5000 restent à Docker Compose et au serveur web de développement.)
 # - Le dossier du projet est monté dans le nœud (/projet).
 kind: Cluster
@@ -15,3 +16,5 @@ nodes:
       - {containerPort: 30300, hostPort: 13000, listenAddress: "127.0.0.1"}   # web
       - {containerPort: 30500, hostPort: 15000, listenAddress: "127.0.0.1"}   # MLflow
       - {containerPort: 30420, hostPort: 4200, listenAddress: "127.0.0.1"}    # Prefect
+      - {containerPort: 30994, hostPort: 19094, listenAddress: "127.0.0.1"}   # Kafka (Mac)
+      - {containerPort: 30995, hostPort: 19095}                               # Kafka (conteneurs Docker)
