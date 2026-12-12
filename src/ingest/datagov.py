@@ -1,7 +1,8 @@
 """Ingestion des jeux de données data.gov.ma via l'API CKAN.
 
 Pour chaque jeu listé dans params.yaml, télécharge les fichiers (XLSX, CSV…) dans
-data/raw/datagov/<jeu>/ et tient un manifeste (URL, date de modification, taille, sha256).
+data/raw/datagov/<jeu>/ et tient un manifeste : lien de la fiche data.gov.ma, URL du fichier, date de modification,
+taille, sha256. Les dossiers des jeux qui ne sont plus suivis sont retirés (ils restent dans l'historique DVC).
 Un fichier déjà présent dont la ressource n'a pas changé n'est pas retéléchargé.
 
 Usage : python -m src.ingest.datagov [--params params.yaml]
@@ -13,6 +14,7 @@ import csv
 import hashlib
 import logging
 import re
+import shutil
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,7 +26,7 @@ from urllib3.util.retry import Retry
 
 log = logging.getLogger("ingest.datagov")
 
-CHAMPS_MANIFESTE = ["jeu", "ressource_id", "nom", "format", "url", "modifie_le", "fichier", "taille", "sha256", "telecharge_le"]
+CHAMPS_MANIFESTE = ["jeu", "fiche", "titre", "ressource_id", "nom", "format", "url", "modifie_le", "fichier", "taille", "sha256", "telecharge_le"]
 
 
 def session_http(methodes: tuple[str, ...] = ("GET",)) -> requests.Session:
@@ -96,6 +98,7 @@ def ingerer(params: dict) -> dict[str, int]:
         r = s.get(api + "package_show", params={"id": jeu}, timeout=60)
         r.raise_for_status()
         paquet = r.json()["result"]
+        fiche, titre = conf["fiche"] + jeu, paquet.get("title", jeu)
         dossier = racine / jeu
         dossier.mkdir(exist_ok=True)
         for res in paquet["resources"]:
@@ -108,18 +111,31 @@ def ingerer(params: dict) -> dict[str, int]:
             dest = dossier / nom_fichier_sur(res.get("name") or rid, rid, fmt)
             prec = ancien.get(rid)
             if prec and prec["modifie_le"] == modifie and dest.exists() and sha256(dest) == prec["sha256"]:
-                nouveau.append(prec)
+                nouveau.append({**prec, "fiche": fiche, "titre": titre})
                 stats["inchanges"] += 1
                 continue
             log.info("téléchargement %s / %s", jeu, dest.name)
             telecharger(s, res["url"], dest)
             nouveau.append({
-                "jeu": jeu, "ressource_id": rid, "nom": res.get("name", ""), "format": fmt, "url": res["url"],
+                "jeu": jeu, "fiche": fiche, "titre": titre, "ressource_id": rid, "nom": res.get("name", ""), "format": fmt, "url": res["url"],
                 "modifie_le": modifie, "fichier": str(dest.relative_to(racine)), "taille": dest.stat().st_size,
                 "sha256": sha256(dest), "telecharge_le": datetime.now(UTC).isoformat(timespec="seconds"),
             })
             stats["telecharges"] += 1
             time.sleep(0.2)  # rester poli avec le serveur public
+
+    # jeux retirés de params.yaml : leur dossier disparaît du bronze (il reste dans l'historique DVC)
+    for d in racine.iterdir():
+        if d.is_dir() and d.name not in conf["jeux"]:
+            log.info("jeu plus suivi, retiré : %s", d.name)
+            shutil.rmtree(d)
+            stats["retires"] = stats.get("retires", 0) + 1
+    # fichiers qui ne sont plus publiés dans un jeu suivi
+    gardes = {racine / ligne["fichier"] for ligne in nouveau}
+    for f in racine.glob("*/*"):
+        if f.is_file() and f not in gardes:
+            log.info("fichier plus publié, retiré : %s", f.relative_to(racine))
+            f.unlink()
 
     ecrire_manifeste(manifeste_path, nouveau)
     return stats
