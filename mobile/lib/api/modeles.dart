@@ -55,14 +55,50 @@ class ReponseBarrage {
 
 class Alerte {
   Alerte.fromJson(Json j)
-    : type = j['type'] as String,
+    : id = j['id'] as String?,
+      type = j['type'] as String,
       niveau = j['niveau'] as String,
       modele = j['modele'] as String,
       message = j['message'] as String,
-      date = j['date'] as String?;
+      date = j['date'] as String?,
+      source = j['source'] as String?;
   final String type, niveau, modele, message;
-  final String? date;
-  int get rang => const {'alerte': 0, 'attention': 1, 'info': 2}[niveau] ?? 3;
+  final String? id, date, source;
+  int get rang => const {'critique': 0, 'vigilance': 1, 'information': 2}[niveau] ?? 3;
+}
+
+/// Une prévision écrite par le flux Spark (gold/predictions).
+class Prevision {
+  Prevision.fromJson(Json j)
+    : modele = j['modele'] as String,
+      lieu = j['lieu'] as String,
+      date = j['date'] as String,
+      datePrevue = j['date_prevue'] as String,
+      source = j['source'] as String,
+      valeurJ = _dn(j['valeur_j']),
+      valeur = _d(j['valeur_prevue']),
+      bas = _dn(j['bas']),
+      haut = _dn(j['haut']),
+      probabiliteCrue = _dn(j['probabilite_crue']),
+      tauxPct = _dn(j['taux_prevu_pct']);
+  final String modele, lieu, date, datePrevue, source;
+  final double valeur;
+  final double? valeurJ, bas, haut, probabiliteCrue, tauxPct;
+}
+
+/// État du flux temps réel (GET /flux).
+class EtatFlux {
+  EtatFlux.fromJson(Json j)
+    : actif = j['actif'] as bool,
+      previsions = j['previsions'] as int,
+      misAJourLe = j['mis_a_jour_le'] as String?,
+      debut = j['debut'] as String?,
+      fin = j['fin'] as String?,
+      dernieres = [for (final p in (j['dernieres'] as List? ?? [])) Prevision.fromJson(p as Json)];
+  final bool actif;
+  final int previsions;
+  final String? misAJourLe, debut, fin;
+  final List<Prevision> dernieres;
 }
 
 class ModeleCharge {

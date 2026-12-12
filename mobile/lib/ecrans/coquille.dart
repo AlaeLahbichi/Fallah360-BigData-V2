@@ -8,6 +8,7 @@ import 'accueil.dart';
 import 'alertes.dart';
 import 'assistant.dart';
 import 'eau.dart';
+import 'flux.dart';
 
 class Coquille extends ConsumerWidget {
   const Coquille({super.key});
@@ -17,7 +18,7 @@ class Coquille extends ConsumerWidget {
     final t = ref.watch(trProvider);
     final onglet = ref.watch(ongletProvider);
     final horsLigne = ref.watch(horsLigneProvider);
-    final nbAlertes = ref.watch(alertesProvider).value?.where((a) => a.niveau != 'info').length ?? 0;
+    final nbAlertes = ref.watch(alertesProvider).value?.where((a) => a.niveau != 'information').length ?? 0;
 
     return PopScope(
       canPop: onglet == 0,
@@ -26,8 +27,8 @@ class Coquille extends ConsumerWidget {
       },
       child: Scaffold(
         body: IndexedStack(
-          index: onglet < 3 ? onglet : 0,
-          children: const [EcranAccueil(), EcranEau(), EcranAlertes()],
+          index: onglet < 4 ? onglet : 0,
+          children: const [EcranAccueil(), EcranEau(), EcranAlertes(), EcranFlux()],
         ),
         // assistant IA : toujours au-dessus des onglets du bas
         floatingActionButton: const BoutonAssistant(),
@@ -51,7 +52,7 @@ class Coquille extends ConsumerWidget {
           DecoratedBox(
             decoration: const BoxDecoration(border: Border(top: BorderSide(color: C.sable100))),
             child: NavigationBar(
-              selectedIndex: onglet < 3 ? onglet : 0,
+              selectedIndex: onglet < 4 ? onglet : 0,
               onDestinationSelected: ref.read(ongletProvider.notifier).aller,
               destinations: [
                 NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: t('nav.accueil')),
@@ -61,6 +62,7 @@ class Coquille extends ConsumerWidget {
                   selectedIcon: Badge(isLabelVisible: nbAlertes > 0, label: Text('$nbAlertes'), backgroundColor: C.alerte, child: const Icon(Icons.notifications_rounded)),
                   label: t('nav.alertes'),
                 ),
+                NavigationDestination(icon: const Icon(Icons.sensors_outlined), selectedIcon: const Icon(Icons.sensors_rounded), label: t('nav.flux')),
               ],
             ),
           ),

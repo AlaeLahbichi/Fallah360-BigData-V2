@@ -52,7 +52,8 @@ Prefect orchestre : collecte, producteur Kafka, jobs Spark SQL, réentraînement
 | 8 | Prévision en direct : chaque jour reçu par le flux → M2 / M4 `@champion` → `gold/predictions`, règles de risque → `gold/alertes` + topic Kafka `alertes` | ✅ `make streaming` |
 | 9 | Backend Spark : FastAPI + SparkSession qui lit gold (Spark SQL) et sert les modèles `@champion` (JWT conservé, assistant LLM branché sur M2 / M4) | ✅ `make api` · `make docker-api` |
 | 10 | Interface web Next.js : flux en direct, eau (M2 crues, M4 barrages), modèles et métriques MLflow, alertes | ✅ `make web` |
-| 11 à 17 | Mobile, alertes, Prefect, Kubernetes, notebook, Databricks | à faire |
+| 11 | Mobile Flutter : onglet Flux, nouvelles alertes, Firebase Cloud Messaging (sujet `alertes`, un appui ouvre l'onglet Alertes) | ✅ APK construit · réception sur téléphone à vérifier (`make mobile`) |
+| 12 à 17 | Alertes Node-RED, Prefect, Kubernetes, notebook, Databricks | à faire |
 
 L'API (http://localhost:8000/docs) démarre une SparkSession et charge les trois modèles `@champion` une seule
 fois (≈ 20 s en local, ≈ 1 min 30 dans Docker au premier lancement : téléchargement des connecteurs). Points

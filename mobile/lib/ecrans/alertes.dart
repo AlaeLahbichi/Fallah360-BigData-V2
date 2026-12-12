@@ -10,12 +10,13 @@ import '../theme.dart';
 import '../widgets/communs.dart';
 import '../widgets/decor.dart';
 
-const _couleurNiveau = {'alerte': C.alerte, 'attention': C.attention, 'info': C.info};
-const _iconeNiveau = {'alerte': Icons.error_rounded, 'attention': Icons.warning_amber_rounded, 'info': Icons.info_rounded};
+const _couleurNiveau = {'critique': C.alerte, 'vigilance': C.attention, 'information': C.info};
+const _iconeNiveau = {'critique': Icons.error_rounded, 'vigilance': Icons.warning_amber_rounded, 'information': Icons.info_rounded};
 const _iconeType = {
   'secheresse': Icons.wb_sunny_rounded,
   'crue': Icons.water_rounded,
   'reserve_basse': Icons.water_drop_outlined,
+  'baisse_rapide': Icons.trending_down_rounded,
   'porte_qualite': Icons.verified_rounded,
 };
 
@@ -89,7 +90,7 @@ class _EcranAlertesState extends ConsumerState<EcranAlertes> {
             final liste = _filtre == 'tous' ? alertes : alertes.where((a) => a.niveau == _filtre).toList();
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               ChoixHorizontal<String>(
-                valeurs: const ['tous', 'alerte', 'attention', 'info'],
+                valeurs: const ['tous', 'critique', 'vigilance'],
                 choisi: _filtre,
                 libelle: (f) => '${f == 'tous' ? t('alertes.tous') : t('alertes.niveau.$f')} · ${n(f)}',
                 surChoix: (f) => setState(() => _filtre = f),

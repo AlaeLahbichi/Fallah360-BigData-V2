@@ -208,7 +208,7 @@ class _KpiAlertes extends ConsumerWidget {
       couleur: C.alerte,
       onglet: 2,
       child: vueAsync(v, hauteur: 60, (l) {
-        final n = l.where((a) => a.niveau != 'info').length;
+        final n = l.where((a) => a.niveau != 'information').length;
         return TweenAnimationBuilder<int>(
           tween: IntTween(begin: 0, end: n),
           duration: const Duration(milliseconds: 800),

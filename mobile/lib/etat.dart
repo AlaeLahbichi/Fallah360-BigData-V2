@@ -54,7 +54,7 @@ final horsLigneProvider = NotifierProvider<Drapeau, bool>(Drapeau.new);
 /// Vrai après une déconnexion forcée par une réponse 401 (message sur l'écran de connexion).
 final sessionExpireeProvider = NotifierProvider<Drapeau, bool>(Drapeau.new);
 
-/// Onglet affiché (0 accueil, 1 eau, 2 alertes).
+/// Onglet affiché (0 accueil, 1 eau, 2 alertes, 3 flux).
 class Onglet extends Notifier<int> {
   @override
   int build() => 0;
@@ -145,6 +145,10 @@ final barrageProvider = FutureProvider.family<ReponseBarrage, (String, String)>(
 final alertesProvider = FutureProvider<List<Alerte>>((ref) async {
   final l = await ref.watch(apiProvider).get('/alertes') as List;
   return l.map((e) => Alerte.fromJson(e as Json)).toList()..sort((a, b) => a.rang.compareTo(b.rang));
+});
+
+final fluxProvider = FutureProvider<EtatFlux>((ref) async {
+  return EtatFlux.fromJson(await ref.watch(apiProvider).get('/flux') as Json);
 });
 
 final modelesProvider = FutureProvider<List<ModeleCharge>>((ref) async {

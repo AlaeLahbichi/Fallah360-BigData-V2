@@ -9,6 +9,7 @@ import 'api/client.dart';
 import 'ecrans/connexion.dart';
 import 'ecrans/coquille.dart';
 import 'etat.dart';
+import 'notifications.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -16,6 +17,7 @@ Future<void> main() async {
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(statusBarColor: Colors.transparent));
   final prefs = await SharedPreferences.getInstance();
   final session = await Session.lire();
+  final push = await initialiserFirebase();
   runApp(ProviderScope(
     overrides: [
       prefsProvider.overrideWithValue(prefs),
@@ -23,7 +25,7 @@ Future<void> main() async {
     ],
     // pas de nouvelle tentative sur une erreur 4xx (donnée absente, accès refusé) : elle se répéterait
     retry: (n, e) => (e is ErreurApi && e.statut >= 400 && e.statut < 500) || n >= 2 ? null : Duration(milliseconds: 600 * (n + 1)),
-    child: const Fellah360(),
+    child: EcouteNotifications(actif: push, child: const Fellah360()),
   ));
 }
 
@@ -37,6 +39,7 @@ class Fellah360 extends ConsumerWidget {
     return MaterialApp(
       title: 'Fallah 360',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: messager,
       theme: construireTheme(langue),
       locale: Locale(langue),
       supportedLocales: const [Locale('fr'), Locale('ar')],
