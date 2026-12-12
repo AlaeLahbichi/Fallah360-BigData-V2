@@ -135,6 +135,16 @@ def creer_app(chargeur: Callable[[FastAPI], None] = charger_tout,
     def predire_barrage(d: s.DemandeBarrage) -> dict:
         return backend().predire_barrage(d)
 
+    # une série en UN calcul Spark (graphiques de l'appli mobile) au lieu d'une requête par jour
+    @app.post("/predict/debit/serie", response_model=list[s.ReponseDebit], tags=["prévisions"], dependencies=[tous])
+    def serie_debit(d: s.DemandeSerieDebit) -> list:
+        return backend().serie_debit(d)
+
+    @app.post("/predict/barrages/serie", response_model=list[s.ReponseBarrage], tags=["prévisions"],
+              dependencies=[tous])
+    def serie_barrage(d: s.DemandeSerieBarrage) -> list:
+        return backend().serie_barrage(d)
+
     @app.get("/alertes", response_model=list[s.Alerte], tags=["flux"], dependencies=[tous])
     def alertes(limite: int = Query(50, ge=1, le=500),
                 niveau: Literal["vigilance", "critique"] | None = None) -> list:

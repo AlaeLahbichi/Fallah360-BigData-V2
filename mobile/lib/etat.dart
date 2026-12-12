@@ -1,5 +1,6 @@
 // État de l'application (Riverpod) : réglages, session, et une famille de fournisseurs par modèle.
 // Chaque prévision est gardée en cache par Riverpod ; tirer l'écran vers le bas la redemande.
+// Les séries des graphiques passent par /predict/*/serie : une requête au lieu de 14 ou 21.
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -156,18 +157,16 @@ final modelesProvider = FutureProvider<List<ModeleCharge>>((ref) async {
   return l.map((e) => ModeleCharge.fromJson(e as Json)).toList();
 });
 
-/// Attend toutes les prévisions d'une série ; celles que l'API refuse (date absente des données) sont ignorées.
-Future<List<T>> _serie<T>(List<Future<T>> f) async {
-  final r = await Future.wait(f.map((x) => x.then<T?>((v) => v, onError: (_) => null)));
-  return r.whereType<T>().toList();
-}
+/// Séries des graphiques : UN appel à l'API, qui calcule tous les jours en un seul passage Spark
+/// (les jours sans facteurs complets sont absents de la réponse).
+const _delaiSerie = Duration(seconds: 90);
 
 final serieDebitProvider = FutureProvider.family<List<ReponseDebit>, (String, String)>((ref, a) async {
-  final (station, fin) = a;
-  return _serie([for (var i = 13; i >= 0; i--) ref.watch(debitProvider((station, ajouterJours(fin, -i))).future)]);
+  final l = await ref.watch(apiProvider).post('/predict/debit/serie', {'station': a.$1, 'fin': a.$2, 'jours': 14}, _delaiSerie) as List;
+  return l.map((e) => ReponseDebit.fromJson(e as Json)).toList();
 });
 
 final serieBarrageProvider = FutureProvider.family<List<ReponseBarrage>, (String, String)>((ref, a) async {
-  final (barrage, fin) = a;
-  return _serie([for (var i = 20; i >= 0; i--) ref.watch(barrageProvider((barrage, ajouterJours(fin, -i))).future)]);
+  final l = await ref.watch(apiProvider).post('/predict/barrages/serie', {'barrage': a.$1, 'fin': a.$2, 'jours': 21}, _delaiSerie) as List;
+  return l.map((e) => ReponseBarrage.fromJson(e as Json)).toList();
 });

@@ -59,15 +59,29 @@ class Squelette extends StatelessWidget {
 
 /// Erreur lisible : « API injoignable » devient une explication avec quoi vérifier.
 class EtatErreur extends ConsumerWidget {
-  const EtatErreur({super.key, required this.erreur, this.reessayer});
+  const EtatErreur({super.key, required this.erreur, this.reessayer, this.compact = false});
   final Object erreur;
   final VoidCallback? reessayer;
+  final bool compact; // petite tuile : icône, un mot et « Réessayer », sans débordement
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(trProvider);
     final injoignable = erreur is ErreurApi && (erreur as ErreurApi).injoignable;
     final message = injoignable ? t('commun.horsLigne') : '$erreur';
+    if (compact) {
+      return Semantics(
+        liveRegion: true,
+        label: message,
+        child: Row(children: [
+          Icon(injoignable ? Icons.wifi_off_rounded : Icons.error_outline_rounded, color: C.alerte, size: 20),
+          const SizedBox(width: 6),
+          Expanded(child: Text(t('commun.indisponible'), maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: C.alerte, fontWeight: FontWeight.w600))),
+          if (reessayer != null)
+            IconButton(visualDensity: VisualDensity.compact, tooltip: t('commun.reessayer'), onPressed: reessayer, icon: const Icon(Icons.refresh_rounded, size: 20, color: C.alerte)),
+        ]),
+      );
+    }
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -95,12 +109,12 @@ class EtatErreur extends ConsumerWidget {
 }
 
 /// Affiche une valeur asynchrone : squelette, erreur avec « Réessayer », ou le contenu.
-Widget vueAsync<T>(AsyncValue<T> v, Widget Function(T) contenu, {double hauteur = 140, VoidCallback? reessayer}) {
+Widget vueAsync<T>(AsyncValue<T> v, Widget Function(T) contenu, {double hauteur = 140, VoidCallback? reessayer, bool compact = false}) {
   return AnimatedSwitcher(
     duration: const Duration(milliseconds: 300),
     child: switch (v) {
       AsyncData(:final value) => KeyedSubtree(key: const ValueKey('ok'), child: contenu(value)),
-      AsyncError(:final error) => EtatErreur(key: const ValueKey('erreur'), erreur: error, reessayer: reessayer),
+      AsyncError(:final error) => EtatErreur(key: const ValueKey('erreur'), erreur: error, reessayer: reessayer, compact: compact),
       _ => Squelette(key: const ValueKey('chargement'), hauteur: hauteur),
     },
   );

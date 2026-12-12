@@ -45,6 +45,18 @@ class DemandeBarrage(Demande):
     date: dt.date = Field(description="Jour J : on prévoit la réserve à J+7 (M4).", examples=["2026-10-10"])
 
 
+class DemandeSerieDebit(Demande):
+    station: StationDebit = Field(examples=["ait_melloul"])
+    fin: dt.date = Field(description="Dernier jour J de la série.", examples=["2026-12-11"])
+    jours: int = Field(14, ge=1, le=60, description="Nombre de jours J, en remontant depuis fin.")
+
+
+class DemandeSerieBarrage(Demande):
+    barrage: Barrage = Field(examples=["lalla_takerkoust"])
+    fin: dt.date = Field(description="Dernier jour J de la série.", examples=["2026-12-11"])
+    jours: int = Field(21, ge=1, le=60, description="Nombre de jours J, en remontant depuis fin.")
+
+
 # --- réponses communes -----------------------------------------------------------------------------------------
 class InfoModele(BaseModel):
     nom: str

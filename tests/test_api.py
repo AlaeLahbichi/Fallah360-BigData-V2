@@ -141,6 +141,24 @@ def test_assistant_sans_backend_explique_l_indisponibilite(client_vide, monkeypa
     assert r.status_code == 200 and r.json()["source"] == "modele"
 
 
+def test_series_en_un_appel(client):
+    """/predict/*/serie : la série entière en une requête (graphiques de l'appli mobile), bornée à 60 jours."""
+    vus = []
+
+    def serie(d):
+        vus.append(d)
+        return [{**barrage_j7(SimpleNamespace(barrage=d.barrage, date=d.fin)), "groupe": "grand"}]
+    client.app.state.backend = SimpleNamespace(serie_barrage=serie)
+    h = entete(client)
+    r = client.post("/predict/barrages/serie", headers=h, json={"barrage": "lalla_takerkoust", "fin": "2026-12-11"})
+    assert r.status_code == 200 and r.json()[0]["reserve_j7_mm3"] == 32.3 and vus[0].jours == 21
+    assert client.post("/predict/barrages/serie", headers=h,
+                       json={"barrage": "lalla_takerkoust", "fin": "2026-12-11", "jours": 90}).status_code == 422
+    client.app.state.backend = None
+    assert client.post("/predict/debit/serie", headers=h,
+                       json={"station": "ait_melloul", "fin": "2026-12-11"}).status_code == 503
+
+
 # --- les schémas suivent params.yaml ---------------------------------------------------------------------------
 def test_schemas_conformes_a_params():
     p = yaml.safe_load(Path("params.yaml").read_text())

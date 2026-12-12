@@ -158,7 +158,7 @@ class _KpiCrue extends ConsumerWidget {
       icone: Icons.water_rounded,
       couleur: v.value?.crue == true ? C.alerte : C.eau500,
       onglet: 1,
-      child: vueAsync(v, hauteur: 60, (d) {
+      child: vueAsync(v, hauteur: 60, compact: true, reessayer: () => ref.invalidate(debitProvider((station, fin))), (d) {
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(t.pct(d.probabiliteCrue), style: Theme.of(context).textTheme.headlineSmall?.copyWith(color: d.crue ? C.alerte : C.eau700)),
           Text(d.crue ? t('eau.crueOui') : t('eau.crueNon'), style: Theme.of(context).textTheme.bodySmall?.copyWith(color: C.texteDoux)),
@@ -180,7 +180,7 @@ class _KpiBarrage extends ConsumerWidget {
       icone: Icons.water_drop_rounded,
       couleur: C.foret600,
       onglet: 1,
-      child: vueAsync(v, hauteur: 60, (b) {
+      child: vueAsync(v, hauteur: 60, compact: true, reessayer: () => ref.invalidate(barrageProvider(('lalla_takerkoust', fin))), (b) {
         return Row(children: [
           Reservoir(taux: b.tauxJ7, largeur: 46, hauteur: 56, texte: false),
           const SizedBox(width: 10),

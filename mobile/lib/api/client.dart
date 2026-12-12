@@ -44,7 +44,8 @@ class Api {
             Dio(BaseOptions(
               baseUrl: base,
               connectTimeout: const Duration(seconds: 6),
-              receiveTimeout: const Duration(seconds: 20),
+              // une prévision Spark prend 1 à 4 s, davantage quand plusieurs écrans la demandent en même temps
+              receiveTimeout: const Duration(seconds: 60),
               contentType: 'application/json',
             ));
 
@@ -79,8 +80,10 @@ class Api {
       final r = e.response;
       if (r == null) {
         final garde = cache ? prefs.getString(cle) : null;
+        // une réponse lente n'est pas une coupure : le bandeau « hors ligne » ne s'affiche que si l'API est injoignable
+        final coupure = e.type != DioExceptionType.receiveTimeout && e.type != DioExceptionType.sendTimeout;
         if (garde != null) {
-          surReseau?.call(false);
+          if (coupure) surReseau?.call(false);
           return jsonDecode(garde);
         }
         throw const ErreurApi(0, 'API injoignable');

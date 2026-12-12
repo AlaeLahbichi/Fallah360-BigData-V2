@@ -662,7 +662,7 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"type\": \"crue\", \"niveau\": \"alerte\", \"titre\": \"Risque de crue demain\", \"message\": \"ait_melloul : crue prévue demain (probabilité 72 %)\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payload": "{\"type\": \"crue\", \"niveau\": \"alerte\", \"titre\": \"Risque de crue demain\", \"message\": \"Aït Melloul : crue prévue demain (probabilité 72 %)\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
         "payloadType": "json",
         "wires": [
             [
@@ -695,7 +695,7 @@
         "once": false,
         "onceDelay": 0.1,
         "topic": "",
-        "payload": "{\"type\": \"reserve_basse\", \"niveau\": \"attention\", \"titre\": \"Réserve de barrage basse\", \"message\": \"abdelmoumen : réserve prévue à 14 % de la capacité fin 2026-12-31 (30.1 Mm³)\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
+        "payload": "{\"type\": \"reserve_basse\", \"niveau\": \"attention\", \"titre\": \"Réserve de barrage basse\", \"message\": \"Lalla Takerkoust : réserve prévue à 14 % de la capacité le 2026-12-19 (7.1 Mm³)\", \"source\": \"démonstration\", \"details\": {\"exemple\": true}}",
         "payloadType": "json",
         "wires": [
             [

@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'ecrans/alertes.dart' show embellir;
 import 'etat.dart';
 
 const sujetAlertes = 'alertes';
@@ -62,7 +63,10 @@ class _EcouteNotificationsState extends ConsumerState<EcouteNotifications> {
       ref.invalidate(alertesProvider);
       final t = ref.read(trProvider);
       messager.currentState?.showSnackBar(SnackBar(
-        content: Text(m.notification?.body ?? m.notification?.title ?? t('notif.nouvelle')),
+        content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (m.notification?.title != null) Text(m.notification!.title!, style: const TextStyle(fontWeight: FontWeight.w700)),
+          Text(embellir(m.notification?.body ?? t('notif.nouvelle'), t.langue)),
+        ]),
         action: SnackBarAction(label: t('notif.voir'), onPressed: _ouvrirAlertes),
         duration: const Duration(seconds: 8),
       ));

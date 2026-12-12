@@ -51,7 +51,7 @@ const fr = {
 
   "assistant.onglet": "Assistant IA",
   "assistant.titre": "Assistant Fellah360",
-  "assistant.sousTitre": "IA · interroge les modèles M1 à M4",
+  "assistant.sousTitre": "IA · interroge les modèles M2 et M4",
   "assistant.bonjour": "Bonjour ! Comment puis-je vous aider ?",
   "assistant.intro": "Choisissez une question : je vous demande la station, la culture ou la date, puis j'interroge le modèle et je vous explique sa réponse.",
   "assistant.questions": "Questions possibles",
@@ -67,7 +67,7 @@ const fr = {
   "assistant.voir": "Voir le détail",
   "assistant.chercher": "Rechercher…",
   "assistant.valider": "Valider",
-  "assistant.garantie": "Les chiffres viennent des modèles M1 à M4 ; l'IA ne fait que les expliquer.",
+  "assistant.garantie": "Les chiffres viennent des modèles M2 et M4 ; l'IA ne fait que les expliquer.",
   "assistant.erreur": "Message non envoyé : {erreur}",
   "assistant.suite": "Pour aller plus loin",
 
@@ -217,7 +217,7 @@ const ar: Record<Cle, string> = {
 
   "assistant.onglet": "المساعد الذكي",
   "assistant.titre": "مساعد فلاح360",
-  "assistant.sousTitre": "ذكاء اصطناعي · يستشير النماذج M1 إلى M4",
+  "assistant.sousTitre": "ذكاء اصطناعي · يستشير النموذجين M2 وM4",
   "assistant.bonjour": "مرحبا! كيف يمكنني مساعدتك؟",
   "assistant.intro": "اختر سؤالا: سأطلب منك المحطة أو الزراعة أو التاريخ، ثم أستشير النموذج وأشرح لك جوابه.",
   "assistant.questions": "أسئلة ممكنة",
@@ -233,7 +233,7 @@ const ar: Record<Cle, string> = {
   "assistant.voir": "عرض التفاصيل",
   "assistant.chercher": "بحث…",
   "assistant.valider": "تأكيد",
-  "assistant.garantie": "الأرقام من النماذج M1 إلى M4؛ الذكاء الاصطناعي يشرحها فقط.",
+  "assistant.garantie": "الأرقام من النموذجين M2 وM4؛ الذكاء الاصطناعي يشرحها فقط.",
   "assistant.erreur": "لم يُرسل السؤال: {erreur}",
   "assistant.suite": "للمزيد",
 
